@@ -1,0 +1,23 @@
+{
+	"Oak_Floor": {"polyhaven": "herringbone_parquet", "size": 180},
+	"Plank_Floor": {"polyhaven": "laminate_floor_02", "size": 200},
+	"Tiles_Checker": {"polyhaven": "floor_tiles_06", "size": 200},
+	"Tiles_Blue": {"polyhaven": "blue_floor_tiles_01", "size": 120},
+	"Tiles_White": {"polyhaven": "long_white_tiles", "size": 120},
+	"Carpet_Grey": {"polyhaven": "poly_wool_herringbone", "size": 40},
+	"Carpet_Beige": {"polyhaven": "wool_boucle", "size": 40},
+	"Rug_Persian": {"polyhaven": "floral_jacquard", "size": 80, "tint": [1.0, 0.62, 0.5]},
+	"Rug_Roads": {"polyhaven": "gingham_check", "size": 60},
+	"Towel_Teal": {"polyhaven": "terry_cloth", "size": 40, "tint": [0.25, 0.7, 0.7]},
+	"Curtain_Linen": {"polyhaven": "rough_linen", "size": 60},
+	"Oak": {"polyhaven": "oak_veneer_01", "size": 120},
+	"Walnut": {"polyhaven": "walnut_veneer", "size": 120},
+	"Marble": {"polyhaven": "marble_01", "size": 150},
+	"Plaster_White": {"polyhaven": "painted_plaster_wall", "size": 200, "tint": [1.0, 0.98, 0.94]},
+	"Plaster_Sage": {"polyhaven": "painted_plaster_wall", "size": 200, "tint": [0.55, 0.65, 0.5]},
+	"Plaster_Blue": {"polyhaven": "painted_plaster_wall", "size": 200, "tint": [0.42, 0.58, 0.72]},
+	"Painted_White": {"polyhaven": "white_maple_veneer", "size": 150, "tint": [1.0, 1.0, 1.0]},
+	"Painted_Red": {"polyhaven": "white_maple_veneer", "size": 150, "tint": [0.75, 0.08, 0.05]},
+	"Concrete": {"polyhaven": "concrete_floor_02", "size": 250},
+	"Cardboard": {"polyhaven": "hessian_230", "size": 60, "tint": [0.75, 0.6, 0.42]}
+}
