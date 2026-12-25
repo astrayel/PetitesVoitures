@@ -1,0 +1,30 @@
+{
+	"name": "Brise-glace",
+	"class": "Monster",
+	"shell": "icebreaker",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 127,
+		"g": 200,
+		"b": 232,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 330.0,
+		"springDamping": 18.7,
+		"topSpeed": 1600,
+		"engineForce": 3148,
+		"gripFront": 1.391,
+		"gripRear": 1.36,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.97,
+		"brakeForce": 3520
+	}
+}

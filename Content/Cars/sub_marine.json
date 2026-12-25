@@ -1,0 +1,30 @@
+{
+	"name": "Bathyscaphe",
+	"class": "Fantaisie",
+	"shell": "sub_marine",
+	"length": 39,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 244,
+		"g": 163,
+		"b": 0,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.0,
+		"halfWheelBase": 13,
+		"halfTrack": 9.6,
+		"suspensionTravel": 3.2,
+		"springStiffness": 424.0,
+		"springDamping": 18.02,
+		"topSpeed": 1750,
+		"engineForce": 2776,
+		"gripFront": 1.504,
+		"gripRear": 1.463,
+		"maxSteer": 31,
+		"frontDrive": 0.4,
+		"mass": 2.014,
+		"brakeForce": 3392
+	}
+}

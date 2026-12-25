@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Circuit/PVCircuit.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -15,7 +16,10 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Net/UnrealNetwork.h"
+#include "PVData.h"
 #include "PBDRigidsSolver.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "Physics/NetworkPhysicsComponent.h"
@@ -70,6 +74,15 @@ APVCar::APVCar()
 		Wheels.Add(Wheel);
 	}
 
+	Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("Glow"));
+	Glow->SetupAttachment(Body);
+	Glow->SetRelativeLocation(FVector(0.f, 0.f, -4.f));
+	Glow->SetIntensityUnits(ELightUnits::Lumens);
+	Glow->SetIntensity(60.f);
+	Glow->SetAttenuationRadius(60.f);
+	Glow->SetCastShadows(false);
+	Glow->SetVisibility(false);
+
 	USpringArmComponent* Arm = CreateDefaultSubobject<USpringArmComponent>(TEXT("Arm"));
 	Arm->SetupAttachment(Body);
 	Arm->TargetArmLength = 90.f;
@@ -91,6 +104,71 @@ void APVCar::BeginPlay()
 {
 	Super::BeginPlay();
 	bAutoDrive = FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
+	Dress();
+}
+
+void APVCar::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(APVCar, Loadout);
+}
+
+void APVCar::Dress()
+{
+	FPVCarData Data;
+	if (!PVData::Load(TEXT("Cars"), Loadout.Car, Data))
+	{
+		return;
+	}
+	Chassis = Loadout.Tune(Data.Chassis);
+	PendingChassis = MakeShared<FPVChassis>(Chassis);
+	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
+
+	const auto Fit = [](UStaticMeshComponent* Component, FName Name, auto Scale)
+	{
+		const FString Text = Name.ToString();
+		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Cars/%s.%s"), *Text, *Text)))
+		{
+			Component->SetStaticMesh(Mesh);
+			Component->SetRelativeScale3D(Scale(Mesh->GetBoundingBox().GetSize()));
+			return true;
+		}
+		return false;
+	};
+	// Les roues sont modélisées axe selon Y ; celles de droite sont retournées pour montrer leur jante.
+	const FName Wheel = Loadout.Wheel.IsNone() ? Data.Wheel : Loadout.Wheel;
+	bModelledWheels = true;
+	for (UStaticMeshComponent* Component : Wheels)
+	{
+		bModelledWheels &= Fit(Component, Wheel, [&](const FVector& Size) { return FVector(2.f * Chassis.WheelRadius, Data.WheelWidth, 2.f * Chassis.WheelRadius) / Size; });
+	}
+	if (Fit(Shell, Data.Shell, [&](const FVector& Size) { return FVector(Data.Length / Size.X); }))
+	{
+		Shell->SetRelativeLocation(FVector(0.f, 0.f, Data.ShellHeight));
+	}
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+
+	static const FVector2f Finishes[] = { { 0.25f, 0.f }, { 0.8f, 0.f }, { 0.35f, 1.f }, { 0.2f, 0.45f }, { 0.04f, 1.f } };
+	const auto Colour = [&](UStaticMeshComponent* Component, const FColor& Value)
+	{
+		for (int32 i = 0; i < Component->GetNumMaterials(); ++i)
+		{
+			UMaterialInstanceDynamic* Material = Component->CreateDynamicMaterialInstance(i);
+			Material->SetVectorParameterValue(TEXT("Paint"), FLinearColor(Value));
+			Material->SetScalarParameterValue(TEXT("PaintRoughness"), Finishes[int32(Loadout.Finish)].X);
+			Material->SetScalarParameterValue(TEXT("PaintMetallic"), Finishes[int32(Loadout.Finish)].Y);
+		}
+	};
+	Colour(Shell, Loadout.Paint.A ? Loadout.Paint : Data.Paint);
+	for (UStaticMeshComponent* Component : Wheels)
+	{
+		Colour(Component, Loadout.Rim);
+	}
+	Glow->SetVisibility(Loadout.Glow.A > 0);
+	Glow->SetLightColor(Loadout.Glow);
 }
 
 void APVCar::PostInitializeComponents()
@@ -143,6 +221,7 @@ void APVCar::Tick(float DeltaTime)
 void APVCar::PushControls()
 {
 	FPVCarSimInput* Input = Sim->GetProducerInputData_External();
+	Input->Chassis = PendingChassis;
 	Input->bLocallyControlled = IsLocallyControlled();
 	if (Input->bLocallyControlled)
 	{
@@ -166,7 +245,10 @@ void APVCar::PullSimulation(float DeltaTime)
 			// Sous 1 cm/s, bruit de la suspension : la roue est à l'arrêt.
 			WheelSpeed[i] = FMath::Abs(Output->WheelSpeed[i]) < 1.f ? 0.f : Output->WheelSpeed[i];
 			const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Output->SuspensionLength[i];
-			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(-WheelAngle[i], i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f, 90.f));
+			const float Steer = i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f;
+			// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
+			const bool bTurned = bModelledWheels && (i & 1);
+			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Steer + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
 		}
 	}
 }

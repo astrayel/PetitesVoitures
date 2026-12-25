@@ -2,6 +2,7 @@
 
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "Vehicle/PVLoadout.h"
 #include "PVRace.generated.h"
 
 UENUM()
@@ -45,6 +46,9 @@ public:
 	UPROPERTY(Replicated) float FinishTime = 0.f;
 	/** Distance parcourue, cm : ordonne le classement. */
 	UPROPERTY(Replicated) float Travelled = 0.f;
+
+	/** Serveur : choix reçu à la connexion. */
+	FPVLoadout Loadout;
 
 private:
 	double LapStart = 0.;

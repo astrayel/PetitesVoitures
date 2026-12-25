@@ -1,0 +1,122 @@
+"""Catalogue des voitures : écrit Content/Cars/<id>.json et Tools/assets/cars.json (sources 3D à générer).
+
+Une classe fixe le caractère, une voiture s'en écarte par (vitesse, accélération, adhérence, masse), en % ; la somme
+vitesse + accélération + adhérence reste proche de zéro pour que les 50 voitures se valent.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BODY = ("a 1/10 scale RC {what}, {detail}, all painted panels in solid uniform bright green, {glass}, "
+        "four wheels with black tires and plain white rims, no text, no logo, no driver")
+
+# rayon de roue, demi-empattement, demi-voie, débattement, raideur, vitesse, moteur, adhérences, direction, traction avant, largeur de roue, longueur
+CLASSES = {
+    "Buggy": dict(wheelRadius=4.4, halfWheelBase=14, halfTrack=10.5, suspensionTravel=3.6, springStiffness=340, springDamping=16, topSpeed=1750,
+                  engineForce=2700, gripFront=1.45, gripRear=1.42, maxSteer=29, frontDrive=0.4, width=4.6, length=41, wheel="wheel_knobby"),
+    "Rallye": dict(wheelRadius=3.7, halfWheelBase=13.5, halfTrack=9.4, suspensionTravel=2.8, springStiffness=420, springDamping=17.5, topSpeed=1800,
+                   engineForce=2600, gripFront=1.5, gripRear=1.42, maxSteer=30, frontDrive=0.5, width=3.4, length=42, wheel="wheel_rally"),
+    "Piste": dict(wheelRadius=3.3, halfWheelBase=13.5, halfTrack=9.4, suspensionTravel=1.9, springStiffness=620, springDamping=22, topSpeed=2000,
+                  engineForce=2450, gripFront=1.62, gripRear=1.6, maxSteer=26, frontDrive=0.0, width=3.8, length=44, wheel="wheel_slick"),
+    "Monster": dict(wheelRadius=6.2, halfWheelBase=14, halfTrack=11.5, suspensionTravel=5.0, springStiffness=300, springDamping=17, topSpeed=1600,
+                    engineForce=2950, gripFront=1.35, gripRear=1.32, maxSteer=30, frontDrive=0.5, width=6.5, length=42, wheel="wheel_monster"),
+    "Rétro": dict(wheelRadius=3.6, halfWheelBase=13.5, halfTrack=9.0, suspensionTravel=2.8, springStiffness=380, springDamping=16, topSpeed=1720,
+                  engineForce=2650, gripFront=1.45, gripRear=1.36, maxSteer=32, frontDrive=0.1, width=3.0, length=42, wheel="wheel_retro"),
+    "Fantaisie": dict(wheelRadius=4.0, halfWheelBase=13, halfTrack=9.6, suspensionTravel=3.2, springStiffness=400, springDamping=17, topSpeed=1750,
+                      engineForce=2700, gripFront=1.46, gripRear=1.42, maxSteer=31, frontDrive=0.4, width=3.8, length=39, wheel="wheel_toy"),
+}
+MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
+
+WHEELS = {
+    "wheel_knobby": "an off-road RC car wheel, black rubber tire with small knobby tread blocks and a plain white dish rim",
+    "wheel_rally": "an RC rally car wheel, black rubber gravel tire and a white ten-spoke rim",
+    "wheel_slick": "an RC racing car wheel, wide smooth black slick tire and a white five-double-spoke rim",
+    "wheel_monster": "a monster truck RC wheel, very large black rubber tire with deep chevron tread and a white beadlock rim",
+    "wheel_retro": "a vintage car wheel, black rubber tire with a thin whitewall and a white steel rim with a round chrome hubcap",
+    "wheel_toy": "a chunky toy car wheel, black rubber tire and a white star-shaped five-spoke rim",
+}
+
+DARK = "black tinted windows"
+OPEN = "small black tinted canopy"
+# identifiant : (nom, classe, teinte, (vitesse, accélération, adhérence, masse) %, silhouette, détails, vitres)
+CARS = {
+    "dune_hopper": ("Dune Hopper", "Buggy", "#F28C1A", (0, 0, 0, 0), "off-road buggy", "sleek narrow cab-forward body, exposed suspension arms, high rear wing", OPEN),
+    "sand_wasp": ("Sand Wasp", "Buggy", "#F2C71A", (4, -2, -2, -5), "desert buggy", "pointed nose, tubular roll cage, louvred engine cover, low rear wing", OPEN),
+    "scorpio": ("Scorpio", "Buggy", "#2B2F36", (-3, 5, -2, 0), "tube frame sand rail buggy", "long rear engine with curved exhausts like a scorpion tail, thin front", "open cockpit"),
+    "mudlark": ("Mudlark", "Buggy", "#6E4B2A", (-4, 0, 4, 6), "short course truck", "boxy pickup race body, big fenders and mud flaps, spare tire", DARK),
+    "baja_kid": ("Baja Kid", "Buggy", "#2C8FD6", (2, -3, 1, 2), "baja desert race car", "rounded beetle-like cabin, roof light bar, exposed rear engine", DARK),
+    "gecko": ("Gecko", "Buggy", "#58B947", (-2, 2, 0, -8), "lightweight buggy", "short wheelbase, smooth rounded body, twin roof scoops", OPEN),
+    "thornback": ("Thornback", "Buggy", "#7A2FA0", (3, 1, -4, 0), "truggy", "aggressive angular body with fins along the roof, tall rear wing", DARK),
+    "pebble": ("Pebble", "Buggy", "#C9B79C", (-5, 3, 2, -4), "mini off-road buggy", "egg-shaped compact body, round headlights, front bull bar", DARK),
+    "ridgeback": ("Ridgeback", "Buggy", "#B3261E", (1, -1, 0, 8), "trophy truck", "long travel race truck body, sloped hood, rear spare wheels", DARK),
+
+    "rally_hatch": ("Colline 16", "Rallye", "#D62828", (0, 0, 0, 0), "rally hatchback", "compact five-door body with wide fenders, roof scoop, large roof spoiler, round fog lights", DARK),
+    "gravel_king": ("Gravel King", "Rallye", "#1D5FBF", (3, 0, -3, 4), "rally sedan", "four-door saloon with bonnet scoop, tall trunk wing, mud flaps, light pod", DARK),
+    "snowdrift": ("Snowdrift", "Rallye", "#E8EDF2", (-3, 0, 3, 0), "rally coupe", "two-door fastback with flared arches, four round front rally lamps", DARK),
+    "tarmac_fox": ("Tarmac Fox", "Rallye", "#F26B1D", (4, -3, -1, -3), "low rally car", "wide aerodynamic hatch, multi-element rear wing, side vents", DARK),
+    "group_b": ("Bison B", "Rallye", "#E6C229", (2, 4, -6, 0), "1980s homologation rally car", "square boxy body, huge flared arches, big front spoiler, tall square rear wing", DARK),
+    "moss": ("Sous-bois", "Rallye", "#3E6B3A", (-4, 1, 3, 2), "rally raid wagon", "raised estate body, roof rack with spare wheel, bull bar", DARK),
+    "alpine_goat": ("Chamois", "Rallye", "#1F4E8C", (0, 2, -2, -8), "small rear-engine rally berlinette", "low curvy two-seater coupe, four headlights, rear louvres", DARK),
+    "ember": ("Braise", "Rallye", "#8C1C13", (1, -2, 1, 0), "rallycross supercar", "extremely wide hatchback body, massive double rear wing, deep front splitter", DARK),
+    "pinecone": ("Pomme de pin", "Rallye", "#A35B2A", (-2, 3, -1, 6), "classic three-box rally saloon", "upright square lines, round lamps, small ducktail", DARK),
+
+    "stiletto": ("Stiletto", "Piste", "#D7263D", (0, 0, 0, 0), "le mans prototype", "closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops", DARK),
+    "apex": ("Apex", "Piste", "#14A098", (4, -3, -1, 0), "GT race car", "low wide grand tourer, long bonnet, swan neck rear wing, side exhausts", DARK),
+    "needle": ("Aiguille", "Piste", "#F4F4F4", (6, -5, -1, -5), "land speed streamliner", "very long low teardrop body, small tail fin", OPEN),
+    "grid_one": ("Grille Un", "Piste", "#F2A900", (1, 1, -2, -8), "formula single-seater race car", "open wheels, front and rear wings, sidepods, halo", "open cockpit"),
+    "night_owl": ("Hulotte", "Piste", "#23305E", (2, 0, -2, 2), "wedge-shaped 1980s supercar", "sharp angular low body, side strakes, pop-up headlights, tall rear wing", DARK),
+    "touring_s": ("Touring S", "Piste", "#4A90D9", (-3, 1, 2, 3), "touring race car", "four-door saloon lowered body, wide splitter, trunk wing", DARK),
+    "drift_koi": ("Koï", "Piste", "#F25C54", (-2, 6, -4, 0), "drift coupe", "Japanese style two-door coupe, wide bolt-on fenders, large duckbill and wing", DARK),
+    "comet": ("Comète", "Piste", "#8E44AD", (3, -1, -2, -3), "futuristic electric hypercar", "smooth canopy, closed front, light strips, active rear wing", DARK),
+    "clubman": ("Clubman", "Piste", "#2E7D32", (-4, 2, 2, -10), "lightweight open roadster race car", "narrow nose, cycle front fenders, roll bar, exposed exhaust", "open cockpit"),
+
+    "mastodon": ("Mastodonte", "Monster", "#C62828", (0, 0, 0, 0), "monster truck", "classic pickup truck body raised high, chrome bull bar, roll bar with lights", DARK),
+    "bigfang": ("Croc Géant", "Monster", "#2E8B57", (-2, 4, -2, 3), "monster truck", "crocodile themed body with teeth along the front and scales on the roof", DARK),
+    "hearse": ("Corbillard", "Monster", "#2A2A2E", (3, -3, 0, 5), "monster truck", "old hearse wagon body with curtains and chrome grille", DARK),
+    "schoolbus": ("Ramassage", "Monster", "#F6B40E", (-4, 1, 3, 12), "monster truck", "short school bus body, round roof, front hood", DARK),
+    "bulldog": ("Bouledogue", "Monster", "#7B8794", (-3, 3, 0, 8), "rock crawler truck", "square four-wheel-drive body, exo roll cage, front winch, snorkel", DARK),
+    "van_go": ("Van Go", "Monster", "#E07A9B", (2, -1, -1, 2), "monster truck", "1970s panel van body with round side windows and flat nose", DARK),
+    "icebreaker": ("Brise-glace", "Monster", "#7FC8E8", (0, -3, 3, 10), "six-window expedition truck", "tall arctic explorer body, roof rack, searchlights", DARK),
+    "firehouse": ("Caserne 9", "Monster", "#D1201F", (1, 1, -2, 10), "monster truck", "fire engine body with ladder on the roof and light bar", DARK),
+
+    "boulevard": ("Boulevard", "Rétro", "#3FA7A0", (0, 0, 0, 0), "1950s cruiser convertible", "long body with large tail fins, chrome bumpers, white interior", "wrapped windscreen"),
+    "muscle_68": ("Bitume 68", "Rétro", "#1B1B1E", (3, 3, -6, 5), "1960s muscle car", "fastback coupe, long bonnet with blower intake, chrome bumpers", DARK),
+    "hot_rod": ("Fournaise", "Rétro", "#E4572E", (2, 5, -7, -3), "hot rod", "1930s chopped coupe, exposed V8 engine with chrome pipes, open front wheels", DARK),
+    "bubble": ("Bulle", "Rétro", "#F7E08B", (-5, 2, 3, -10), "1950s microcar", "tiny egg-shaped bubble car, front opening door, round lamps", "large glass bubble with dark tint"),
+    "deux_pattes": ("Escargot", "Rétro", "#9DB4C0", (-4, 0, 4, -8), "1950s French economy car", "arched roofline, corrugated bonnet, separate round fenders and lamps", DARK),
+    "estafette": ("Tournée", "Rétro", "#D9A441", (-3, 0, 3, 8), "1960s delivery van", "corrugated metal sides, snub nose, sliding door", DARK),
+    "roadster": ("Dimanche", "Rétro", "#7A1F2B", (3, -2, -1, -3), "1930s sports roadster", "long louvred bonnet, flowing separate fenders, spare wheel on the back", "small flat windscreen"),
+    "lowrider": ("Tapis volant", "Rétro", "#6C3FB4", (1, -3, 2, 4), "1960s lowrider coupe", "very low long body, chrome trims, two-door hardtop", DARK),
+
+    "duck_tub": ("Canard", "Fantaisie", "#F9D423", (-2, 0, 2, 0), "novelty car", "shaped like a rubber duck with a duck head at the front", "no windows"),
+    "sneaker_gt": ("Basket GT", "Fantaisie", "#E63946", (2, 1, -3, -4), "novelty car", "shaped like a canvas sneaker shoe with white laces and rubber sole", "no windows"),
+    "sub_marine": ("Bathyscaphe", "Fantaisie", "#F4A300", (0, -3, 3, 6), "novelty car", "shaped like a small submarine with round portholes and a periscope", "dark round portholes"),
+    "saucer": ("Soucoupe", "Fantaisie", "#9AA5B1", (3, 0, -3, -5), "novelty car", "shaped like a retro flying saucer with a glass dome and rivets", "dark glass dome"),
+    "cheese": ("Affineur", "Fantaisie", "#F2B134", (-3, 3, 0, 2), "novelty car", "shaped like a wedge of cheese with holes, small windscreen", DARK),
+    "shark": ("Aileron", "Fantaisie", "#4F6D8F", (4, -2, -2, 0), "novelty car", "shaped like a shark with a dorsal fin, gills and a toothy grin at the front", "no windows"),
+    "teapot": ("Théière", "Fantaisie", "#2A9D8F", (-4, 4, 0, 4), "novelty car", "shaped like a round teapot with a spout at the front and a handle at the back", "no windows"),
+    "rocket": ("Fusée 51", "Fantaisie", "#D94F30", (5, 0, -5, -5), "novelty car", "shaped like a 1950s cartoon rocket lying down with three tail fins", "dark round portholes"),
+}
+
+
+def write():
+    sources = {name: {"prompt": prompt, "faces": 6000, "texture": 1024} for name, prompt in WHEELS.items()}
+    folder = ROOT / "Content" / "Cars"
+    folder.mkdir(parents=True, exist_ok=True)
+    for ident, (name, kind, paint, (speed, pull, grip, mass), what, detail, glass) in CARS.items():
+        base = dict(CLASSES[kind])
+        width, length, wheel = (base.pop(key) for key in ("width", "length", "wheel"))
+        base.update(mass=round(MASS[kind] * (1 + mass / 100), 3), topSpeed=round(base["topSpeed"] * (1 + speed / 100)),
+                    engineForce=round(base["engineForce"] * (1 + pull / 100) * (1 + mass / 100)), brakeForce=round(3200 * (1 + mass / 100)),
+                    springStiffness=round(base["springStiffness"] * (1 + mass / 100), 1), springDamping=round(base["springDamping"] * (1 + mass / 100), 2),
+                    gripFront=round(base["gripFront"] * (1 + grip / 100), 3), gripRear=round(base["gripRear"] * (1 + grip / 100), 3))
+        rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
+        data = {"name": name, "class": kind, "shell": ident, "length": length, "wheel": wheel, "wheelWidth": width, "paint": {**rgb, "a": 255}, "chassis": base}
+        (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+        sources[ident] = {"prompt": BODY.format(what=what, detail=detail, glass=glass), "faces": 16000}
+    (ROOT / "Tools" / "assets" / "cars.json").write_text(json.dumps(sources, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+    print(len(CARS), "voitures")
+
+
+if __name__ == "__main__":
+    write()

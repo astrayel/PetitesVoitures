@@ -54,6 +54,4 @@ struct FPVCircuitData
 	/** Tangage et lacet du soleil. */
 	UPROPERTY() FVector2D Sun = FVector2D(-35., 60.);
 	UPROPERTY() float SunLux = 60000.f;
-
-	static bool Load(FName Id, FPVCircuitData& Out);
 };

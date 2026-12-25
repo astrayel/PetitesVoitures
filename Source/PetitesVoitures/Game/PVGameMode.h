@@ -19,6 +19,8 @@ public:
 	virtual void StartPlay() override;
 	virtual void Tick(float DeltaTime) override;
 	virtual void RestartPlayer(AController* NewPlayer) override;
+	virtual FString InitNewPlayer(APlayerController* Player, const FUniqueNetIdRepl& UniqueId, const FString& Options, const FString& Portal) override;
+	virtual APawn* SpawnDefaultPawnAtTransform_Implementation(AController* NewPlayer, const FTransform& Transform) override;
 
 private:
 	void AddBots();

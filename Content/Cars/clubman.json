@@ -1,0 +1,30 @@
+{
+	"name": "Clubman",
+	"class": "Piste",
+	"shell": "clubman",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 46,
+		"g": 125,
+		"b": 50,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 1.9,
+		"springStiffness": 558.0,
+		"springDamping": 19.8,
+		"topSpeed": 1920,
+		"engineForce": 2249,
+		"gripFront": 1.652,
+		"gripRear": 1.632,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.62,
+		"brakeForce": 2880
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"name": "Mudlark",
+	"class": "Buggy",
+	"shell": "mudlark",
+	"length": 41,
+	"wheel": "wheel_knobby",
+	"wheelWidth": 4.6,
+	"paint": {
+		"r": 110,
+		"g": 75,
+		"b": 42,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.4,
+		"halfWheelBase": 14,
+		"halfTrack": 10.5,
+		"suspensionTravel": 3.6,
+		"springStiffness": 360.4,
+		"springDamping": 16.96,
+		"topSpeed": 1680,
+		"engineForce": 2862,
+		"gripFront": 1.508,
+		"gripRear": 1.477,
+		"maxSteer": 29,
+		"frontDrive": 0.4,
+		"mass": 2.12,
+		"brakeForce": 3392
+	}
+}

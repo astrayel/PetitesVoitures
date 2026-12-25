@@ -1,0 +1,30 @@
+{
+	"name": "Koï",
+	"class": "Piste",
+	"shell": "drift_koi",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 242,
+		"g": 92,
+		"b": 84,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 1.9,
+		"springStiffness": 620.0,
+		"springDamping": 22.0,
+		"topSpeed": 1960,
+		"engineForce": 2597,
+		"gripFront": 1.555,
+		"gripRear": 1.536,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.8,
+		"brakeForce": 3200
+	}
+}

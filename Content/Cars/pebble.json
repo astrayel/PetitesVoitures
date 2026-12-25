@@ -1,0 +1,30 @@
+{
+	"name": "Pebble",
+	"class": "Buggy",
+	"shell": "pebble",
+	"length": 41,
+	"wheel": "wheel_knobby",
+	"wheelWidth": 4.6,
+	"paint": {
+		"r": 201,
+		"g": 183,
+		"b": 156,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.4,
+		"halfWheelBase": 14,
+		"halfTrack": 10.5,
+		"suspensionTravel": 3.6,
+		"springStiffness": 326.4,
+		"springDamping": 15.36,
+		"topSpeed": 1662,
+		"engineForce": 2670,
+		"gripFront": 1.479,
+		"gripRear": 1.448,
+		"maxSteer": 29,
+		"frontDrive": 0.4,
+		"mass": 1.92,
+		"brakeForce": 3072
+	}
+}

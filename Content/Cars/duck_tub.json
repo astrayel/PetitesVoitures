@@ -1,0 +1,30 @@
+{
+	"name": "Canard",
+	"class": "Fantaisie",
+	"shell": "duck_tub",
+	"length": 39,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 249,
+		"g": 212,
+		"b": 35,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.0,
+		"halfWheelBase": 13,
+		"halfTrack": 9.6,
+		"suspensionTravel": 3.2,
+		"springStiffness": 400.0,
+		"springDamping": 17.0,
+		"topSpeed": 1715,
+		"engineForce": 2700,
+		"gripFront": 1.489,
+		"gripRear": 1.448,
+		"maxSteer": 31,
+		"frontDrive": 0.4,
+		"mass": 1.9,
+		"brakeForce": 3200
+	}
+}

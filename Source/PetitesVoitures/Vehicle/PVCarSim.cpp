@@ -87,10 +87,17 @@ void FPVCarSim::OnPreSimulate_Internal()
 	ResimulatedSteps += bResimulating;
 	if (!bResimulating)
 	{
-		if (const FPVCarSimInput* Input = GetConsumerInput_Internal(); Input && Input->bLocallyControlled)
+		if (const FPVCarSimInput* Input = GetConsumerInput_Internal())
 		{
-			LocalInput.CopyControls(Input->Controls);
-			CurrentInput.CopyControls(LocalInput);
+			if (Input->bLocallyControlled)
+			{
+				LocalInput.CopyControls(Input->Controls);
+				CurrentInput.CopyControls(LocalInput);
+			}
+			if (Input->Chassis)
+			{
+				Chassis = *Input->Chassis;
+			}
 		}
 	}
 

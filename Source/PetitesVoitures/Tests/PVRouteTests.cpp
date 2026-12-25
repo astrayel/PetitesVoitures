@@ -1,7 +1,6 @@
 #include "Circuit/PVCircuitData.h"
-#include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
-#include "Misc/Paths.h"
+#include "PVData.h"
 #include "Race/PVRoute.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -59,13 +58,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPVCircuitsTest, "PetitesVoitures.Race.Circuits
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
 bool FPVCircuitsTest::RunTest(const FString&)
 {
-	TArray<FString> Files;
-	IFileManager::Get().FindFiles(Files, *(FPaths::ProjectContentDir() / TEXT("Circuits/*.json")), true, false);
-	TestTrue(TEXT("Au moins un circuit"), Files.Num() > 0);
-	for (const FString& File : Files)
+	const TArray<FName> Ids = PVData::List(TEXT("Circuits"));
+	TestTrue(TEXT("Au moins un circuit"), Ids.Num() > 0);
+	for (const FName Id : Ids)
 	{
+		const FString File = Id.ToString();
 		FPVCircuitData Data;
-		if (!TestTrue(*(File + TEXT(" se charge")), FPVCircuitData::Load(*FPaths::GetBaseFilename(File), Data)))
+		if (!TestTrue(*(File + TEXT(" se charge")), PVData::Load(TEXT("Circuits"), Id, Data)))
 		{
 			continue;
 		}

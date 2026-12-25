@@ -1,0 +1,30 @@
+{
+	"name": "Touring S",
+	"class": "Piste",
+	"shell": "touring_s",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 74,
+		"g": 144,
+		"b": 217,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 1.9,
+		"springStiffness": 638.6,
+		"springDamping": 22.66,
+		"topSpeed": 1940,
+		"engineForce": 2549,
+		"gripFront": 1.652,
+		"gripRear": 1.632,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.854,
+		"brakeForce": 3296
+	}
+}

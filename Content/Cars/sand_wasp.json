@@ -1,0 +1,30 @@
+{
+	"name": "Sand Wasp",
+	"class": "Buggy",
+	"shell": "sand_wasp",
+	"length": 41,
+	"wheel": "wheel_knobby",
+	"wheelWidth": 4.6,
+	"paint": {
+		"r": 242,
+		"g": 199,
+		"b": 26,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.4,
+		"halfWheelBase": 14,
+		"halfTrack": 10.5,
+		"suspensionTravel": 3.6,
+		"springStiffness": 323.0,
+		"springDamping": 15.2,
+		"topSpeed": 1820,
+		"engineForce": 2514,
+		"gripFront": 1.421,
+		"gripRear": 1.392,
+		"maxSteer": 29,
+		"frontDrive": 0.4,
+		"mass": 1.9,
+		"brakeForce": 3040
+	}
+}

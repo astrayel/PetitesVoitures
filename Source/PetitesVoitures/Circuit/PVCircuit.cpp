@@ -13,6 +13,7 @@
 #include "EngineUtils.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "PVData.h"
 #include "PetitesVoitures.h"
 
 APVCircuit::APVCircuit()
@@ -61,8 +62,7 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 	const TCHAR* const* Shape = Shapes.Find(Piece.Mesh);
 	const FString Name = Piece.Mesh.ToString();
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Shape ? *Shape : *FString::Printf(TEXT("/Game/Props/%s.%s"), *Name, *Name));
-	const bool bMissing = !Mesh;
-	if (bMissing)
+	if (!Mesh)
 	{
 		UE_LOG(LogPV, Warning, TEXT("Objet absent, remplacé par un bloc : %s"), *Name);
 		Mesh = LoadObject<UStaticMesh>(nullptr, Shapes[TEXT("Box")]);
@@ -82,7 +82,7 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 
 	const FBox Bounds = Mesh->GetBoundingBox();
 	FVector Scale = FVector::OneVector;
-	if (Shape || (bMissing && Piece.Size.Z > 0.))
+	if (Piece.Size.X > 0.)
 	{
 		Scale = Piece.Size / Bounds.GetSize();
 	}
@@ -97,7 +97,7 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 
 void APVCircuit::Build()
 {
-	if (Route.IsValid() || !FPVCircuitData::Load(CircuitId, Data))
+	if (Route.IsValid() || !PVData::Load(TEXT("Circuits"), CircuitId, Data))
 	{
 		return;
 	}

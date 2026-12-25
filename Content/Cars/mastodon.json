@@ -1,0 +1,30 @@
+{
+	"name": "Mastodonte",
+	"class": "Monster",
+	"shell": "mastodon",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 198,
+		"g": 40,
+		"b": 40,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 300.0,
+		"springDamping": 17.0,
+		"topSpeed": 1600,
+		"engineForce": 2950,
+		"gripFront": 1.35,
+		"gripRear": 1.32,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.7,
+		"brakeForce": 3200
+	}
+}

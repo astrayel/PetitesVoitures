@@ -1,0 +1,30 @@
+{
+	"name": "Dune Hopper",
+	"class": "Buggy",
+	"shell": "dune_hopper",
+	"length": 41,
+	"wheel": "wheel_knobby",
+	"wheelWidth": 4.6,
+	"paint": {
+		"r": 242,
+		"g": 140,
+		"b": 26,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.4,
+		"halfWheelBase": 14,
+		"halfTrack": 10.5,
+		"suspensionTravel": 3.6,
+		"springStiffness": 340.0,
+		"springDamping": 16.0,
+		"topSpeed": 1750,
+		"engineForce": 2700,
+		"gripFront": 1.45,
+		"gripRear": 1.42,
+		"maxSteer": 29,
+		"frontDrive": 0.4,
+		"mass": 2.0,
+		"brakeForce": 3200
+	}
+}

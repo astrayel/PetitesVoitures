@@ -1,0 +1,30 @@
+{
+	"name": "Chamois",
+	"class": "Rallye",
+	"shell": "alpine_goat",
+	"length": 42,
+	"wheel": "wheel_rally",
+	"wheelWidth": 3.4,
+	"paint": {
+		"r": 31,
+		"g": 78,
+		"b": 140,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.7,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 2.8,
+		"springStiffness": 386.4,
+		"springDamping": 16.1,
+		"topSpeed": 1800,
+		"engineForce": 2440,
+		"gripFront": 1.47,
+		"gripRear": 1.392,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 1.84,
+		"brakeForce": 2944
+	}
+}

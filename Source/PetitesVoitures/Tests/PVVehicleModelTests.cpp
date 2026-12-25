@@ -1,5 +1,6 @@
 #include "Misc/AutomationTest.h"
-#include "Vehicle/PVVehicleModel.h"
+#include "PVData.h"
+#include "Vehicle/PVLoadout.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -120,6 +121,45 @@ bool FPVWheelSpeedTest::RunTest(const FString&)
 	Rig.Run({ .bHandbrake = true }, 0.1f);
 	TestEqual(TEXT("Roue arrière bloquée"), Rig.Last.WheelSpeed[2], 0.f);
 	TestTrue(TEXT("Roue avant libre"), Rig.Last.WheelSpeed[0] > 100.f);
+	return true;
+}
+
+/** Chaque voiture du catalogue tient sur sa suspension, avance et tourne sans se renverser. */
+PV_TEST(Catalog)
+{
+	const TArray<FName> Ids = PVData::List(TEXT("Cars"));
+	TestTrue(TEXT("Au moins 50 voitures"), Ids.Num() >= 50);
+	for (const FName Id : Ids)
+	{
+		FPVCarData Data;
+		if (!TestTrue(*(Id.ToString() + TEXT(" se charge")), PVData::Load(TEXT("Cars"), Id, Data)))
+		{
+			continue;
+		}
+		for (const int8 Extreme : { int8(-5), int8(5) })
+		{
+			FPVLoadout Loadout;
+			Loadout.Gearing = Loadout.Stiffness = Loadout.Balance = Extreme;
+			FFlatRig Rig;
+			Rig.Chassis = Loadout.Tune(Data.Chassis);
+			FPVControls Controls;
+			Rig.Run(Controls, 1.f);
+			Controls.Throttle = 1.f;
+			Rig.Run(Controls, 3.f);
+			TestTrue(*(Id.ToString() + TEXT(" avance")), Rig.Body.Velocity.Size() > 700.f);
+			Controls.Steer = 1.f;
+			Rig.Run(Controls, 2.f);
+			TestTrue(*(Id.ToString() + TEXT(" reste sur ses roues")), Rig.UpZ() > 0.8f);
+		}
+	}
+
+	FPVLoadout Choice;
+	Choice.Car = TEXT("shark");
+	Choice.Paint = FColor(12, 34, 56, 255);
+	Choice.Gearing = 3;
+	Choice.Balance = -2;
+	TestEqual(TEXT("Aller-retour texte"), FPVLoadout::FromText(Choice.ToText()).ToText(), Choice.ToText());
+	TestTrue(TEXT("Réglages reçus bornés"), FPVLoadout::FromText(TEXT("shark,,0,0,0,9,99,-99,0")).Gearing == 5);
 	return true;
 }
 

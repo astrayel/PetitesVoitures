@@ -1,0 +1,30 @@
+{
+	"name": "Boulevard",
+	"class": "Rétro",
+	"shell": "boulevard",
+	"length": 42,
+	"wheel": "wheel_retro",
+	"wheelWidth": 3.0,
+	"paint": {
+		"r": 63,
+		"g": 167,
+		"b": 160,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.6,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.0,
+		"suspensionTravel": 2.8,
+		"springStiffness": 380.0,
+		"springDamping": 16.0,
+		"topSpeed": 1720,
+		"engineForce": 2650,
+		"gripFront": 1.45,
+		"gripRear": 1.36,
+		"maxSteer": 32,
+		"frontDrive": 0.1,
+		"mass": 1.9,
+		"brakeForce": 3200
+	}
+}

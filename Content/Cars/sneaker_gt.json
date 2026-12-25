@@ -1,0 +1,30 @@
+{
+	"name": "Basket GT",
+	"class": "Fantaisie",
+	"shell": "sneaker_gt",
+	"length": 39,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 230,
+		"g": 57,
+		"b": 70,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.0,
+		"halfWheelBase": 13,
+		"halfTrack": 9.6,
+		"suspensionTravel": 3.2,
+		"springStiffness": 384.0,
+		"springDamping": 16.32,
+		"topSpeed": 1785,
+		"engineForce": 2618,
+		"gripFront": 1.416,
+		"gripRear": 1.377,
+		"maxSteer": 31,
+		"frontDrive": 0.4,
+		"mass": 1.824,
+		"brakeForce": 3072
+	}
+}
