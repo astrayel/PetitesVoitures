@@ -5,7 +5,8 @@ $frames = "$root\Saved\Screenshots"
 Remove-Item $frames -Recurse -ErrorAction SilentlyContinue
 $view = if ($Drive) { "-PVAutoDrive" } else { "-PVTour" }
 $map = if ($Menu) { "" } else { "/Engine/Maps/Entry?listen?Circuit=${Circuit}?Bots=$Bots" }
-$game = Start-Process "$Engine\Engine\Binaries\Win64\UnrealEditor.exe" ("`"$root\PetitesVoitures.uproject`" $map -game -RenderOffscreen " +
+# Le module FSR exige une vraie fenêtre.
+$game = Start-Process "$Engine\Engine\Binaries\Win64\UnrealEditor.exe" ("`"$root\PetitesVoitures.uproject`" $map -game -RenderOffscreen -DisablePlugins=FSR " +
 	"-windowed -ResX=1920 -ResY=1080 -nosound -unattended -PVProbe $view -PVShot=$Period $ExtraArgs `"-abslog=$root\Saved\render.log`"") -PassThru
 try {
 	$limit = (Get-Date).AddSeconds(60 + $Shots * $Period)
