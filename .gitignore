@@ -8,3 +8,4 @@ Saved/
 *.slnx
 *.suo
 *.VC.db
+__pycache__/

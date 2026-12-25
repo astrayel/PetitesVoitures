@@ -1,4 +1,4 @@
-﻿# Installe ComfyUI et TRELLIS.2 (nœuds natifs, licence MIT) pour GPU AMD RDNA2 sous Windows. Relançable sans refaire l'existant.
+﻿# Installe ComfyUI, TRELLIS.2/Pixal3D (image -> 3D, MIT) et Z-Image-Turbo (texte -> image, Apache 2.0) pour GPU AMD RDNA2 sous Windows. Relançable sans refaire l'existant.
 param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string]$Tag = '')
 $ErrorActionPreference = 'Stop'
 # Windows PowerShell transforme stderr en erreur fatale : on ne juge les programmes que sur leur code de sortie.
@@ -35,10 +35,13 @@ $models = @(
 	@('TRELLIS.2', 'vae/trellis_2_shape_vae_bf16.safetensors'),
 	@('TRELLIS.2', 'vae/trellis_2_texture_vae_bf16.safetensors'),
 	@('Pixal3D', 'clip_vision/dino_v3_L_naf_fp32.safetensors'),
-	@('BiRefNet', 'background_removal/birefnet.safetensors')
+	@('BiRefNet', 'background_removal/birefnet.safetensors'),
+	@('z_image_turbo', 'split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors'),
+	@('z_image_turbo', 'split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors'),
+	@('z_image_turbo', 'split_files/vae/ae.safetensors')
 )
 foreach ($model in $models) {
-	$file = "$Root\models\$($model[1])"
+	$file = "$Root\models\$($model[1] -replace '^split_files/')"
 	if (Test-Path $file) { continue }
 	New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
 	Invoke-Tool curl.exe @('-sSfL', '--retry', '5', '-C', '-', '-o', "$file.part", "https://huggingface.co/Comfy-Org/$($model[0])/resolve/main/$($model[1])")
