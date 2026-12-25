@@ -36,11 +36,14 @@ def download(entry, target):
 
 def polyhaven():
     for name, prop in manifest("props").items():
-        if "polyhaven" in prop and not (SOURCES / "props" / name / "scene.gltf").exists():
-            model = json.loads(get(f"https://api.polyhaven.com/files/{prop['polyhaven']}"))["gltf"]["2k"]["gltf"]
+        folder = SOURCES / "props" / name
+        if "polyhaven" in prop and not any(folder.glob("scene.*")):
+            files = json.loads(get(f"https://api.polyhaven.com/files/{prop['polyhaven']}"))
+            kind = "gltf" if "gltf" in files else "blend"
+            model = files[kind]["2k"][kind]
             for path, entry in model["include"].items():
-                download(entry, SOURCES / "props" / name / path)
-            download(model, SOURCES / "props" / name / "scene.gltf")
+                download(entry, folder / path)
+            download(model, folder / f"scene.{kind}")
             print(name, flush=True)
     for texture in {material["polyhaven"] for material in manifest("materials").values()}:
         folder = SOURCES / "textures" / texture
