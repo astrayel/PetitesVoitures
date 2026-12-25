@@ -9,6 +9,7 @@
 		{ "Name": "EnhancedInput", "Enabled": true },
 		{ "Name": "OnlineSubsystem", "Enabled": true },
 		{ "Name": "OnlineSubsystemNull", "Enabled": true },
-		{ "Name": "OnlineSubsystemUtils", "Enabled": true }
+		{ "Name": "OnlineSubsystemUtils", "Enabled": true },
+		{ "Name": "AndroidFileServer", "Enabled": false }
 	]
 }
