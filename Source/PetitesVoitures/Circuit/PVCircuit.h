@@ -28,7 +28,7 @@ public:
 	/** Applique forme, matériau et échelle d'un élément ; rend sa transformation, base posée sur At. */
 	static FTransform Dress(UStaticMeshComponent& Component, const FPVPiece& Piece);
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
 	UFUNCTION() void OnRep_Id();

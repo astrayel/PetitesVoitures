@@ -2,17 +2,17 @@
 
 #include "Net/UnrealNetwork.h"
 
-void APVRace::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APVRace::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APVRace, Phase);
 	DOREPLIFETIME(APVRace, StartTime);
 	DOREPLIFETIME(APVRace, Laps);
 }
 
-void APVRacer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APVRacer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APVRacer, Lap);
 	DOREPLIFETIME(APVRacer, Rank);
 	DOREPLIFETIME(APVRacer, BestLap);

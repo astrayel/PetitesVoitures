@@ -28,9 +28,9 @@ void APVProp::Spawn(UWorld& World, const FPVPiece& InPiece)
 	Prop->OnRep_Piece();
 }
 
-void APVProp::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APVProp::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION(APVProp, Piece, COND_InitialOnly);
 	DOREPLIFETIME(APVProp, bBroken);
 }

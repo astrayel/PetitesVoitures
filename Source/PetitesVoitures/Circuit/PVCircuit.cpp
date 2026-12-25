@@ -27,9 +27,9 @@ APVCircuit* APVCircuit::Get(const UWorld* World)
 	return It ? *It : nullptr;
 }
 
-void APVCircuit::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APVCircuit::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION(APVCircuit, CircuitId, COND_InitialOnly);
 }
 

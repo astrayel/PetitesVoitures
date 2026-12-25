@@ -14,7 +14,7 @@ class APVRace : public AGameStateBase
 	GENERATED_BODY()
 
 public:
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	bool IsRunning() const { return Phase != EPVPhase::Finished && StartTime > 0. && GetServerWorldTimeSeconds() >= StartTime; }
 
@@ -31,7 +31,7 @@ class APVRacer : public APlayerState
 	GENERATED_BODY()
 
 public:
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Serveur : franchissement de ligne, meilleur tour, arrivée. */
 	void CompleteLaps(int32 Laps, const APVRace& Race);

@@ -15,7 +15,7 @@ public:
 	static void Spawn(UWorld& World, const FPVPiece& Piece);
 
 	virtual void PostInitializeComponents() override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
 	UFUNCTION() void OnRep_Piece();
