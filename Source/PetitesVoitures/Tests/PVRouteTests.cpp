@@ -1,4 +1,7 @@
+#include "Circuit/PVCircuitData.h"
+#include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/Paths.h"
 #include "Race/PVRoute.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -48,6 +51,47 @@ bool FPVAutopilotTest::RunTest(const FString&)
 
 	Progress.Reset(Route.Locate({ 2850, 0, 0 }, 2850.f, 400.f));
 	TestTrue(TEXT("Freine avant l'épingle"), FPVAutopilot().Drive(Route, Progress, FTransform(FVector(2850, 0, 0)), 1500.f, 0.1, 0.7f).Throttle < 0.f);
+	return true;
+}
+
+/** Tous les circuits livrés se chargent, et leur trajectoire n'est coupée par aucun décor fixe. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPVCircuitsTest, "PetitesVoitures.Race.Circuits",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FPVCircuitsTest::RunTest(const FString&)
+{
+	TArray<FString> Files;
+	IFileManager::Get().FindFiles(Files, *(FPaths::ProjectContentDir() / TEXT("Circuits/*.json")), true, false);
+	TestTrue(TEXT("Au moins un circuit"), Files.Num() > 0);
+	for (const FString& File : Files)
+	{
+		FPVCircuitData Data;
+		if (!TestTrue(*(File + TEXT(" se charge")), FPVCircuitData::Load(*FPaths::GetBaseFilename(File), Data)))
+		{
+			continue;
+		}
+		FPVRoute Route;
+		Route.Build(Data.Route);
+		TestTrue(*(File + TEXT(" a une trajectoire")), Route.IsValid());
+		for (const FPVPiece& Piece : Data.Pieces)
+		{
+			if (!Piece.Solid || Piece.Mesh != TEXT("Box"))
+			{
+				continue;
+			}
+			const FTransform Placed(FRotator(Piece.Rotation.X, Piece.Rotation.Y, Piece.Rotation.Z), Piece.At);
+			const FVector Half(Piece.Size.X / 2., Piece.Size.Y / 2., Piece.Size.Z);
+			for (float D = 0.f; D < Route.GetLength(); D += 10.f)
+			{
+				// 6 cm au-dessus de la trajectoire : tremplins et tapis passent dessous, murs et pieds de table non.
+				const FVector Local = Placed.InverseTransformPosition(Route.At(D) + FVector(0., 0., 6.));
+				if (FMath::Abs(Local.X) < Half.X + 8. && FMath::Abs(Local.Y) < Half.Y + 8. && Local.Z > 0. && Local.Z < Half.Z)
+				{
+					AddError(FString::Printf(TEXT("%s : trajectoire bloquée à %.0f cm par une pièce en %s"), *File, D, *Piece.At.ToCompactString()));
+					break;
+				}
+			}
+		}
+	}
 	return true;
 }
 
