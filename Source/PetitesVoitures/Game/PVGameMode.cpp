@@ -10,6 +10,7 @@
 #include "PVData.h"
 #include "Race/PVBot.h"
 #include "Race/PVRace.h"
+#include "UI/PVHud.h"
 #include "Vehicle/PVCar.h"
 
 namespace
@@ -25,6 +26,7 @@ APVGameMode::APVGameMode()
 	DefaultPawnClass = APVCar::StaticClass();
 	GameStateClass = APVRace::StaticClass();
 	PlayerStateClass = APVRacer::StaticClass();
+	HUDClass = APVHud::StaticClass();
 }
 
 void APVGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)

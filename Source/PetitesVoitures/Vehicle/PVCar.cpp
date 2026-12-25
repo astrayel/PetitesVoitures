@@ -25,6 +25,8 @@
 #include "Physics/NetworkPhysicsComponent.h"
 #include "Race/PVBot.h"
 #include "Race/PVRace.h"
+#include "Settings/PVSettings.h"
+#include "UI/PVHud.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Vehicle/PVCarSim.h"
 
@@ -83,15 +85,13 @@ APVCar::APVCar()
 	Glow->SetCastShadows(false);
 	Glow->SetVisibility(false);
 
-	USpringArmComponent* Arm = CreateDefaultSubobject<USpringArmComponent>(TEXT("Arm"));
+	Arm = CreateDefaultSubobject<USpringArmComponent>(TEXT("Arm"));
 	Arm->SetupAttachment(Body);
-	Arm->TargetArmLength = 90.f;
-	Arm->SocketOffset = FVector(0.f, 0.f, 28.f);
 	Arm->ProbeSize = 3.f;
 	Arm->bInheritPitch = Arm->bInheritRoll = false;
-	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = true;
 	Arm->CameraLagSpeed = 18.f;
 	Arm->CameraRotationLagSpeed = 8.f;
+	PlaceCamera();
 	UCameraComponent* Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Arm);
 
@@ -162,10 +162,11 @@ void APVCar::Dress()
 			Material->SetScalarParameterValue(TEXT("PaintMetallic"), Finishes[int32(Loadout.Finish)].Y);
 		}
 	};
-	Colour(Shell, Loadout.Paint.A ? Loadout.Paint : Data.Paint);
+	Paint = Loadout.Paint.A ? Loadout.Paint : Data.Paint;
+	Colour(Shell, Paint);
 	for (UStaticMeshComponent* Component : Wheels)
 	{
-		Colour(Component, Loadout.Rim);
+		Colour(Component, Loadout.Rim.A ? Loadout.Rim : FColor(235, 235, 230));
 	}
 	Glow->SetVisibility(Loadout.Glow.A > 0);
 	Glow->SetLightColor(Loadout.Glow);
@@ -295,54 +296,71 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	const auto MakeAction = [this](FName Name, EInputActionValueType Type)
+	Mapping = NewObject<UInputMappingContext>(this);
+	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
+	const UPVSettings* Settings = UPVSettings::Get();
+	// Une action par effet ; plusieurs commandes peuvent l'alimenter, chacune avec son signe.
+	const auto Add = [&](FName Name, EInputActionValueType Type, std::initializer_list<TPair<EPVCommand, bool>> Commands, bool bHeld, TFunction<void(const FInputActionValue&)> Do)
 	{
 		UInputAction* Action = NewObject<UInputAction>(this, Name);
 		Action->ValueType = Type;
-		return Action;
-	};
-	SteerAction = MakeAction(TEXT("Steer"), EInputActionValueType::Axis1D);
-	ThrottleAction = MakeAction(TEXT("Throttle"), EInputActionValueType::Axis1D);
-	HandbrakeAction = MakeAction(TEXT("Handbrake"), EInputActionValueType::Boolean);
-	RightAction = MakeAction(TEXT("Right"), EInputActionValueType::Boolean);
-	RecoverAction = MakeAction(TEXT("Recover"), EInputActionValueType::Boolean);
-
-	Mapping = NewObject<UInputMappingContext>(this);
-	const auto MapAxis = [this](UInputAction* Action, FKey Key, bool bNegative)
-	{
-		FEnhancedActionKeyMapping& Entry = Mapping->MapKey(Action, Key);
-		if (bNegative)
+		// Clavier et manette mappés ensemble : la plus grande valeur l'emporte.
+		Action->AccumulationBehavior = EInputActionAccumulationBehavior::TakeHighestAbsoluteValue;
+		for (const TPair<EPVCommand, bool>& Command : Commands)
 		{
-			Entry.Modifiers.Add(NewObject<UInputModifierNegate>(Mapping));
+			for (const bool bGamepad : { false, true })
+			{
+				const FKey Key = Settings->GetKey(Command.Key, bGamepad);
+				if (Key.IsValid())
+				{
+					FEnhancedActionKeyMapping& Entry = Mapping->MapKey(Action, Key);
+					if (Command.Value)
+					{
+						Entry.Modifiers.Add(NewObject<UInputModifierNegate>(Mapping));
+					}
+				}
+			}
+		}
+		const auto Call = [Do](const FInputActionValue& Value) { Do(Value); };
+		if (bHeld)
+		{
+			Input->BindActionValueLambda(Action, ETriggerEvent::Triggered, Call);
+			Input->BindActionValueLambda(Action, ETriggerEvent::Completed, Call);
+		}
+		else
+		{
+			Input->BindActionValueLambda(Action, ETriggerEvent::Started, Call);
 		}
 	};
-	MapAxis(SteerAction, EKeys::Right, false);
-	MapAxis(SteerAction, EKeys::Left, true);
-	MapAxis(SteerAction, EKeys::Gamepad_LeftX, false);
-	MapAxis(ThrottleAction, EKeys::Up, false);
-	MapAxis(ThrottleAction, EKeys::Down, true);
-	MapAxis(ThrottleAction, EKeys::Gamepad_RightTriggerAxis, false);
-	MapAxis(ThrottleAction, EKeys::Gamepad_LeftTriggerAxis, true);
-	Mapping->MapKey(HandbrakeAction, EKeys::SpaceBar);
-	Mapping->MapKey(HandbrakeAction, EKeys::Gamepad_FaceButton_Bottom);
-	Mapping->MapKey(RightAction, EKeys::R);
-	Mapping->MapKey(RightAction, EKeys::Gamepad_FaceButton_Top);
-	Mapping->MapKey(RecoverAction, EKeys::BackSpace);
-	Mapping->MapKey(RecoverAction, EKeys::Gamepad_Special_Left);
-
-	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
-	const auto Bind = [this, Input](UInputAction* Action, TFunction<void(const FInputActionValue&)> Setter)
+	using ECommand = EPVCommand;
+	constexpr EInputActionValueType Axis = EInputActionValueType::Axis1D, Button = EInputActionValueType::Boolean;
+	Add(TEXT("Steer"), Axis, { { ECommand::SteerLeft, true }, { ECommand::SteerRight, false }, { ECommand::SteerStick, false } }, true,
+		[this, Settings](const FInputActionValue& Value) { Controls.Steer = Value.Get<float>() * Settings->SteeringSensitivity; });
+	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
+		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
+	Add(TEXT("Handbrake"), Button, { { ECommand::Handbrake, false } }, true, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
+	Add(TEXT("Right"), Button, { { ECommand::Right, false } }, true, [this](const FInputActionValue& Value) { Controls.bRight = Value.Get<bool>(); });
+	Add(TEXT("LookBack"), Button, { { ECommand::LookBack, false } }, true, [this](const FInputActionValue& Value) { bLookBack = Value.Get<bool>(); PlaceCamera(); });
+	Add(TEXT("ChangeCamera"), Button, { { ECommand::ChangeCamera, false } }, false, [this](const FInputActionValue&) { ++CameraView; PlaceCamera(); });
+	Add(TEXT("Recover"), Button, { { ECommand::Recover, false } }, false, [this](const FInputActionValue&) { ServerRecover(); });
+	Add(TEXT("Pause"), Button, { { ECommand::Pause, false } }, false, [this](const FInputActionValue&)
 	{
-		for (const ETriggerEvent Event : { ETriggerEvent::Triggered, ETriggerEvent::Completed })
+		if (const APlayerController* Player = GetController<APlayerController>(); Player && Player->GetHUD<APVHud>())
 		{
-			Input->BindActionValueLambda(Action, Event, [Setter](const FInputActionValue& Value) { Setter(Value); });
+			Player->GetHUD<APVHud>()->TogglePause();
 		}
-	};
-	Bind(SteerAction, [this](const FInputActionValue& Value) { Controls.Steer = Value.Get<float>(); });
-	Bind(ThrottleAction, [this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
-	Bind(HandbrakeAction, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
-	Input->BindActionValueLambda(RecoverAction, ETriggerEvent::Started, [this](const FInputActionValue&) { ServerRecover(); });
-	Bind(RightAction, [this](const FInputActionValue& Value) { Controls.bRight = Value.Get<bool>(); });
+	});
+}
+
+void APVCar::PlaceCamera()
+{
+	// Distance, hauteur, avancée : poursuite, poursuite serrée, capot.
+	static const FVector Views[] = { { 90., 28., 0. }, { 58., 17., 0. }, { 0., 7., 6. } };
+	const FVector& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
+	Arm->TargetArmLength = View.X;
+	Arm->SocketOffset = FVector(View.Z, 0., View.Y);
+	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = View.X > 0. && !bLookBack;
+	Arm->SetRelativeRotation(FRotator(0., bLookBack ? 180. : 0., 0.));
 }
 
 void APVCar::PawnClientRestart()

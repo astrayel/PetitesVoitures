@@ -12,7 +12,11 @@ TArray<FName> PVData::List(const TCHAR* Folder)
 	TArray<FName> Ids;
 	for (const FString& File : Files)
 	{
-		Ids.Add(*FPaths::GetBaseFilename(File));
+		// « _ » en tête : décor à usage interne, comme le garage.
+		if (!File.StartsWith(TEXT("_")))
+		{
+			Ids.Add(*FPaths::GetBaseFilename(File));
+		}
 	}
 	Ids.Sort(FNameLexicalLess());
 	return Ids;

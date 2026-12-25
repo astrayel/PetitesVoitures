@@ -1,0 +1,91 @@
+#pragma once
+
+#include "Styling/SlateBrush.h"
+#include "Widgets/SCompoundWidget.h"
+
+/** Charte de l'interface : trois fontes, quatre couleurs, une forme de panneau. */
+namespace PVStyle
+{
+	const FLinearColor Accent(1.f, 0.22f, 0.02f);
+	const FLinearColor Paper(0.95f, 0.94f, 0.9f);
+	const FLinearColor Muted(0.95f, 0.94f, 0.9f, 0.55f);
+	const FLinearColor Ink(0.012f, 0.016f, 0.024f, 0.82f);
+
+	FSlateFontInfo Title(int32 Size);
+	FSlateFontInfo Label(int32 Size);
+	FSlateFontInfo Body(int32 Size);
+	const FSlateBrush* Panel();
+	const FSlateBrush* White();
+
+	/** 83.456 -> 1:23.456 ; tiret si la durée est nulle. */
+	FText Time(float Seconds);
+
+	TSharedRef<SWidget> Text(TAttribute<FText> Value, const FSlateFontInfo& Font, const TAttribute<FSlateColor>& Colour = FSlateColor(Paper));
+	/** Fond translucide autour d'un contenu. */
+	TSharedRef<SWidget> Card(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(18.f));
+}
+
+/**
+ * Ligne de menu, seul contrôle de l'interface : bouton (OnActivate), choix gauche-droite (OnStep) ou touche à attribuer (OnCapture).
+ * Clavier, manette et souris passent par le focus Slate.
+ */
+class SPVRow : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SPVRow) : _Primary(false) {}
+		SLATE_ATTRIBUTE(FText, Label)
+		SLATE_ATTRIBUTE(FText, Value)
+		SLATE_ATTRIBUTE(FSlateColor, Swatch)
+		SLATE_ARGUMENT(bool, Primary)
+		SLATE_EVENT(FSimpleDelegate, OnActivate)
+		SLATE_ARGUMENT(TFunction<void(int32)>, OnStep)
+		SLATE_ARGUMENT(TFunction<void(FKey)>, OnCapture)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args);
+
+	virtual bool SupportsKeyboardFocus() const override { return true; }
+	virtual FReply OnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
+	virtual FReply OnAnalogValueChanged(const FGeometry& Geometry, const FAnalogInputEvent& Event) override;
+	virtual FNavigationReply OnNavigation(const FGeometry& Geometry, const FNavigationEvent& Event) override;
+	virtual FReply OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
+	virtual void OnMouseEnter(const FGeometry& Geometry, const FPointerEvent& Event) override;
+	virtual TOptional<EMouseCursor::Type> GetCursor() const override { return EMouseCursor::Hand; }
+
+private:
+	void Activate();
+	void Capture(const FKey& Key);
+
+	FSimpleDelegate OnActivate;
+	TFunction<void(int32)> OnStep;
+	TFunction<void(FKey)> OnCapture;
+	bool bCapturing = false;
+};
+
+/** Tracé d'un circuit vu de dessus, avec les voitures si elles sont fournies. */
+class SPVMap : public SLeafWidget
+{
+public:
+	struct FDot
+	{
+		FVector2D Location;
+		FLinearColor Colour;
+		float Size = 5.f;
+	};
+
+	SLATE_BEGIN_ARGS(SPVMap) {}
+		SLATE_ARGUMENT(FVector2D, Size)
+		SLATE_ARGUMENT(TFunction<TArray<FVector2D>()>, Route)
+		SLATE_ARGUMENT(TFunction<TArray<FDot>()>, Dots)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args);
+	virtual FVector2D ComputeDesiredSize(float) const override { return Size; }
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Clip, FSlateWindowElementList& Out,
+		int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
+
+private:
+	FVector2D Size;
+	TFunction<TArray<FVector2D>()> Route;
+	TFunction<TArray<FDot>()> Dots;
+};

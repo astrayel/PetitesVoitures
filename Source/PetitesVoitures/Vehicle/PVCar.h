@@ -7,10 +7,10 @@
 
 class FPVCarSim;
 class UBoxComponent;
-class UInputAction;
 class UInputMappingContext;
 class UNetworkPhysicsComponent;
 class UPointLightComponent;
+class USpringArmComponent;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -28,6 +28,7 @@ public:
 
 	/** Serveur : voiture et réglages, avant la fin de l'apparition. */
 	void SetLoadout(const FPVLoadout& Value) { Loadout = Value; }
+	const FColor& GetPaint() const { return Paint; }
 	const FPVLoadout& GetLoadout() const { return Loadout; }
 	/** Applique Loadout : carrosserie, roues, peinture, physique. */
 	UFUNCTION() void Dress();
@@ -48,6 +49,7 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+	void PlaceCamera();
 	void PushControls();
 	void PullSimulation(float DeltaTime);
 	/** Commandes du pilote : joueur, ou pilote automatique pour un bot et avec -PVAutoDrive. Neutres avant le départ. */
@@ -65,6 +67,9 @@ private:
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
+	bool bLookBack = false;
+	int32 CameraView = 0;
+	FColor Paint;
 	bool bModelledWheels = false;
 	FPVAutopilot Autopilot;
 	FPVProgress Progress;
@@ -73,13 +78,9 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Body;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Shell;
 	UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<USpringArmComponent> Arm;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> Glow;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UNetworkPhysicsComponent> NetworkPhysics;
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
-	UPROPERTY() TObjectPtr<UInputAction> SteerAction;
-	UPROPERTY() TObjectPtr<UInputAction> ThrottleAction;
-	UPROPERTY() TObjectPtr<UInputAction> HandbrakeAction;
-	UPROPERTY() TObjectPtr<UInputAction> RightAction;
-	UPROPERTY() TObjectPtr<UInputAction> RecoverAction;
 };

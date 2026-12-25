@@ -51,6 +51,12 @@
 	"Alarm_Clock": {"polyhaven": "alarm_clock_01"},
 	"Wardrobe": {"polyhaven": "vintage_cabinet_01"},
 	"Ladder": {"polyhaven": "wooden_ladder"},
+	"Toolbox": {"polyhaven": "metal_toolbox"},
+	"Drill": {"polyhaven": "Drill_01"},
+	"Screwdriver": {"polyhaven": "screwdriver"},
+	"Oil_Can": {"polyhaven": "small_oil_can_01"},
+	"Shelves": {"polyhaven": "steel_frame_shelves_01"},
+	"Tire": {"polyhaven": "old_tyre"},
 
 	"Wooden_Block": {"prompt": "a single wooden toy cube alphabet block with rounded edges, the letter A painted in red on its faces, beech wood", "faces": 1500, "texture": 1024},
 	"Floor_Lamp": {"prompt": "a mid-century modern floor lamp with a walnut tripod stand and a white linen drum shade", "faces": 8000},
