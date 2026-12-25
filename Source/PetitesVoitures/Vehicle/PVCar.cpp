@@ -130,7 +130,7 @@ void APVCar::Tick(float DeltaTime)
 	if (Sim)
 	{
 		PushControls();
-		PullSimulation();
+		PullSimulation(DeltaTime);
 	}
 }
 
@@ -144,8 +144,12 @@ void APVCar::PushControls()
 	}
 }
 
-void APVCar::PullSimulation()
+void APVCar::PullSimulation(float DeltaTime)
 {
+	for (int32 i = 0; i < Wheels.Num(); ++i)
+	{
+		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(WheelSpeed[i] / Chassis.WheelRadius) * DeltaTime, 360.f);
+	}
 	while (Chaos::TSimCallbackOutputHandle<FPVCarSimOutput> Output = Sim->PopOutputData_External())
 	{
 		GroundedWheels = Output->GroundedWheels;
@@ -153,8 +157,10 @@ void APVCar::PullSimulation()
 		AppliedInputs = Output->AppliedInputs;
 		for (int32 i = 0; i < Wheels.Num(); ++i)
 		{
+			// Sous 1 cm/s, bruit de la suspension : la roue est à l'arrêt.
+			WheelSpeed[i] = FMath::Abs(Output->WheelSpeed[i]) < 1.f ? 0.f : Output->WheelSpeed[i];
 			const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Output->SuspensionLength[i];
-			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(0.f, i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f, 90.f));
+			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(-WheelAngle[i], i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f, 90.f));
 		}
 	}
 }

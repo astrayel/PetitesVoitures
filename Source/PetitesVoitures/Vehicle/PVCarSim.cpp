@@ -137,6 +137,7 @@ void FPVCarSim::OnPreSimulate_Internal()
 	Output.ResimulatedSteps = ResimulatedSteps;
 	Output.AppliedInputs = AppliedInputs;
 	FMemory::Memcpy(Output.SuspensionLength, Result.SuspensionLength, sizeof(Output.SuspensionLength));
+	FMemory::Memcpy(Output.WheelSpeed, Result.WheelSpeed, sizeof(Output.WheelSpeed));
 }
 
 void FPVCarSim::OnPhysicsObjectUnregistered_Internal(Chaos::FConstPhysicsObjectHandle Object)
