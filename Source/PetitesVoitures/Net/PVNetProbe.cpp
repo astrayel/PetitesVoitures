@@ -1,11 +1,15 @@
 #include "Net/PVNetProbe.h"
 
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Circuit/PVCircuit.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
 #include "PetitesVoitures.h"
 #include "Race/PVRace.h"
+#include "TimerManager.h"
 #include "UnrealClient.h"
 #include "Vehicle/PVCar.h"
 
@@ -34,12 +38,17 @@ void UPVNetProbe::Tick(float DeltaTime)
 		Tracks.Add(*It, Now);
 	}
 
-	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran.
+	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran ; avec -PVTour, douze vues réparties sur le circuit.
 	float ShotPeriod = 0.f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("PVShot="), ShotPeriod) && (SinceShot += DeltaTime) >= ShotPeriod)
 	{
 		SinceShot = 0.f;
 		FScreenshotRequest::RequestScreenshot(false);
+		if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")))
+		{
+			// La vue suivante est posée dès l'image d'après, ce qui laisse toute la période à l'éclairage pour se stabiliser.
+			GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UPVNetProbe::NextView);
+		}
 	}
 
 	Elapsed += DeltaTime;
@@ -48,6 +57,26 @@ void UPVNetProbe::Tick(float DeltaTime)
 		Report();
 		Elapsed = 0.f;
 	}
+}
+
+void UPVNetProbe::NextView()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
+	APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (!Circuit || !Player || !Circuit->GetRoute().IsValid())
+	{
+		return;
+	}
+	if (!Tour)
+	{
+		Tour = GetWorld()->SpawnActor<ACameraActor>();
+		Tour->GetCameraComponent()->SetFieldOfView(85.f);
+		Tour->GetCameraComponent()->bConstrainAspectRatio = false;
+		Player->SetViewTarget(Tour);
+	}
+	const float Here = View++ * Circuit->GetRoute().GetLength() / 12.f;
+	const FVector Eye = Circuit->GetRoute().At(Here) + FVector(0., 0., 75.);
+	Tour->SetActorLocationAndRotation(Eye, (Circuit->GetRoute().At(Here + 220.f) + FVector(0., 0., 35.) - Eye).Rotation());
 }
 
 void UPVNetProbe::Report()
