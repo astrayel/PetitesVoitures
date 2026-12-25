@@ -12,7 +12,7 @@ void APVHud::BeginPlay()
 {
 	Super::BeginPlay();
 	UGameViewportClient* Viewport = GetWorld()->GetGameViewport();
-	if (!Viewport || !PlayerOwner || !PlayerOwner->IsLocalController() || FParse::Param(FCommandLine::Get(), TEXT("PVTour")))
+	if (!Viewport || !PlayerOwner || !PlayerOwner->IsLocalController())
 	{
 		return;
 	}
@@ -20,6 +20,10 @@ void APVHud::BeginPlay()
 	if (GetWorld()->GetAuthGameMode() && !GetWorld()->GetGameState<APVRace>())
 	{
 		ShowMenu(false);
+		return;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")))
+	{
 		return;
 	}
 	Race = SNew(SPVRaceView).World(GetWorld());

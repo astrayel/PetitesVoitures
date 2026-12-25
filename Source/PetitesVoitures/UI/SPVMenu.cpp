@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "Misc/CommandLine.h"
 #include "Game/PVMenuMode.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -69,6 +70,18 @@ void SPVMenu::Construct(const FArguments& Args)
 		]
 	];
 	Open(bPause ? &SPVMenu::PauseScreen : &SPVMenu::HomeScreen);
+
+	float Period = 0.f;
+	if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")) && FParse::Value(FCommandLine::Get(), TEXT("PVShot="), Period))
+	{
+		RegisterActiveTimer(Period, FWidgetActiveTimerDelegate::CreateLambda([this, Next = 0](double, float) mutable
+		{
+			static const FScreen All[] = { &SPVMenu::HomeScreen, &SPVMenu::RaceScreen, &SPVMenu::OnlineScreen, &SPVMenu::GarageScreen, &SPVMenu::OptionsScreen,
+				&SPVMenu::GraphicsScreen, &SPVMenu::AudioScreen, &SPVMenu::KeyboardScreen, &SPVMenu::GamepadScreen };
+			Open(All[Next++ % UE_ARRAY_COUNT(All)]);
+			return EActiveTimerReturnType::Continue;
+		}));
+	}
 }
 
 FReply SPVMenu::OnFocusReceived(const FGeometry& Geometry, const FFocusEvent& Event)

@@ -39,12 +39,12 @@ void UPVNetProbe::Tick(float DeltaTime)
 		Tracks.Add(*It, Now);
 	}
 
-	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran ; avec -PVTour, douze vues réparties sur le circuit.
+	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran ; avec -PVTour, douze vues réparties sur le circuit, ou les écrans du menu.
 	float ShotPeriod = 0.f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("PVShot="), ShotPeriod) && (SinceShot += DeltaTime) >= ShotPeriod)
 	{
 		SinceShot = 0.f;
-		FScreenshotRequest::RequestScreenshot(false);
+		FScreenshotRequest::RequestScreenshot(true);
 		if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")))
 		{
 			// La vue suivante est posée dès l'image d'après, ce qui laisse toute la période à l'éclairage pour se stabiliser.
