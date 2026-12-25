@@ -35,13 +35,15 @@ protected:
 
 private:
 	void PushControls();
-	void PullSimulation();
+	void PullSimulation(float DeltaTime);
 	/** Pilote automatique des tests réseau (-PVAutoDrive) : boucle serrée, à contresens une voiture sur deux. */
 	FPVControls AutoDrive();
 
 	FPVChassis Chassis;
 	FPVControls Controls;
 	FPVCarSim* Sim = nullptr;
+	float WheelSpeed[4] = {};
+	float WheelAngle[4] = {};
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;

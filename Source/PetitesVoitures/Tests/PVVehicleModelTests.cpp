@@ -108,4 +108,19 @@ PV_TEST(RightsItself)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPVWheelSpeedTest, "PetitesVoitures.Vehicle.WheelSpeed",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FPVWheelSpeedTest::RunTest(const FString&)
+{
+	FFlatRig Rig;
+	Rig.Run({}, 2.f);
+	TestTrue(TEXT("Roue immobile à l'arrêt"), FMath::Abs(Rig.Last.WheelSpeed[0]) < 0.1f);
+	Rig.Run({ .Throttle = 1.f }, 1.f);
+	TestEqual(TEXT("Roulement sans glissement"), Rig.Last.WheelSpeed[2], float(Rig.Body.Velocity.X), 30.f);
+	Rig.Run({ .bHandbrake = true }, 0.1f);
+	TestEqual(TEXT("Roue arrière bloquée"), Rig.Last.WheelSpeed[2], 0.f);
+	TestTrue(TEXT("Roue avant libre"), Rig.Last.WheelSpeed[0] > 100.f);
+	return true;
+}
+
 #endif

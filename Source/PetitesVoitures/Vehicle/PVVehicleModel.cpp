@@ -30,6 +30,8 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		const float RayLength = 2.f * C.WheelRadius + C.SuspensionTravel;
 
 		Out.SuspensionLength[Wheel] = C.SuspensionTravel;
+		const bool bLocked = Controls.bHandbrake && !bFront;
+		Out.WheelSpeed[Wheel] = bLocked ? 0.f : Throttle * C.TopSpeed;
 		FPVGroundHit Hit;
 		if (!Trace(Start, Start - Up * RayLength, Hit) || (Hit.Normal | Up) < 0.2f)
 		{
@@ -49,10 +51,11 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		const FVector Lat = Hit.Normal ^ Long;
 		const float LongSpeed = PointVelocity | Long;
 		const float LatSpeed = PointVelocity | Lat;
+		Out.WheelSpeed[Wheel] = bLocked ? 0.f : LongSpeed;
 
 		float LongForce = -C.RollingDrag * 0.25f * FMath::Clamp(LongSpeed / 50.f, -1.f, 1.f);
 		const float StopForce = QuarterMass * FMath::Abs(LongSpeed) / DeltaTime;
-		if (Controls.bHandbrake && !bFront)
+		if (bLocked)
 		{
 			LongForce -= FMath::Sign(LongSpeed) * FMath::Min(C.BrakeForce * 0.5f, StopForce);
 		}
@@ -68,7 +71,7 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 
 		const float SlipAngle = FMath::RadiansToDegrees(FMath::Atan2(FMath::Abs(LatSpeed), FMath::Abs(LongSpeed) + 50.f));
 		const float Slide = FMath::GetMappedRangeValueClamped(FVector2f(8.f, 25.f), FVector2f(1.f, C.SlideGrip), SlipAngle);
-		const float HandbrakeGrip = Controls.bHandbrake && !bFront ? 0.6f : 1.f;
+		const float HandbrakeGrip = bLocked ? 0.6f : 1.f;
 		const float MaxGrip = (bFront ? C.GripFront : C.GripRear) * Slide * HandbrakeGrip * Load;
 
 		// Au plus la moitié de l'impulsion d'annulation par pas : stable quel que soit DeltaTime.

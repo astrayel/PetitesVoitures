@@ -50,6 +50,7 @@ struct FPVCarSimOutput : public Chaos::FSimCallbackOutput
 {
 	float Steer = 0.f;
 	float SuspensionLength[4] = {};
+	float WheelSpeed[4] = {};
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;

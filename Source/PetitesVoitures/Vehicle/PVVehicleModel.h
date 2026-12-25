@@ -69,6 +69,8 @@ struct FPVStepResult
 	FVector Torque = FVector::ZeroVector;
 	FVector AngularAccel = FVector::ZeroVector;
 	float SuspensionLength[4] = {};
+	/** Vitesse de la bande de roulement, cm/s : nulle roue bloquée, entraînée par les gaz roue en l'air. Visuel et son. */
+	float WheelSpeed[4] = {};
 	int32 GroundedWheels = 0;
 };
 
