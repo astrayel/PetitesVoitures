@@ -10,7 +10,7 @@ import comfy.model_management
 import torch
 
 NODE_CLASS_MAPPINGS = {}
-SLICE_BYTES = 512 * 1024 ** 2
+SLICE_BYTES = 192 * 1024 ** 2
 
 full_attention = torch.nn.functional.scaled_dot_product_attention
 
