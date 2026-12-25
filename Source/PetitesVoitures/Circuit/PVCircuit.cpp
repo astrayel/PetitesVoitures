@@ -80,7 +80,15 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 	}
 
 	const FBox Bounds = Mesh->GetBoundingBox();
-	const FVector Scale = Shape || bMissing ? Piece.Size / Bounds.GetSize() : FVector(Piece.Size.Z / Bounds.GetSize().Z);
+	FVector Scale = FVector::OneVector;
+	if (Shape || (bMissing && Piece.Size.Z > 0.))
+	{
+		Scale = Piece.Size / Bounds.GetSize();
+	}
+	else if (Piece.Size.Z > 0.)
+	{
+		Scale = FVector(Piece.Size.Z / Bounds.GetSize().Z);
+	}
 	const FRotator Rotation(Piece.Rotation.X, Piece.Rotation.Y, Piece.Rotation.Z);
 	const FVector Base(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
 	return FTransform(Rotation, Piece.At - Rotation.RotateVector(Base * Scale), Scale);

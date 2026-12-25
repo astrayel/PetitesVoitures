@@ -1,13 +1,15 @@
 """Normalise les sources en un maillage par objet, prêt pour Unreal : blender -b -P Tools/assets/prepare.py [-- Nom ...]
 
 Résultat dans Saved/Assets/ready/<Nom>.glb : objet fusionné, base au sol, axes alignés, façade vers +X.
-"turn" (degrés) corrige la façade ; "keep" ne garde que les objets dont le nom contient ce texte.
+"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder. Les vitres sont retirées.
 """
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -39,7 +41,7 @@ def square_up(points):
 
 def prepare(name, prop, source):
     load(source)
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.polygons and prop.get("keep", "") in o.name]
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.polygons and re.search(prop.get("keep", ""), o.name)]
     bpy.ops.object.select_all(action="DESELECT")
     for item in meshes:
         world = item.matrix_world.copy()
@@ -56,6 +58,13 @@ def prepare(name, prop, source):
     if len(item.data.polygons) > MAX_FACES:
         item.modifiers.new("Decimate", "DECIMATE").ratio = MAX_FACES / len(item.data.polygons)
         bpy.ops.object.modifier_apply(modifier="Decimate")
+    glass = {i for i, slot in enumerate(item.material_slots) if slot.material and slot.material.name.endswith("glass")}
+    if glass:
+        mesh = bmesh.new()
+        mesh.from_mesh(item.data)
+        bmesh.ops.delete(mesh, geom=[face for face in mesh.faces if face.material_index in glass], context="FACES")
+        mesh.to_mesh(item.data)
+        mesh.free()
     vertices = item.data.vertices
     turn = math.radians(90 + prop.get("turn", 0))
     if "prompt" in prop:

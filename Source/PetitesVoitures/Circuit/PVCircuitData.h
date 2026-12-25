@@ -16,8 +16,8 @@ struct FPVPiece
 	UPROPERTY() FVector At = FVector::ZeroVector;
 	/** Tangage, lacet, roulis. */
 	UPROPERTY() FVector Rotation = FVector::ZeroVector;
-	/** Dimensions d'une forme simple. Un objet garde ses proportions : seule Z, sa hauteur, compte. */
-	UPROPERTY() FVector Size = FVector(100.);
+	/** Dimensions d'une forme simple. Un objet garde ses proportions : Z est sa hauteur, 0 pour sa taille d'origine. */
+	UPROPERTY() FVector Size = FVector::ZeroVector;
 	/** 0 : décor fixe. Sinon objet physique répliqué. */
 	UPROPERTY() float Mass = 0.f;
 	/** Variation de vitesse, cm/s, qui casse l'objet ; 0 : incassable. */

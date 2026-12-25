@@ -18,10 +18,12 @@ class Circuit:
     def route(self, *points):
         self.data["route"] = [xyz(*point) for point in points]
 
-    def add(self, mesh, at, size=(100, 100, 100), material=None, yaw=0.0, pitch=0.0, roll=0.0, mass=0.0, breaks=0.0, solid=True):
-        """at : centre de la base. Pour un objet de /Game/Props, size peut être sa seule hauteur."""
-        size = size if isinstance(size, tuple) else (size, size, size)
-        piece = {"mesh": mesh, "at": xyz(*at), "size": xyz(*size), "rotation": xyz(pitch, yaw, roll)}
+    def add(self, mesh, at, size=0, material=None, yaw=0.0, pitch=0.0, roll=0.0, mass=0.0, breaks=0.0, solid=True):
+        """at : centre de la base. size : dimensions d'une forme simple, ou hauteur d'un objet de /Game/Props (0 : taille réelle)."""
+        size = size if isinstance(size, tuple) else (0, 0, size)
+        piece = {"mesh": mesh, "at": xyz(*at), "rotation": xyz(pitch, yaw, roll)}
+        if any(size):
+            piece["size"] = xyz(*size)
         piece.update({key: value for key, value in (("material", material), ("mass", mass), ("break", breaks)) if value})
         if not solid:
             piece["solid"] = False

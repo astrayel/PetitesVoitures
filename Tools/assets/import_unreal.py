@@ -115,9 +115,8 @@ def props():
             continue
         assets.rename_loaded_asset(mesh, path)
         mesh = assets.load_asset(path)
-        # Enveloppes convexes pour les objets mobiles ; le décor fixe utilise ses triangles (voir PVCircuit).
         meshes.remove_collisions(mesh)
-        meshes.set_convex_decomposition_collisions(mesh, 6, 24, 100000)
+        meshes.set_convex_decomposition_collisions(mesh, 14, 24, 100000)
         nanite = mesh.get_editor_property("nanite_settings")
         nanite.enabled = True
         meshes.set_nanite_settings(mesh, nanite, True)
