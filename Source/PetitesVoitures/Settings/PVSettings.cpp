@@ -51,6 +51,7 @@ void UPVSettings::SetToDefaults()
 	Upscaler = Defaults->Upscaler;
 	RenderScale = Defaults->RenderScale;
 	bFrameGeneration = false;
+	SetOverallScalabilityLevel(3);
 	Keys.Reset();
 }
 

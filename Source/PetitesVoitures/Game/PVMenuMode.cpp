@@ -12,7 +12,7 @@
 namespace
 {
 	/** Dessus de l'établi décrit par Tools/circuits/garage.py. */
-	const FVector Stand(0., 0., 84.);
+	const FVector Stand(0., 0., 90.);
 }
 
 APVMenuMode::APVMenuMode()
@@ -72,7 +72,7 @@ void APVMenuMode::Tick(float DeltaTime)
 	{
 		// Lent va-et-vient ; la voiture reste à droite du menu.
 		const double Yaw = 20. * FMath::Sin(GetWorld()->GetTimeSeconds() * 0.12);
-		const FVector Eye = Stand + FRotator(0., Yaw, 0.).RotateVector(FVector(-118., 0., 34.));
-		Camera->SetActorLocationAndRotation(Eye, (Stand + FVector(0., 0., 2.) - Eye).Rotation() + FRotator(0., -9., 0.));
+		const FVector Eye = Stand + FRotator(0., Yaw, 0.).RotateVector(FVector(-112., 0., 24.));
+		Camera->SetActorLocationAndRotation(Eye, (Stand - FVector(0., 0., 2.) - Eye).Rotation() + FRotator(0., -9., 0.));
 	}
 }
