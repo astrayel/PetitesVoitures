@@ -1,0 +1,109 @@
+#include "Vehicle/PVVehicleModel.h"
+
+FVector PVVehicleModel::WheelAnchor(const FPVChassis& C, int32 Wheel)
+{
+	return FVector(Wheel < 2 ? C.HalfWheelBase : -C.HalfWheelBase, (Wheel & 1) ? C.HalfTrack : -C.HalfTrack, 0.f);
+}
+
+FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body, const FPVControls& Controls,
+	float DeltaTime, float& SteerState, FPVGroundTrace Trace)
+{
+	FPVStepResult Out;
+	const FVector Up = Body.Rotation.GetUpVector();
+	const FVector Forward = Body.Rotation.GetForwardVector();
+	const FVector WorldCoM = Body.Position + Body.Rotation.RotateVector(C.CenterOfMass);
+	const float ForwardSpeed = Body.Velocity | Forward;
+	const float SpeedRatio = FMath::Clamp(FMath::Abs(ForwardSpeed) / C.TopSpeed, 0.f, 1.f);
+
+	SteerState = FMath::FInterpConstantTo(SteerState, FMath::Clamp(Controls.Steer, -1.f, 1.f), DeltaTime, C.SteerRate);
+	const float SteerAngle = SteerState * C.MaxSteer * FMath::Lerp(1.f, C.HighSpeedSteer, SpeedRatio);
+
+	const float Throttle = FMath::Clamp(Controls.Throttle, -1.f, 1.f);
+	const bool bBraking = Throttle * ForwardSpeed < 0.f && FMath::Abs(ForwardSpeed) > 30.f;
+	const float QuarterMass = C.Mass * 0.25f;
+
+	for (int32 Wheel = 0; Wheel < 4; ++Wheel)
+	{
+		const bool bFront = Wheel < 2;
+		const FVector Anchor = Body.Position + Body.Rotation.RotateVector(WheelAnchor(C, Wheel));
+		const FVector Start = Anchor + Up * C.WheelRadius;
+		const float RayLength = 2.f * C.WheelRadius + C.SuspensionTravel;
+
+		Out.SuspensionLength[Wheel] = C.SuspensionTravel;
+		FPVGroundHit Hit;
+		if (!Trace(Start, Start - Up * RayLength, Hit) || (Hit.Normal | Up) < 0.2f)
+		{
+			continue;
+		}
+		++Out.GroundedWheels;
+
+		const float Length = FMath::Clamp(Hit.Distance - 2.f * C.WheelRadius, 0.f, C.SuspensionTravel);
+		Out.SuspensionLength[Wheel] = Length;
+
+		const FVector PointVelocity = Body.Velocity + (Body.AngularVelocity ^ (Hit.Point - WorldCoM));
+		const float Load = FMath::Max(0.f, C.SpringStiffness * (C.SuspensionTravel - Length)
+			- C.SpringDamping * (PointVelocity | Hit.Normal));
+
+		const FVector Heading = Body.Rotation.RotateVector(FRotator(0.f, bFront ? SteerAngle : 0.f, 0.f).Vector());
+		const FVector Long = FVector::VectorPlaneProject(Heading, Hit.Normal).GetSafeNormal();
+		const FVector Lat = Hit.Normal ^ Long;
+		const float LongSpeed = PointVelocity | Long;
+		const float LatSpeed = PointVelocity | Lat;
+
+		float LongForce = -C.RollingDrag * 0.25f * FMath::Clamp(LongSpeed / 50.f, -1.f, 1.f);
+		const float StopForce = QuarterMass * FMath::Abs(LongSpeed) / DeltaTime;
+		if (Controls.bHandbrake && !bFront)
+		{
+			LongForce -= FMath::Sign(LongSpeed) * FMath::Min(C.BrakeForce * 0.5f, StopForce);
+		}
+		else if (bBraking)
+		{
+			LongForce -= FMath::Sign(LongSpeed) * FMath::Min(C.BrakeForce * 0.25f, StopForce);
+		}
+		else
+		{
+			const float DriveShare = 0.5f * (bFront ? C.FrontDrive : 1.f - C.FrontDrive);
+			LongForce += Throttle * C.EngineForce * DriveShare * (1.f - SpeedRatio);
+		}
+
+		const float SlipAngle = FMath::RadiansToDegrees(FMath::Atan2(FMath::Abs(LatSpeed), FMath::Abs(LongSpeed) + 50.f));
+		const float Slide = FMath::GetMappedRangeValueClamped(FVector2f(8.f, 25.f), FVector2f(1.f, C.SlideGrip), SlipAngle);
+		const float HandbrakeGrip = Controls.bHandbrake && !bFront ? 0.6f : 1.f;
+		const float MaxGrip = (bFront ? C.GripFront : C.GripRear) * Slide * HandbrakeGrip * Load;
+
+		// Au plus la moitié de l'impulsion d'annulation par pas : stable quel que soit DeltaTime.
+		float LatForce = -LatSpeed * 0.5f * QuarterMass / DeltaTime;
+		const float Demand = FMath::Sqrt(LongForce * LongForce + LatForce * LatForce);
+		if (Demand > MaxGrip)
+		{
+			const float Scale = MaxGrip / Demand;
+			LongForce *= Scale;
+			LatForce *= Scale;
+		}
+
+		const FVector Suspension = Hit.Normal * Load;
+		const FVector Lateral = Lat * LatForce;
+		const FVector Longitudinal = Long * LongForce;
+		const FVector Arm = Hit.Point - WorldCoM;
+		const FVector RaisedArm = Arm - Up * (Arm | Up) * C.RollCompensation;
+		Out.Force += Suspension + Lateral + Longitudinal;
+		Out.Torque += (Arm ^ Suspension) + (RaisedArm ^ (Lateral + Longitudinal));
+	}
+
+	if (Out.GroundedWheels == 0)
+	{
+		const FVector Right = Body.Rotation.GetRightVector();
+		if (Controls.bRight)
+		{
+			// Couple vers la verticale, amorti ; l'axe avant sert de secours quand la voiture est exactement sur le toit.
+			FVector Axis = Up ^ FVector::UpVector;
+			Axis = Axis.IsNearlyZero(0.05f) ? Forward : Axis.GetSafeNormal();
+			Out.AngularAccel = Axis * C.RightingAccel * (1.f - (Up | FVector::UpVector)) - Body.AngularVelocity * 6.f;
+		}
+		else
+		{
+			Out.AngularAccel = Right * -Throttle * C.AirControl * 0.5f + Up * SteerState * C.AirControl * 0.5f;
+		}
+	}
+	return Out;
+}

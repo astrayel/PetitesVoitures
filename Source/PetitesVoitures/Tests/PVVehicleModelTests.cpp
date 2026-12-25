@@ -1,0 +1,111 @@
+#include "Misc/AutomationTest.h"
+#include "Vehicle/PVVehicleModel.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	/** Intégrateur minimal sur sol plan (Z = 0), pour juger le modèle sans moteur physique. */
+	struct FFlatRig
+	{
+		FPVChassis Chassis;
+		FPVBodyState Body;
+		FPVStepResult Last;
+		float Steer = 0.f;
+
+		explicit FFlatRig(float Height = 8.f) { Body.Position.Z = Height; }
+
+		void Run(const FPVControls& Controls, float Seconds, float Dt = 1.f / 60.f)
+		{
+			const FVector E = Chassis.HalfExtent * 2.f;
+			const FVector Inertia = FVector(E.Y * E.Y + E.Z * E.Z, E.X * E.X + E.Z * E.Z, E.X * E.X + E.Y * E.Y) * (Chassis.Mass / 12.f);
+			for (float T = 0.f; T < Seconds; T += Dt)
+			{
+				Last = PVVehicleModel::Step(Chassis, Body, Controls, Dt, Steer,
+					[](const FVector& Start, const FVector& End, FPVGroundHit& Hit)
+					{
+						if (Start.Z < 0.f || End.Z > 0.f) { return false; }
+						const float Alpha = Start.Z / (Start.Z - End.Z);
+						Hit.Point = FMath::Lerp(Start, End, Alpha);
+						Hit.Distance = (End - Start).Size() * Alpha;
+						return true;
+					});
+				Body.Velocity += (Last.Force / Chassis.Mass + FVector(0, 0, -980)) * Dt;
+				const FVector Local = Body.Rotation.UnrotateVector(Last.Torque) / Inertia;
+				Body.AngularVelocity += (Body.Rotation.RotateVector(Local) + Last.AngularAccel) * Dt;
+				Body.Position += Body.Velocity * Dt;
+				const float Angle = Body.AngularVelocity.Size() * Dt;
+				if (Angle > UE_SMALL_NUMBER)
+				{
+					Body.Rotation = (FQuat(Body.AngularVelocity.GetSafeNormal(), Angle) * Body.Rotation).GetNormalized();
+				}
+			}
+		}
+
+		float UpZ() const { return Body.Rotation.GetUpVector().Z; }
+	};
+}
+
+#define PV_TEST(Name) \
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPV##Name##Test, "PetitesVoitures.Vehicle." #Name, \
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter) \
+	bool FPV##Name##Test::RunTest(const FString&)
+
+PV_TEST(SettlesOnSuspension)
+{
+	FFlatRig Rig;
+	Rig.Run({}, 3.f);
+	TestEqual(TEXT("quatre roues au sol"), Rig.Last.GroundedWheels, 4);
+	TestTrue(TEXT("vitesse nulle"), Rig.Body.Velocity.Size() < 1.f);
+	TestEqual(TEXT("portance égale au poids"), Rig.Last.Force.Z, 1960.0, 20.0);
+	return true;
+}
+
+PV_TEST(AcceleratesAndBrakes)
+{
+	FFlatRig Rig;
+	Rig.Run({}, 1.f);
+	FPVControls Controls;
+	Controls.Throttle = 1.f;
+	Rig.Run(Controls, 4.f);
+	const float Speed = Rig.Body.Velocity.X;
+	TestTrue(TEXT("vitesse utile en 4 s"), Speed > 900.f && Speed < Rig.Chassis.TopSpeed);
+	TestTrue(TEXT("reste à plat"), Rig.UpZ() > 0.97f);
+	Controls.Throttle = -1.f;
+	Rig.Run(Controls, 1.f);
+	TestTrue(TEXT("freine"), Rig.Body.Velocity.X < Speed * 0.4f);
+	return true;
+}
+
+PV_TEST(TurnsRightWithoutRolling)
+{
+	FFlatRig Rig;
+	Rig.Run({}, 1.f);
+	FPVControls Controls;
+	Controls.Throttle = 1.f;
+	Rig.Run(Controls, 2.f);
+	Controls.Steer = 1.f;
+	Controls.Throttle = 0.4f;
+	float MinUp = 1.f;
+	for (int32 i = 0; i < 60; ++i)
+	{
+		Rig.Run(Controls, 1.f / 60.f);
+		MinUp = FMath::Min(MinUp, Rig.UpZ());
+	}
+	TestTrue(TEXT("braquage à droite = lacet positif"), Rig.Body.AngularVelocity.Z > 0.5f);
+	TestTrue(TEXT("pas de tonneau"), MinUp > 0.9f);
+	return true;
+}
+
+PV_TEST(RightsItself)
+{
+	FFlatRig Rig(400.f);
+	Rig.Body.Rotation = FQuat(FVector::ForwardVector, PI);
+	FPVControls Controls;
+	Controls.bRight = true;
+	Rig.Run(Controls, 0.8f);
+	TestTrue(TEXT("revient sur ses roues en l'air"), Rig.UpZ() > 0.8f);
+	return true;
+}
+
+#endif
