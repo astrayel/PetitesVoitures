@@ -32,7 +32,7 @@ APVArena::APVArena()
 	{
 		AddBlock(FVector(Side * 1000, 0, 25), FVector(20, 2000, 50));
 		AddBlock(FVector(0, Side * 1000, 25), FVector(2000, 20, 50));
-		AddBlock(FVector(Side * 350, 0, 4), FVector(120, 90, 10), FRotator(0, 90, 10));
+		AddBlock(FVector(Side * 650, 0, 4), FVector(120, 90, 10), FRotator(0, 90, 10));
 		AddBlock(FVector(0, Side * 350, 0), FVector(8, 160, 3));
 	}
 

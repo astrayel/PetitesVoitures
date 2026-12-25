@@ -37,7 +37,7 @@ private:
 	void PushControls();
 	void PullSimulation();
 	/** Pilote automatique des tests réseau (-PVAutoDrive) : boucle serrée, à contresens une voiture sur deux. */
-	FPVControls AutoDrive() const;
+	FPVControls AutoDrive();
 
 	FPVChassis Chassis;
 	FPVControls Controls;
@@ -46,6 +46,8 @@ private:
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
+	double LastMoving = 0.;
+	double ReverseUntil = 0.;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Body;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Shell;

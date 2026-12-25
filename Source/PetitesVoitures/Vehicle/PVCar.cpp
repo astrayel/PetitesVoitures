@@ -102,7 +102,6 @@ void APVCar::PostInitializeComponents()
 	// Avant BeginPlay : UNetworkPhysicsComponent y fige ses données côté thread physique.
 	FPhysScene* Scene = GetWorld()->GetPhysicsScene();
 	Chaos::FPhysicsSolver* Solver = Scene ? Scene->GetSolver() : nullptr;
-	UE_LOG(LogTemp, Log, TEXT("PVINIT solver=%d body=%d netinit=%d"), Solver != nullptr, Body->GetPhysicsObjectByName(NAME_None) != nullptr, NetworkPhysics->HasBeenInitialized());
 	if (Solver)
 	{
 		Sim = Solver->CreateAndRegisterSimCallbackObject_External<FPVCarSim>();
@@ -160,7 +159,7 @@ void APVCar::PullSimulation()
 	}
 }
 
-FPVControls APVCar::AutoDrive() const
+FPVControls APVCar::AutoDrive()
 {
 	const int32 Seed = GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0;
 	const float Direction = (Seed & 1) ? 1.f : -1.f;
@@ -172,8 +171,18 @@ FPVControls APVCar::AutoDrive() const
 	FPVControls Out;
 	Out.Steer = FMath::Clamp(FMath::Atan2(Local.Y, Local.X) * 1.5f, -1.f, 1.f);
 	Out.Throttle = 0.7f;
-	// Marche arrière périodique pour se dégager d'un mur ou d'une autre voiture.
-	if (GetVelocity().Size() < 60.f && FMath::Fmod(GetWorld()->GetTimeSeconds() + Seed, 3.f) > 1.8f)
+	// Bloquée plus d'une seconde contre un mur ou une autre voiture : marche arrière pendant 0,8 s.
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (GetVelocity().Size() > 60.f)
+	{
+		LastMoving = Now;
+	}
+	if (Now - LastMoving > 1.)
+	{
+		ReverseUntil = Now + 0.8;
+		LastMoving = ReverseUntil;
+	}
+	if (Now < ReverseUntil)
 	{
 		Out.Throttle = -0.7f;
 		Out.Steer = -Out.Steer;
