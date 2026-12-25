@@ -149,15 +149,16 @@ void APVCircuit::Build()
 	UPostProcessComponent* Look = Add(NewObject<UPostProcessComponent>(this));
 	Look->bUnbound = true;
 	FPostProcessSettings& Post = Look->Settings;
-	const auto Set = [](auto& Flag, auto& Value, auto New) { Flag = true; Value = New; };
-	Set(Post.bOverride_BloomIntensity, Post.BloomIntensity, 0.2f);
-	Set(Post.bOverride_AutoExposureBias, Post.AutoExposureBias, 0.3f);
-	Set(Post.bOverride_AutoExposureSpeedUp, Post.AutoExposureSpeedUp, 4.f);
-	Set(Post.bOverride_AutoExposureSpeedDown, Post.AutoExposureSpeedDown, 3.f);
+#define PV_LOOK(Name, Value) Post.bOverride_##Name = true; Post.Name = Value
+	PV_LOOK(BloomIntensity, 0.2f);
+	PV_LOOK(AutoExposureBias, 0.3f);
+	PV_LOOK(AutoExposureSpeedUp, 4.f);
+	PV_LOOK(AutoExposureSpeedDown, 3.f);
 	// Des fenêtres en plein soleil côtoient des pièces sombres : l'exposition locale rapproche les deux.
-	Set(Post.bOverride_LocalExposureHighlightContrastScale, Post.LocalExposureHighlightContrastScale, 0.6f);
-	Set(Post.bOverride_LocalExposureShadowContrastScale, Post.LocalExposureShadowContrastScale, 0.75f);
-	Set(Post.bOverride_MotionBlurAmount, Post.MotionBlurAmount, 0.25f);
+	PV_LOOK(LocalExposureHighlightContrastScale, 0.6f);
+	PV_LOOK(LocalExposureShadowContrastScale, 0.75f);
+	PV_LOOK(MotionBlurAmount, 0.25f);
+#undef PV_LOOK
 	Look->RegisterComponent();
 }
 

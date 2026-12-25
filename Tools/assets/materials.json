@@ -7,7 +7,7 @@
 	"Carpet_Grey": {"polyhaven": "curly_teddy_natural", "size": 60, "tint": [0.25, 0.32, 0.42], "paint": 0.6},
 	"Carpet_Beige": {"polyhaven": "curly_teddy_natural", "size": 60},
 	"Rug_Persian": {"polyhaven": "quatrefoil_jacquard_fabric", "size": 50},
-	"Rug_Roads": {"polyhaven": "fabric_pattern_05", "size": 60},
+	"Rug_Roads": {"polyhaven": "gingham_check", "size": 60},
 	"Towel_Teal": {"polyhaven": "terry_cloth", "size": 40, "tint": [0.25, 0.7, 0.7]},
 	"Curtain_Linen": {"polyhaven": "rough_linen", "size": 60},
 	"Oak": {"polyhaven": "oak_veneer_01", "size": 120},
