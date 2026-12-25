@@ -23,10 +23,11 @@ $env:UV_PYTHON_INSTALL_DIR = "$Root\..\uv\python"
 $env:UV_CACHE_DIR = "$Root\..\uv\cache"
 $env:UV_HTTP_TIMEOUT = '600'
 $venv = "$Root\.venv\Scripts\python.exe"
-if (-not (Test-Path $venv)) { Invoke-Tool $uv @('venv', '--python', '3.13', "$Root\.venv") }
+if (-not (Test-Path $venv)) { Invoke-Tool $uv @('venv', '--seed', '--python', '3.13', "$Root\.venv") }
+# pip et non uv : uv rejette le point d'entrée « amdclang++ » du paquet AMD.
 # Index AMD seul pour torch : pip ne doit pas lui préférer la version CPU de PyPI.
-Invoke-Tool $uv @('pip', 'install', '--python', $venv, '--index-url', 'https://repo.amd.com/rocm/whl/gfx103X-all/', 'torch', 'torchvision', 'torchaudio')
-Invoke-Tool $uv @('pip', 'install', '--python', $venv, '-r', "$Root\requirements.txt")
+Invoke-Tool $venv @('-m', 'pip', 'install', '--index-url', 'https://repo.amd.com/rocm/whl/gfx103X-all/', 'torch', 'torchvision', 'torchaudio')
+Invoke-Tool $venv @('-m', 'pip', 'install', '-r', "$Root\requirements.txt")
 
 $models = @(
 	@('TRELLIS.2', 'diffusion_models/trellis_2_int8_convrot.safetensors'),
