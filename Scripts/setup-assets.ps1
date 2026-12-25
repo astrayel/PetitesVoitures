@@ -29,6 +29,8 @@ if (-not (Test-Path $venv)) { Invoke-Tool $uv @('venv', '--seed', '--python', '3
 Invoke-Tool $venv @('-m', 'pip', 'install', '--index-url', 'https://repo.amd.com/rocm/whl/gfx103X-all/', 'torch', 'torchvision', 'torchaudio')
 Invoke-Tool $venv @('-m', 'pip', 'install', '-r', "$Root\requirements.txt")
 
+Copy-Item "$PSScriptRoot\..\Tools\comfy_rdna2.py" "$Root\custom_nodes"
+
 $models = @(
 	@('TRELLIS.2', 'diffusion_models/trellis_2_int8_convrot.safetensors'),
 	@('Pixal3D', 'diffusion_models/pixal3d_int8_convrot.safetensors'),
