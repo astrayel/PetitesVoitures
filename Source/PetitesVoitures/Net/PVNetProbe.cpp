@@ -3,6 +3,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Circuit/PVCircuit.h"
+#include "Circuit/PVProp.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -105,6 +106,17 @@ void UPVNetProbe::Report()
 			Racer ? Racer->Lap : -1, Racer ? Racer->Rank : 0, Racer ? Racer->BestLap : 0.f, It->GetProgress().Total, It->GetProgress().Offset, It->GetGroundedWheels(),
 			It->GetResimulatedSteps(), It->GetAppliedInputs());
 	}
+	// Même somme sur toutes les machines quand les objets sont au même endroit et dans le même état.
+	int32 Props = 0, Broken = 0;
+	FVector Sum = FVector::ZeroVector;
+	for (TActorIterator<APVProp> It(GetWorld()); It; ++It)
+	{
+		++Props;
+		Broken += It->IsBroken();
+		Sum += It->IsBroken() ? FVector::ZeroVector : It->GetActorLocation();
+	}
+	UE_LOG(LogPV, Display, TEXT("PVPROP t=%.1f objets=%d casses=%d moyenne=%s"), GetWorld()->GetTimeSeconds(), Props, Broken, *(Sum / FMath::Max(1, Props - Broken)).ToCompactString());
+
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	const float Ping = Player && Player->PlayerState ? Player->PlayerState->GetPingInMilliseconds() : 0.f;
 	UE_LOG(LogPV, Display, TEXT("PVNET mode=%d ping=%.0fms cars=%d upright=%d speed=%.0f resim=%d own[%s] remote[%s]"),

@@ -27,4 +27,4 @@ try {
 	Start-Sleep $Seconds
 }
 finally { $processes | Where-Object { -not $_.HasExited } | Stop-Process -Force }
-Get-ChildItem "$logs\*.log" | ForEach-Object { "== $($_.BaseName)"; Select-String $_ -Pattern 'PVNET|PVLAN|Fatal error|Ensure condition' | ForEach-Object { $_.Line } }
+Get-ChildItem "$logs\*.log" | ForEach-Object { "== $($_.BaseName)"; Select-String $_ -Pattern 'PVNET|PVPROP|PVLAN|Fatal error|Ensure condition' | ForEach-Object { $_.Line } }

@@ -17,6 +17,8 @@ public:
 	virtual void PostInitializeComponents() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	bool IsBroken() const { return bBroken; }
+
 private:
 	UFUNCTION() void OnRep_Piece();
 	UFUNCTION() void OnRep_Broken();

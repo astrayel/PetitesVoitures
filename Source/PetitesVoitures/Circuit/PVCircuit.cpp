@@ -151,7 +151,7 @@ void APVCircuit::Build()
 	FPostProcessSettings& Post = Look->Settings;
 #define PV_LOOK(Name, Value) Post.bOverride_##Name = true; Post.Name = Value
 	PV_LOOK(BloomIntensity, 0.2f);
-	PV_LOOK(AutoExposureBias, 0.3f);
+	PV_LOOK(AutoExposureBias, -0.4f);
 	PV_LOOK(AutoExposureSpeedUp, 4.f);
 	PV_LOOK(AutoExposureSpeedDown, 3.f);
 	// Des fenêtres en plein soleil côtoient des pièces sombres : l'exposition locale rapproche les deux.
