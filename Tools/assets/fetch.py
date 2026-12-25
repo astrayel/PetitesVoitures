@@ -1,4 +1,4 @@
-"""Récupère ou génère les sources décrites par props.json et materials.json. Reprenable : ce qui existe n'est pas refait.
+"""Récupère ou génère les sources décrites par props.json, cars.json et materials.json. Reprenable : ce qui existe n'est pas refait.
 
     python fetch.py polyhaven          objets et textures CC0
     python fetch.py images [Nom ...]   images des objets à générer
@@ -55,7 +55,7 @@ def polyhaven():
 
 
 def generated(only):
-    return {name: prop for name, prop in manifest("props").items() if "prompt" in prop and (not only or name in only)}
+    return {name: prop for name, prop in {**manifest("props"), **manifest("cars")}.items() if "prompt" in prop and (not only or name in only)}
 
 
 def images(only):
@@ -70,7 +70,8 @@ def meshes(only):
     for name, prop in generated(only).items():
         image, target = SOURCES / "images" / f"{name}.png", SOURCES / "props" / name / "scene.glb"
         if image.exists() and not target.exists():
-            graph = generate_mesh.build_graph(upload(DEFAULT_SERVER, image), f"3d/{name}", prop.get("faces", 12000), prop.get("texture", 2048), 1024, 42)
+            graph = generate_mesh.build_graph(upload(DEFAULT_SERVER, image), f"3d/{name}", prop.get("faces", 12000), prop.get("texture", 2048),
+                                              1024 if prop.get("faces", 12000) > 8000 else 512, 42)
             run(DEFAULT_SERVER, graph, target)
 
 
