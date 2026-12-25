@@ -1,10 +1,11 @@
 # Serveur dédié + N clients automatiques sans rendu, avec latence et perte simulées de chaque côté.
 # -ViaLan : les clients trouvent le serveur par diffusion LAN au lieu de recevoir son adresse.
+# -Options : circuit et bots, par exemple "?Circuit=apartment?Bots=4".
 # LagMs est appliqué à l'envoi par chaque processus : l'aller-retour ajouté vaut 2 x LagMs.
 param(
 	[string]$Engine = 'D:\Unreal Engine\UE_5.8',
 	[int]$Clients = 4, [int]$LagMs = 50, [int]$LossPct = 2, [int]$Seconds = 90, [int]$Port = 7787,
-	[string]$ExtraArgs = '', [switch]$ViaLan
+	[string]$Options = "?Circuit=arena", [string]$ExtraArgs = '', [switch]$ViaLan
 )
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $exe = "$Engine\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
@@ -18,7 +19,7 @@ function Start-Game([string]$Name, [string]$Mode) {
 	Start-Process $exe $arguments -PassThru -WindowStyle Hidden
 }
 
-$processes = @(Start-Game 'server' "/Engine/Maps/Entry -server -port=$Port")
+$processes = @(Start-Game 'server' "/Engine/Maps/Entry$Options -server -port=$Port")
 try {
 	Start-Sleep 25
 	$target = if ($ViaLan) { '/Engine/Maps/Entry -PVLanJoin' } else { "127.0.0.1:$Port" }
