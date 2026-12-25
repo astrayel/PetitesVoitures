@@ -43,6 +43,7 @@ public:
 	FKey GetKey(EPVCommand Command, bool bGamepad) const;
 	/** Une touche ne sert qu'à une commande : l'ancienne détentrice reçoit la touche remplacée. */
 	void SetKey(EPVCommand Command, const FKey& Key);
+	static FText GetKeyName(const FKey& Key);
 	void ResetKeys() { Keys.Reset(); }
 
 	FPVLoadout GetLoadout() const { return FPVLoadout::FromText(Look); }
@@ -55,6 +56,8 @@ public:
 	UPROPERTY(config) float MusicVolume = 0.6f;
 	UPROPERTY(config) float SteeringSensitivity = 0.75f;
 	UPROPERTY(config) EPVUpscaler Upscaler = EPVUpscaler::Fsr;
+	/** 0 basse à 3 épique. */
+	UPROPERTY(config) int32 Quality = 3;
 	/** Fraction de la résolution calculée avant mise à l'échelle. */
 	UPROPERTY(config) float RenderScale = 0.67f;
 	UPROPERTY(config) bool bFrameGeneration = false;

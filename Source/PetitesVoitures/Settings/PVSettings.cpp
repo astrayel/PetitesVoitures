@@ -51,12 +51,15 @@ void UPVSettings::SetToDefaults()
 	Upscaler = Defaults->Upscaler;
 	RenderScale = Defaults->RenderScale;
 	bFrameGeneration = false;
-	SetOverallScalabilityLevel(3);
+	Quality = Defaults->Quality;
+	SetScreenResolution(GetDesktopResolution());
+	SetFullscreenMode(EWindowMode::WindowedFullscreen);
 	Keys.Reset();
 }
 
 void UPVSettings::ApplyNonResolutionSettings()
 {
+	SetOverallScalabilityLevel(Quality);
 	Super::ApplyNonResolutionSettings();
 	const bool bFsr = Upscaler == EPVUpscaler::Fsr;
 	SetConsole(TEXT("r.FidelityFX.FSR.Enabled"), bFsr);
@@ -64,6 +67,23 @@ void UPVSettings::ApplyNonResolutionSettings()
 	// Sans module FSR présent, r.AntiAliasingMethod 4 laisse TSR prendre le relais à la même échelle.
 	SetConsole(TEXT("r.AntiAliasingMethod"), Upscaler == EPVUpscaler::Native ? 2.f : 4.f);
 	SetConsole(TEXT("r.ScreenPercentage"), Upscaler == EPVUpscaler::Native ? 100.f : RenderScale * 100.f);
+}
+
+FText UPVSettings::GetKeyName(const FKey& Key)
+{
+	// Le moteur n'a pas de traduction française des touches.
+	static const TMap<FKey, FText> Names = {
+		{ EKeys::Left, INVTEXT("Gauche") }, { EKeys::Right, INVTEXT("Droite") }, { EKeys::Up, INVTEXT("Haut") }, { EKeys::Down, INVTEXT("Bas") },
+		{ EKeys::SpaceBar, INVTEXT("Espace") }, { EKeys::BackSpace, INVTEXT("Retour arrière") }, { EKeys::Escape, INVTEXT("Échap") }, { EKeys::Enter, INVTEXT("Entrée") },
+		{ EKeys::LeftControl, INVTEXT("Ctrl gauche") }, { EKeys::RightControl, INVTEXT("Ctrl droite") }, { EKeys::LeftShift, INVTEXT("Maj gauche") }, { EKeys::RightShift, INVTEXT("Maj droite") },
+		{ EKeys::Gamepad_DPad_Left, INVTEXT("Croix gauche") }, { EKeys::Gamepad_DPad_Right, INVTEXT("Croix droite") }, { EKeys::Gamepad_DPad_Up, INVTEXT("Croix haut") }, { EKeys::Gamepad_DPad_Down, INVTEXT("Croix bas") },
+		{ EKeys::Gamepad_LeftX, INVTEXT("Stick gauche") }, { EKeys::Gamepad_RightX, INVTEXT("Stick droit") }, { EKeys::Gamepad_LeftThumbstick, INVTEXT("Clic stick gauche") }, { EKeys::Gamepad_RightThumbstick, INVTEXT("Clic stick droit") },
+		{ EKeys::Gamepad_LeftTriggerAxis, INVTEXT("LT / L2") }, { EKeys::Gamepad_RightTriggerAxis, INVTEXT("RT / R2") }, { EKeys::Gamepad_LeftTrigger, INVTEXT("LT / L2") }, { EKeys::Gamepad_RightTrigger, INVTEXT("RT / R2") },
+		{ EKeys::Gamepad_LeftShoulder, INVTEXT("LB / L1") }, { EKeys::Gamepad_RightShoulder, INVTEXT("RB / R1") },
+		{ EKeys::Gamepad_FaceButton_Bottom, INVTEXT("A / Croix") }, { EKeys::Gamepad_FaceButton_Right, INVTEXT("B / Rond") }, { EKeys::Gamepad_FaceButton_Left, INVTEXT("X / Carré") }, { EKeys::Gamepad_FaceButton_Top, INVTEXT("Y / Triangle") },
+		{ EKeys::Gamepad_Special_Left, INVTEXT("Select") }, { EKeys::Gamepad_Special_Right, INVTEXT("Start") } };
+	const FText* Name = Names.Find(Key);
+	return Name ? *Name : Key.GetDisplayName();
 }
 
 FKey UPVSettings::GetKey(EPVCommand Command, bool bGamepad) const

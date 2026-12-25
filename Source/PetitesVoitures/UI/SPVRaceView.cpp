@@ -177,7 +177,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(44.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(250.f).Visibility_Lambda([this] { return Racer() && Racer()->FinishTime <= 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[Order]
+			SNew(SBox).WidthOverride(250.f).Visibility_Lambda([this] { return Racer() && Racer()->FinishTime <= 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PVStyle::Card(Order)]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 190.f, 0.f, 0.f)
 		[

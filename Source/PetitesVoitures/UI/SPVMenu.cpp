@@ -11,6 +11,7 @@
 #include "PVData.h"
 #include "Race/PVRace.h"
 #include "TimerManager.h"
+#include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -56,6 +57,10 @@ void SPVMenu::Construct(const FArguments& Args)
 	ChildSlot
 	[
 		SNew(SOverlay)
+		+ SOverlay::Slot().HAlign(HAlign_Left)
+		[
+			SNew(SBox).WidthOverride(700.f)[SNew(SImage).Image(PVStyle::White()).ColorAndOpacity(PVStyle::Ink)]
+		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill).Padding(70.f, 54.f)
 		[
 			SAssignNew(Left, SBox).WidthOverride(560.f)
@@ -383,7 +388,7 @@ void SPVMenu::GraphicsScreen()
 			return Str(Names[FMath::Clamp(int32(Settings->GetFullscreenMode()), 0, 2)]);
 		},
 		[Settings](int32 Way) { Settings->SetFullscreenMode(EWindowMode::Type(Wrap(int32(Settings->GetFullscreenMode()) + Way, 3))); });
-	Number(TEXT("Qualité"), [Settings] { return FMath::Clamp(Settings->GetOverallScalabilityLevel(), 0, 3); }, [Settings](int32 Value) { Settings->SetOverallScalabilityLevel(Value); }, 0, 3,
+	Number(TEXT("Qualité"), [Settings] { return Settings->Quality; }, [Settings](int32 Value) { Settings->Quality = Value; }, 0, 3,
 		[](int32 Value) { static const TCHAR* Names[] = { TEXT("Basse"), TEXT("Moyenne"), TEXT("Haute"), TEXT("Épique") }; return Str(Names[Value]); });
 	Choice(TEXT("Mise à l'échelle"), [Settings] { return NameOf(Settings->Upscaler); },
 		[Settings](int32 Way) { Settings->Upscaler = EPVUpscaler(Wrap(int32(Settings->Upscaler) + Way, 3)); });
@@ -431,7 +436,7 @@ void SPVMenu::KeysScreen(bool bGamepad)
 		Rows.Box->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SAssignNew(Widget, SPVRow).Label(Str(UPVSettings::GetInfo(Command).Label))
-			.Value_Lambda([Settings, Command, bGamepad] { return Settings->GetKey(Command, bGamepad).GetDisplayName(); })
+			.Value_Lambda([Settings, Command, bGamepad] { return UPVSettings::GetKeyName(Settings->GetKey(Command, bGamepad)); })
 			.OnCapture([Settings, Command, bGamepad](FKey Key)
 			{
 				if (Key.IsGamepadKey() == bGamepad) { Settings->SetKey(Command, Key); }
