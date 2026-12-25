@@ -135,6 +135,7 @@ void FPVCarSim::OnPreSimulate_Internal()
 	Output.Steer = SteerState;
 	Output.GroundedWheels = Result.GroundedWheels;
 	Output.ResimulatedSteps = ResimulatedSteps;
+	Output.AppliedInputs = AppliedInputs;
 	FMemory::Memcpy(Output.SuspensionLength, Result.SuspensionLength, sizeof(Output.SuspensionLength));
 }
 
@@ -147,7 +148,7 @@ void FPVCarSim::OnPhysicsObjectUnregistered_Internal(Chaos::FConstPhysicsObjectH
 }
 
 void FPVCarSim::BuildInput_Internal(FPVNetInput& Input) const { Input.CopyControls(LocalInput); }
-void FPVCarSim::ApplyInput_Internal(const FPVNetInput& Input) { CurrentInput.CopyControls(Input); }
+void FPVCarSim::ApplyInput_Internal(const FPVNetInput& Input) { CurrentInput.CopyControls(Input); ++AppliedInputs; }
 void FPVCarSim::BuildState_Internal(FPVNetState& State) const { State.Steer = SteerState; }
 void FPVCarSim::ApplyState_Internal(const FPVNetState& State) { SteerState = State.Steer; }
 

@@ -61,8 +61,9 @@ void UPVNetProbe::Report()
 		Upright += It->GetActorUpVector().Z > 0.5f;
 		Resim += It->GetResimulatedSteps();
 		Speed += It->GetVelocity().Size();
-		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s wheels=%d"), GetWorld()->GetTimeSeconds(),
-			It->GetPlayerState() ? *It->GetPlayerState()->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetGroundedWheels());
+		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s wheels=%d resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
+			It->GetPlayerState() ? *It->GetPlayerState()->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetGroundedWheels(),
+			It->GetResimulatedSteps(), It->GetAppliedInputs());
 	}
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	const float Ping = Player && Player->PlayerState ? Player->PlayerState->GetPingInMilliseconds() : 0.f;

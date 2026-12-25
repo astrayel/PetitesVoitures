@@ -140,6 +140,7 @@ void APVCar::PullSimulation()
 	{
 		GroundedWheels = Output->GroundedWheels;
 		ResimulatedSteps = Output->ResimulatedSteps;
+		AppliedInputs = Output->AppliedInputs;
 		for (int32 i = 0; i < Wheels.Num(); ++i)
 		{
 			const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Output->SuspensionLength[i];

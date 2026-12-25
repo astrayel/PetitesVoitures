@@ -52,6 +52,7 @@ struct FPVCarSimOutput : public Chaos::FSimCallbackOutput
 	float SuspensionLength[4] = {};
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
+	int32 AppliedInputs = 0;
 
 	void Reset() { *this = FPVCarSimOutput(); }
 };
@@ -85,4 +86,5 @@ private:
 	FPVNetInput CurrentInput;
 	float SteerState = 0.f;
 	int32 ResimulatedSteps = 0;
+	int32 AppliedInputs = 0;
 };

@@ -25,6 +25,8 @@ public:
 
 	int32 GetGroundedWheels() const { return GroundedWheels; }
 	int32 GetResimulatedSteps() const { return ResimulatedSteps; }
+	/** Commandes reçues du réseau et appliquées ; doit croître sur le serveur pour chaque client. */
+	int32 GetAppliedInputs() const { return AppliedInputs; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -41,6 +43,7 @@ private:
 	FPVCarSim* Sim = nullptr;
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
+	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Body;
