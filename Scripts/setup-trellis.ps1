@@ -1,5 +1,5 @@
 ﻿# Installe ComfyUI et TRELLIS.2 (nœuds natifs, licence MIT) pour GPU AMD RDNA2 sous Windows. Relançable sans refaire l'existant.
-param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string]$Python = 'C:\Python313\python.exe', [string]$Tag = '')
+param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string]$Tag = '')
 $ErrorActionPreference = 'Stop'
 # Windows PowerShell transforme stderr en erreur fatale : on ne juge les programmes que sur leur code de sortie.
 function Invoke-Tool([string]$Exe, [string[]]$Arguments) {
@@ -12,11 +12,21 @@ if (-not (Test-Path "$Root\main.py")) {
 	if (-not $Tag) { $Tag = (Invoke-RestMethod 'https://api.github.com/repos/Comfy-Org/ComfyUI/releases/latest').tag_name }
 	Invoke-Tool git @('clone', '--depth', '1', '--branch', $Tag, 'https://github.com/Comfy-Org/ComfyUI.git', $Root)
 }
+# uv fournit son propre Python 3.13 : rien n'est installé dans le système.
+$uv = "$Root\..\uv\uv.exe"
+if (-not (Test-Path $uv)) {
+	$zip = "$env:TEMP\uv.zip"
+	Invoke-Tool curl.exe @('-sSfL', '-o', $zip, 'https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip')
+	Expand-Archive $zip (Split-Path $uv) -Force
+}
+$env:UV_PYTHON_INSTALL_DIR = "$Root\..\uv\python"
+$env:UV_CACHE_DIR = "$Root\..\uv\cache"
+$env:UV_HTTP_TIMEOUT = '600'
 $venv = "$Root\.venv\Scripts\python.exe"
-if (-not (Test-Path $venv)) { Invoke-Tool $Python @('-m', 'venv', "$Root\.venv") }
+if (-not (Test-Path $venv)) { Invoke-Tool $uv @('venv', '--python', '3.13', "$Root\.venv") }
 # Index AMD seul pour torch : pip ne doit pas lui préférer la version CPU de PyPI.
-Invoke-Tool $venv @('-m', 'pip', 'install', '--index-url', 'https://repo.amd.com/rocm/whl/gfx103X-all/', 'torch', 'torchvision', 'torchaudio')
-Invoke-Tool $venv @('-m', 'pip', 'install', '-r', "$Root\requirements.txt")
+Invoke-Tool $uv @('pip', 'install', '--python', $venv, '--index-url', 'https://repo.amd.com/rocm/whl/gfx103X-all/', 'torch', 'torchvision', 'torchaudio')
+Invoke-Tool $uv @('pip', 'install', '--python', $venv, '-r', "$Root\requirements.txt")
 
 $models = @(
 	@('TRELLIS.2', 'diffusion_models/trellis_2_int8_convrot.safetensors'),
