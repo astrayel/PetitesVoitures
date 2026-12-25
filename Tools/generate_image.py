@@ -5,7 +5,7 @@
 import argparse
 from pathlib import Path
 
-from comfy import DEFAULT_SERVER, Graph, run
+from comfy_client import DEFAULT_SERVER, Graph, run
 
 # Cadrage qui convient à la reconstruction 3D : objet entier, trois-quarts, lumière neutre.
 OBJECT_STYLE = (", single object, full object visible and centered, three-quarter front view slightly from above, "

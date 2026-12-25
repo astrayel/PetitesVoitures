@@ -5,7 +5,7 @@
 import argparse
 from pathlib import Path
 
-from comfy import DEFAULT_SERVER, Graph, run, upload
+from comfy_client import DEFAULT_SERVER, Graph, run, upload
 
 
 def build_graph(image, prefix, faces, texture, resolution, seed):
