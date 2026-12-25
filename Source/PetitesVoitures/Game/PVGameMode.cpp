@@ -2,7 +2,9 @@
 
 #include "Engine/World.h"
 #include "Game/PVArena.h"
+#include "Engine/GameInstance.h"
 #include "GameFramework/Controller.h"
+#include "Net/PVLanSubsystem.h"
 #include "Vehicle/PVCar.h"
 
 APVGameMode::APVGameMode()
@@ -14,6 +16,12 @@ void APVGameMode::InitGame(const FString& MapName, const FString& Options, FStri
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
 	GetWorld()->SpawnActor<APVArena>();
+}
+
+void APVGameMode::StartPlay()
+{
+	Super::StartPlay();
+	GetGameInstance()->GetSubsystem<UPVLanSubsystem>()->Advertise();
 }
 
 void APVGameMode::RestartPlayer(AController* NewPlayer)

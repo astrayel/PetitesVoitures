@@ -30,15 +30,8 @@ namespace
 		}));
 }
 
-void UPVLanSubsystem::Initialize(FSubsystemCollectionBase& Collection)
-{
-	Super::Initialize(Collection);
-	WorldHandle = FWorldDelegates::OnWorldBeginPlay.AddUObject(this, &UPVLanSubsystem::Advertise);
-}
-
 void UPVLanSubsystem::Deinitialize()
 {
-	FWorldDelegates::OnWorldBeginPlay.Remove(WorldHandle);
 	if (const IOnlineSessionPtr Sessions = GetSessions())
 	{
 		Sessions->ClearOnFindSessionsCompleteDelegate_Handle(FoundHandle);
@@ -53,11 +46,11 @@ IOnlineSessionPtr UPVLanSubsystem::GetSessions() const
 	return Online::GetSessionInterface(GetWorld());
 }
 
-void UPVLanSubsystem::Advertise(UWorld* World)
+void UPVLanSubsystem::Advertise()
 {
 	const IOnlineSessionPtr Sessions = GetSessions();
-	const ENetMode Mode = World ? World->GetNetMode() : NM_Standalone;
-	if (!Sessions || World != GetWorld() || (Mode != NM_DedicatedServer && Mode != NM_ListenServer) || Sessions->GetNamedSession(NAME_GameSession))
+	const ENetMode Mode = GetWorld()->GetNetMode();
+	if (!Sessions || (Mode != NM_DedicatedServer && Mode != NM_ListenServer) || Sessions->GetNamedSession(NAME_GameSession))
 	{
 		return;
 	}

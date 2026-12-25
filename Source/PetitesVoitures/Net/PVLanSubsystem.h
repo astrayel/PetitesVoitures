@@ -11,11 +11,10 @@ class UPVLanSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
 	/** Annonce la partie en cours ; sans effet si ce processus n'est pas serveur. */
-	void Advertise(UWorld* World);
+	void Advertise();
 	void Find();
 	bool Join(int32 Index);
 
@@ -29,5 +28,4 @@ private:
 	TSharedPtr<FOnlineSessionSearch> Search;
 	FDelegateHandle FoundHandle;
 	FDelegateHandle JoinedHandle;
-	FDelegateHandle WorldHandle;
 };
