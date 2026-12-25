@@ -1,4 +1,4 @@
-"""Matériaux et objets vers /Game : UnrealEditor-Cmd <projet> -run=pythonscript -script=Tools/assets/import_unreal.py
+"""Matériaux et objets vers /Game, par Scripts/import-assets.ps1.
 
 Reprenable : seul ce qui manque est importé. Un maillage devient /Game/Props/<Nom>, un matériau /Game/Materials/<Nom>.
 """
@@ -58,7 +58,7 @@ def master():
     def project(role, y, function, output, sampler):
         source = add(unreal.MaterialExpressionTextureObjectParameter, -900, y, parameter_name=role, texture=texture(folder, role), sampler_type=sampler)
         call = add(unreal.MaterialExpressionMaterialFunctionCall, -600, y)
-        call.set_material_function(assets.load_asset(f"/Engine/Functions/Engine_MaterialFunctions01/Texturing/{function}"))
+        call.set_material_function(unreal.load_object(None, f"/Engine/Functions/Engine_MaterialFunctions01/Texturing/{function}.{function}"))
         graph.connect_material_expressions(source, "", call, "TextureObject")
         graph.connect_material_expressions(vector, "", call, "TextureSize")
         return call, output
