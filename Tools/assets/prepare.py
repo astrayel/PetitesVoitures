@@ -59,7 +59,7 @@ def prepare(name, prop, source):
     vertices = item.data.vertices
     turn = math.radians(90 + prop.get("turn", 0))
     if "prompt" in prop:
-        turn += square_up([v.co for v in vertices[::max(1, len(vertices) // 2000)]])
+        turn += square_up([v.co for v in list(vertices)[::max(1, len(vertices) // 2000)]])
     item.data.transform(Matrix.Rotation(turn, 4, "Z"))
     low, high = (Vector(f(v.co[i] for v in vertices) for i in range(3)) for f in (min, max))
     item.data.transform(Matrix.Translation((-(low.x + high.x) / 2, -(low.y + high.y) / 2, -low.z)))
