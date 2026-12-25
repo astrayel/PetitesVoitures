@@ -1,0 +1,31 @@
+{
+	"name": "Hulotte",
+	"class": "Piste",
+	"shell": "night_owl",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 35,
+		"g": 48,
+		"b": 94,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.8,
+		"suspensionTravel": 2.4,
+		"springStiffness": 530.4,
+		"springDamping": 21.42,
+		"rollCompensation": 0.8,
+		"topSpeed": 2040,
+		"engineForce": 2499,
+		"gripFront": 1.548,
+		"gripRear": 1.539,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.836,
+		"brakeForce": 3264
+	}
+}

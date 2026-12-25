@@ -1,0 +1,30 @@
+{
+	"name": "Tarmac Fox",
+	"class": "Rallye",
+	"shell": "tarmac_fox",
+	"length": 42,
+	"wheel": "wheel_rally",
+	"wheelWidth": 3.4,
+	"paint": {
+		"r": 242,
+		"g": 107,
+		"b": 29,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.7,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 2.8,
+		"springStiffness": 407.4,
+		"springDamping": 16.97,
+		"topSpeed": 1872,
+		"engineForce": 2446,
+		"gripFront": 1.485,
+		"gripRear": 1.406,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 1.94,
+		"brakeForce": 3104
+	}
+}

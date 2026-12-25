@@ -1,0 +1,30 @@
+{
+	"name": "Ramassage",
+	"class": "Monster",
+	"shell": "schoolbus",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 246,
+		"g": 180,
+		"b": 14,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 336.0,
+		"springDamping": 19.04,
+		"topSpeed": 1536,
+		"engineForce": 3337,
+		"gripFront": 1.391,
+		"gripRear": 1.36,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 3.024,
+		"brakeForce": 3584
+	}
+}

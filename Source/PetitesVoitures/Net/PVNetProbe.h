@@ -3,6 +3,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "PVNetProbe.generated.h"
 
+class ACameraActor;
 class APVCar;
 
 /**
@@ -28,10 +29,14 @@ private:
 	};
 
 	void Report();
+	/** Caméra des captures : point suivant du circuit. */
+	void NextView();
 
 	TMap<TWeakObjectPtr<APVCar>, FTrack> Tracks;
 	TArray<float> OwnJumps;
 	TArray<float> RemoteJumps;
 	float Elapsed = 0.f;
 	float SinceShot = 0.f;
+	UPROPERTY() TObjectPtr<ACameraActor> Tour;
+	int32 View = 0;
 };

@@ -1,0 +1,30 @@
+{
+	"name": "Pomme de pin",
+	"class": "Rallye",
+	"shell": "pinecone",
+	"length": 42,
+	"wheel": "wheel_rally",
+	"wheelWidth": 3.4,
+	"paint": {
+		"r": 163,
+		"g": 91,
+		"b": 42,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.7,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 2.8,
+		"springStiffness": 445.2,
+		"springDamping": 18.55,
+		"topSpeed": 1764,
+		"engineForce": 2839,
+		"gripFront": 1.485,
+		"gripRear": 1.406,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.12,
+		"brakeForce": 3392
+	}
+}

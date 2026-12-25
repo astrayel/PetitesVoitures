@@ -1,0 +1,30 @@
+{
+	"name": "Aileron",
+	"class": "Fantaisie",
+	"shell": "shark",
+	"length": 39,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 79,
+		"g": 109,
+		"b": 143,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.0,
+		"halfWheelBase": 13,
+		"halfTrack": 9.6,
+		"suspensionTravel": 3.2,
+		"springStiffness": 400.0,
+		"springDamping": 17.0,
+		"topSpeed": 1820,
+		"engineForce": 2646,
+		"gripFront": 1.431,
+		"gripRear": 1.392,
+		"maxSteer": 31,
+		"frontDrive": 0.4,
+		"mass": 1.9,
+		"brakeForce": 3200
+	}
+}

@@ -1,0 +1,31 @@
+{
+	"name": "Apex",
+	"class": "Piste",
+	"shell": "apex",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 20,
+		"g": 160,
+		"b": 152,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.8,
+		"suspensionTravel": 2.4,
+		"springStiffness": 520.0,
+		"springDamping": 21.0,
+		"rollCompensation": 0.8,
+		"topSpeed": 2080,
+		"engineForce": 2376,
+		"gripFront": 1.564,
+		"gripRear": 1.554,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.8,
+		"brakeForce": 3200
+	}
+}

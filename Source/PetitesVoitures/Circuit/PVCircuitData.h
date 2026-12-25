@@ -1,0 +1,57 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "PVCircuitData.generated.h"
+
+/** Élément posé : At est le centre de sa base. Unités cm, kg, degrés. */
+USTRUCT()
+struct FPVPiece
+{
+	GENERATED_BODY()
+
+	/** Box, Cylinder, Sphere, ou un objet de /Game/Props. */
+	UPROPERTY() FName Mesh = TEXT("Box");
+	/** Matériau de /Game/Materials ; vide : celui du maillage. */
+	UPROPERTY() FName Material;
+	UPROPERTY() FVector At = FVector::ZeroVector;
+	/** Tangage, lacet, roulis. */
+	UPROPERTY() FVector Rotation = FVector::ZeroVector;
+	/** Dimensions d'une forme simple. Un objet garde ses proportions : Z est sa hauteur, 0 pour sa taille d'origine. */
+	UPROPERTY() FVector Size = FVector::ZeroVector;
+	/** 0 : décor fixe. Sinon objet physique répliqué. */
+	UPROPERTY() float Mass = 0.f;
+	/** Variation de vitesse, cm/s, qui casse l'objet ; 0 : incassable. */
+	UPROPERTY() float Break = 0.f;
+	/** Faux pour un décor que les voitures traversent (plafond lumineux, rideau...). */
+	UPROPERTY() bool Solid = true;
+};
+
+USTRUCT()
+struct FPVLamp
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FVector At = FVector::ZeroVector;
+	UPROPERTY() float Lumens = 800.f;
+	UPROPERTY() float Kelvin = 2900.f;
+	UPROPERTY() float Radius = 600.f;
+};
+
+/** Un circuit complet : Content/Circuits/<id>.json, produit par Tools/circuits. */
+USTRUCT()
+struct FPVCircuitData
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FString Name;
+	UPROPERTY() int32 Laps = 3;
+	/** Points de contrôle de la trajectoire ; le premier est la ligne de départ. */
+	UPROPERTY() TArray<FVector> Route;
+	/** Écart à la trajectoire au-delà duquel la voiture est remise en piste. */
+	UPROPERTY() float MaxOffset = 500.f;
+	UPROPERTY() TArray<FPVPiece> Pieces;
+	UPROPERTY() TArray<FPVLamp> Lamps;
+	/** Tangage et lacet du soleil. */
+	UPROPERTY() FVector2D Sun = FVector2D(-35., 60.);
+	UPROPERTY() float SunLux = 60000.f;
+};

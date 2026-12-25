@@ -1,0 +1,30 @@
+{
+	"name": "Bouledogue",
+	"class": "Monster",
+	"shell": "bulldog",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 123,
+		"g": 135,
+		"b": 148,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 324.0,
+		"springDamping": 18.36,
+		"topSpeed": 1552,
+		"engineForce": 3282,
+		"gripFront": 1.35,
+		"gripRear": 1.32,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.916,
+		"brakeForce": 3456
+	}
+}

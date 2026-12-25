@@ -1,0 +1,30 @@
+{
+	"name": "Théière",
+	"class": "Fantaisie",
+	"shell": "teapot",
+	"length": 39,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 42,
+		"g": 157,
+		"b": 143,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.0,
+		"halfWheelBase": 13,
+		"halfTrack": 9.6,
+		"suspensionTravel": 3.2,
+		"springStiffness": 416.0,
+		"springDamping": 17.68,
+		"topSpeed": 1680,
+		"engineForce": 2920,
+		"gripFront": 1.46,
+		"gripRear": 1.42,
+		"maxSteer": 31,
+		"frontDrive": 0.4,
+		"mass": 1.976,
+		"brakeForce": 3328
+	}
+}

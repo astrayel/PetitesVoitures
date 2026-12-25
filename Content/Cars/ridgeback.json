@@ -1,0 +1,30 @@
+{
+	"name": "Ridgeback",
+	"class": "Buggy",
+	"shell": "ridgeback",
+	"length": 41,
+	"wheel": "wheel_knobby",
+	"wheelWidth": 4.6,
+	"paint": {
+		"r": 179,
+		"g": 38,
+		"b": 30,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.4,
+		"halfWheelBase": 14,
+		"halfTrack": 10.5,
+		"suspensionTravel": 3.6,
+		"springStiffness": 367.2,
+		"springDamping": 17.28,
+		"topSpeed": 1768,
+		"engineForce": 2887,
+		"gripFront": 1.45,
+		"gripRear": 1.42,
+		"maxSteer": 29,
+		"frontDrive": 0.4,
+		"mass": 2.16,
+		"brakeForce": 3456
+	}
+}

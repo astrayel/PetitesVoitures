@@ -9,3 +9,9 @@ Saved/
 *.suo
 *.VC.db
 __pycache__/
+
+# Produits par Scripts/import-assets.ps1 à partir de Tools/assets/*.json : trop lourds pour le dépôt.
+/Content/Props/
+/Content/Cars/*.uasset
+/Content/Cars/Parts/
+/Content/Materials/

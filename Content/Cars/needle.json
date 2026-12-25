@@ -1,0 +1,31 @@
+{
+	"name": "Aiguille",
+	"class": "Piste",
+	"shell": "needle",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 244,
+		"g": 244,
+		"b": 244,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.8,
+		"suspensionTravel": 2.4,
+		"springStiffness": 494.0,
+		"springDamping": 19.95,
+		"rollCompensation": 0.8,
+		"topSpeed": 2120,
+		"engineForce": 2211,
+		"gripFront": 1.564,
+		"gripRear": 1.554,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.71,
+		"brakeForce": 3040
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"name": "Corbillard",
+	"class": "Monster",
+	"shell": "hearse",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 42,
+		"g": 42,
+		"b": 46,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 315.0,
+		"springDamping": 17.85,
+		"topSpeed": 1648,
+		"engineForce": 3005,
+		"gripFront": 1.35,
+		"gripRear": 1.32,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.835,
+		"brakeForce": 3360
+	}
+}

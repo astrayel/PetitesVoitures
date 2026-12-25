@@ -1,0 +1,30 @@
+{
+	"name": "Tournée",
+	"class": "Rétro",
+	"shell": "estafette",
+	"length": 42,
+	"wheel": "wheel_retro",
+	"wheelWidth": 3.0,
+	"paint": {
+		"r": 217,
+		"g": 164,
+		"b": 65,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.6,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.0,
+		"suspensionTravel": 2.8,
+		"springStiffness": 410.4,
+		"springDamping": 17.28,
+		"topSpeed": 1668,
+		"engineForce": 2862,
+		"gripFront": 1.494,
+		"gripRear": 1.401,
+		"maxSteer": 32,
+		"frontDrive": 0.1,
+		"mass": 2.052,
+		"brakeForce": 3456
+	}
+}

@@ -1,0 +1,31 @@
+{
+	"name": "Grille Un",
+	"class": "Piste",
+	"shell": "grid_one",
+	"length": 44,
+	"wheel": "wheel_slick",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 242,
+		"g": 169,
+		"b": 0,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.3,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.8,
+		"suspensionTravel": 2.4,
+		"springStiffness": 478.4,
+		"springDamping": 19.32,
+		"rollCompensation": 0.8,
+		"topSpeed": 2020,
+		"engineForce": 2277,
+		"gripFront": 1.548,
+		"gripRear": 1.539,
+		"maxSteer": 26,
+		"frontDrive": 0.0,
+		"mass": 1.656,
+		"brakeForce": 2944
+	}
+}

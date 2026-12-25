@@ -1,0 +1,30 @@
+{
+	"name": "Caserne 9",
+	"class": "Monster",
+	"shell": "firehouse",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 209,
+		"g": 32,
+		"b": 31,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 330.0,
+		"springDamping": 18.7,
+		"topSpeed": 1616,
+		"engineForce": 3277,
+		"gripFront": 1.323,
+		"gripRear": 1.294,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.97,
+		"brakeForce": 3520
+	}
+}

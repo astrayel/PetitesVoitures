@@ -8,7 +8,7 @@ public class PetitesVoitures : ModuleRules
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new[]
 		{
-			"Core", "CoreUObject", "Engine", "Chaos", "PhysicsCore",
+			"Core", "CoreUObject", "Engine", "AIModule", "Json", "JsonUtilities", "Chaos", "PhysicsCore",
 			"EnhancedInput", "InputCore", "OnlineSubsystem", "OnlineSubsystemUtils"
 		});
 	}

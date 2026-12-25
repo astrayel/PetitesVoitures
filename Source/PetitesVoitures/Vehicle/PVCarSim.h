@@ -42,6 +42,8 @@ struct FPVCarSimInput : public Chaos::FSimCallbackInput
 {
 	FPVNetInput Controls;
 	bool bLocallyControlled = false;
+	/** Fiche à appliquer ; partagée et non modifiée, donc lisible depuis le thread physique. */
+	TSharedPtr<const FPVChassis> Chassis;
 
 	void Reset() { *this = FPVCarSimInput(); }
 };

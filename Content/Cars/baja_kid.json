@@ -1,0 +1,30 @@
+{
+	"name": "Baja Kid",
+	"class": "Buggy",
+	"shell": "baja_kid",
+	"length": 41,
+	"wheel": "wheel_knobby",
+	"wheelWidth": 4.6,
+	"paint": {
+		"r": 44,
+		"g": 143,
+		"b": 214,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.4,
+		"halfWheelBase": 14,
+		"halfTrack": 10.5,
+		"suspensionTravel": 3.6,
+		"springStiffness": 346.8,
+		"springDamping": 16.32,
+		"topSpeed": 1785,
+		"engineForce": 2671,
+		"gripFront": 1.464,
+		"gripRear": 1.434,
+		"maxSteer": 29,
+		"frontDrive": 0.4,
+		"mass": 2.04,
+		"brakeForce": 3264
+	}
+}

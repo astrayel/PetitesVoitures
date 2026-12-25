@@ -1,0 +1,30 @@
+{
+	"name": "Braise",
+	"class": "Rallye",
+	"shell": "ember",
+	"length": 42,
+	"wheel": "wheel_rally",
+	"wheelWidth": 3.4,
+	"paint": {
+		"r": 140,
+		"g": 28,
+		"b": 19,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.7,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.4,
+		"suspensionTravel": 2.8,
+		"springStiffness": 420.0,
+		"springDamping": 17.5,
+		"topSpeed": 1818,
+		"engineForce": 2548,
+		"gripFront": 1.515,
+		"gripRear": 1.434,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.0,
+		"brakeForce": 3200
+	}
+}

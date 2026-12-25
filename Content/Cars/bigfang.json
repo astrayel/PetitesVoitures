@@ -1,0 +1,30 @@
+{
+	"name": "Croc Géant",
+	"class": "Monster",
+	"shell": "bigfang",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 46,
+		"g": 139,
+		"b": 87,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 309.0,
+		"springDamping": 17.51,
+		"topSpeed": 1568,
+		"engineForce": 3160,
+		"gripFront": 1.323,
+		"gripRear": 1.294,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.781,
+		"brakeForce": 3296
+	}
+}

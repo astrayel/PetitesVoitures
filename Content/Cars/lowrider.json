@@ -1,0 +1,30 @@
+{
+	"name": "Tapis volant",
+	"class": "Rétro",
+	"shell": "lowrider",
+	"length": 42,
+	"wheel": "wheel_retro",
+	"wheelWidth": 3.0,
+	"paint": {
+		"r": 108,
+		"g": 63,
+		"b": 180,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.6,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.0,
+		"suspensionTravel": 2.8,
+		"springStiffness": 395.2,
+		"springDamping": 16.64,
+		"topSpeed": 1737,
+		"engineForce": 2673,
+		"gripFront": 1.479,
+		"gripRear": 1.387,
+		"maxSteer": 32,
+		"frontDrive": 0.1,
+		"mass": 1.976,
+		"brakeForce": 3328
+	}
+}

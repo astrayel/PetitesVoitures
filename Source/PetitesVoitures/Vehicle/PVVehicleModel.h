@@ -1,43 +1,47 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PVVehicleModel.generated.h"
 
-/** Fiche physique d'un châssis. Unités Unreal : cm, kg, s. */
+/** Fiche physique d'un châssis. Unités Unreal : cm, kg, s. La boîte de collision est la même pour toutes les voitures. */
+USTRUCT()
 struct FPVChassis
 {
-	float Mass = 2.f;
-	FVector HalfExtent = FVector(20.f, 9.f, 3.5f);
-	FVector CenterOfMass = FVector(0.f, 0.f, -2.f);
-	float HalfWheelBase = 14.f;
-	float HalfTrack = 10.f;
-	float WheelRadius = 4.2f;
+	GENERATED_BODY()
 
-	float SuspensionTravel = 3.f;
-	float SpringStiffness = 400.f;
-	float SpringDamping = 17.f;
+	UPROPERTY() float Mass = 2.f;
+	UPROPERTY() FVector HalfExtent = FVector(20.f, 9.f, 3.5f);
+	UPROPERTY() FVector CenterOfMass = FVector(0.f, 0.f, -2.f);
+	UPROPERTY() float HalfWheelBase = 14.f;
+	UPROPERTY() float HalfTrack = 10.f;
+	UPROPERTY() float WheelRadius = 4.2f;
 
-	float EngineForce = 2600.f;
-	float BrakeForce = 3200.f;
-	float RollingDrag = 60.f;
-	float TopSpeed = 1800.f;
+	UPROPERTY() float SuspensionTravel = 3.f;
+	UPROPERTY() float SpringStiffness = 400.f;
+	UPROPERTY() float SpringDamping = 17.f;
+
+	UPROPERTY() float EngineForce = 2600.f;
+	UPROPERTY() float BrakeForce = 3200.f;
+	UPROPERTY() float RollingDrag = 60.f;
+	UPROPERTY() float TopSpeed = 1800.f;
 	/** Part du couple envoyée à l'avant : 0 propulsion, 1 traction. */
-	float FrontDrive = 0.4f;
+	UPROPERTY() float FrontDrive = 0.4f;
 
-	float GripFront = 1.5f;
-	float GripRear = 1.45f;
+	UPROPERTY() float GripFront = 1.5f;
+	UPROPERTY() float GripRear = 1.45f;
 	/** Fraction de l'adhérence conservée en glisse. */
-	float SlideGrip = 0.75f;
+	UPROPERTY() float SlideGrip = 0.75f;
 	/** Hauteur d'application de la force latérale : 0 au sol, 1 au centre de masse. */
-	float RollCompensation = 0.6f;
+	UPROPERTY() float RollCompensation = 0.6f;
 
-	float MaxSteer = 28.f;
+	UPROPERTY() float MaxSteer = 28.f;
 	/** Fraction de braquage restante à vitesse maximale. */
-	float HighSpeedSteer = 0.35f;
-	float SteerRate = 8.f;
+	UPROPERTY() float HighSpeedSteer = 0.35f;
+	UPROPERTY() float SteerRate = 8.f;
 
 	/** Accélération angulaire en l'air et pour se remettre sur les roues, rad/s². */
-	float AirControl = 12.f;
-	float RightingAccel = 60.f;
+	UPROPERTY() float AirControl = 12.f;
+	UPROPERTY() float RightingAccel = 60.f;
 };
 
 struct FPVControls

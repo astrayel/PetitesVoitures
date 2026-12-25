@@ -1,11 +1,16 @@
 #include "Net/PVNetProbe.h"
 
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Circuit/PVCircuit.h"
+#include "Circuit/PVProp.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "GameFramework/PlayerState.h"
 #include "Misc/CommandLine.h"
 #include "PetitesVoitures.h"
+#include "Race/PVRace.h"
+#include "TimerManager.h"
 #include "UnrealClient.h"
 #include "Vehicle/PVCar.h"
 
@@ -34,12 +39,17 @@ void UPVNetProbe::Tick(float DeltaTime)
 		Tracks.Add(*It, Now);
 	}
 
-	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran.
+	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran ; avec -PVTour, douze vues réparties sur le circuit.
 	float ShotPeriod = 0.f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("PVShot="), ShotPeriod) && (SinceShot += DeltaTime) >= ShotPeriod)
 	{
 		SinceShot = 0.f;
 		FScreenshotRequest::RequestScreenshot(false);
+		if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")))
+		{
+			// La vue suivante est posée dès l'image d'après, ce qui laisse toute la période à l'éclairage pour se stabiliser.
+			GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UPVNetProbe::NextView);
+		}
 	}
 
 	Elapsed += DeltaTime;
@@ -48,6 +58,26 @@ void UPVNetProbe::Tick(float DeltaTime)
 		Report();
 		Elapsed = 0.f;
 	}
+}
+
+void UPVNetProbe::NextView()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
+	APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (!Circuit || !Player || !Circuit->GetRoute().IsValid())
+	{
+		return;
+	}
+	if (!Tour)
+	{
+		Tour = GetWorld()->SpawnActor<ACameraActor>();
+		Tour->GetCameraComponent()->SetFieldOfView(85.f);
+		Tour->GetCameraComponent()->bConstrainAspectRatio = false;
+		Player->SetViewTarget(Tour);
+	}
+	const float Here = View++ * Circuit->GetRoute().GetLength() / 12.f;
+	const FVector Eye = Circuit->GetRoute().At(Here) + FVector(0., 0., 75.);
+	Tour->SetActorLocationAndRotation(Eye, (Circuit->GetRoute().At(Here + 220.f) + FVector(0., 0., 35.) - Eye).Rotation());
 }
 
 void UPVNetProbe::Report()
@@ -67,13 +97,26 @@ void UPVNetProbe::Report()
 	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
 	{
 		++Cars;
+		const APVRacer* Racer = It->GetPlayerState<APVRacer>();
 		Upright += It->GetActorUpVector().Z > 0.5f;
 		Resim += It->GetResimulatedSteps();
 		Speed += It->GetVelocity().Size();
-		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s v=%.2f wheels=%d resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
-			It->GetPlayerState() ? *It->GetPlayerState()->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetVelocity().Size(), It->GetGroundedWheels(),
+		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s v=%.2f lap=%d rank=%d best=%.2f total=%.0f offset=%.0f wheels=%d resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
+			Racer ? *Racer->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetVelocity().Size(),
+			Racer ? Racer->Lap : -1, Racer ? Racer->Rank : 0, Racer ? Racer->BestLap : 0.f, It->GetProgress().Total, It->GetProgress().Offset, It->GetGroundedWheels(),
 			It->GetResimulatedSteps(), It->GetAppliedInputs());
 	}
+	// Même somme sur toutes les machines quand les objets sont au même endroit et dans le même état.
+	int32 Props = 0, Broken = 0;
+	FVector Sum = FVector::ZeroVector;
+	for (TActorIterator<APVProp> It(GetWorld()); It; ++It)
+	{
+		++Props;
+		Broken += It->IsBroken();
+		Sum += It->IsBroken() ? FVector::ZeroVector : It->GetActorLocation();
+	}
+	UE_LOG(LogPV, Display, TEXT("PVPROP t=%.1f objets=%d casses=%d moyenne=%s"), GetWorld()->GetTimeSeconds(), Props, Broken, *(Sum / FMath::Max(1, Props - Broken)).ToCompactString());
+
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	const float Ping = Player && Player->PlayerState ? Player->PlayerState->GetPingInMilliseconds() : 0.f;
 	UE_LOG(LogPV, Display, TEXT("PVNET mode=%d ping=%.0fms cars=%d upright=%d speed=%.0f resim=%d own[%s] remote[%s]"),

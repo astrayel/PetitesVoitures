@@ -1,0 +1,30 @@
+{
+	"name": "Van Go",
+	"class": "Monster",
+	"shell": "van_go",
+	"length": 42,
+	"wheel": "wheel_monster",
+	"wheelWidth": 6.5,
+	"paint": {
+		"r": 224,
+		"g": 122,
+		"b": 155,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 6.2,
+		"halfWheelBase": 14,
+		"halfTrack": 11.5,
+		"suspensionTravel": 5.0,
+		"springStiffness": 306.0,
+		"springDamping": 17.34,
+		"topSpeed": 1632,
+		"engineForce": 2979,
+		"gripFront": 1.337,
+		"gripRear": 1.307,
+		"maxSteer": 30,
+		"frontDrive": 0.5,
+		"mass": 2.754,
+		"brakeForce": 3264
+	}
+}

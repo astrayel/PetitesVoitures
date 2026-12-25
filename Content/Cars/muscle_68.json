@@ -1,0 +1,30 @@
+{
+	"name": "Bitume 68",
+	"class": "Rétro",
+	"shell": "muscle_68",
+	"length": 42,
+	"wheel": "wheel_retro",
+	"wheelWidth": 3.0,
+	"paint": {
+		"r": 27,
+		"g": 27,
+		"b": 30,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.6,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.0,
+		"suspensionTravel": 2.8,
+		"springStiffness": 399.0,
+		"springDamping": 16.8,
+		"topSpeed": 1772,
+		"engineForce": 2866,
+		"gripFront": 1.363,
+		"gripRear": 1.278,
+		"maxSteer": 32,
+		"frontDrive": 0.1,
+		"mass": 1.995,
+		"brakeForce": 3360
+	}
+}

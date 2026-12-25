@@ -1,7 +1,9 @@
 #include "Vehicle/PVCar.h"
 
 #include "Camera/CameraComponent.h"
+#include "Circuit/PVCircuit.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -10,15 +12,19 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "GameFramework/PlayerState.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Net/UnrealNetwork.h"
+#include "PVData.h"
 #include "PBDRigidsSolver.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "Physics/NetworkPhysicsComponent.h"
+#include "Race/PVBot.h"
+#include "Race/PVRace.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Vehicle/PVCarSim.h"
 
@@ -68,6 +74,15 @@ APVCar::APVCar()
 		Wheels.Add(Wheel);
 	}
 
+	Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("Glow"));
+	Glow->SetupAttachment(Body);
+	Glow->SetRelativeLocation(FVector(0.f, 0.f, -4.f));
+	Glow->SetIntensityUnits(ELightUnits::Lumens);
+	Glow->SetIntensity(60.f);
+	Glow->SetAttenuationRadius(60.f);
+	Glow->SetCastShadows(false);
+	Glow->SetVisibility(false);
+
 	USpringArmComponent* Arm = CreateDefaultSubobject<USpringArmComponent>(TEXT("Arm"));
 	Arm->SetupAttachment(Body);
 	Arm->TargetArmLength = 90.f;
@@ -89,6 +104,71 @@ void APVCar::BeginPlay()
 {
 	Super::BeginPlay();
 	bAutoDrive = FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
+	Dress();
+}
+
+void APVCar::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(APVCar, Loadout);
+}
+
+void APVCar::Dress()
+{
+	FPVCarData Data;
+	if (!PVData::Load(TEXT("Cars"), Loadout.Car, Data))
+	{
+		return;
+	}
+	Chassis = Loadout.Tune(Data.Chassis);
+	PendingChassis = MakeShared<FPVChassis>(Chassis);
+	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
+
+	const auto Fit = [](UStaticMeshComponent* Component, FName Name, auto Scale)
+	{
+		const FString Text = Name.ToString();
+		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Cars/%s.%s"), *Text, *Text)))
+		{
+			Component->SetStaticMesh(Mesh);
+			Component->SetRelativeScale3D(Scale(Mesh->GetBoundingBox().GetSize()));
+			return true;
+		}
+		return false;
+	};
+	// Les roues sont modélisées axe selon Y ; celles de droite sont retournées pour montrer leur jante.
+	const FName Wheel = Loadout.Wheel.IsNone() ? Data.Wheel : Loadout.Wheel;
+	bModelledWheels = true;
+	for (UStaticMeshComponent* Component : Wheels)
+	{
+		bModelledWheels &= Fit(Component, Wheel, [&](const FVector& Size) { return FVector(2.f * Chassis.WheelRadius, Data.WheelWidth, 2.f * Chassis.WheelRadius) / Size; });
+	}
+	if (Fit(Shell, Data.Shell, [&](const FVector& Size) { return FVector(Data.Length / Size.X); }))
+	{
+		Shell->SetRelativeLocation(FVector(0.f, 0.f, Data.ShellHeight));
+	}
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+
+	static const FVector2f Finishes[] = { { 0.25f, 0.f }, { 0.8f, 0.f }, { 0.35f, 1.f }, { 0.2f, 0.45f }, { 0.04f, 1.f } };
+	const auto Colour = [&](UStaticMeshComponent* Component, const FColor& Value)
+	{
+		for (int32 i = 0; i < Component->GetNumMaterials(); ++i)
+		{
+			UMaterialInstanceDynamic* Material = Component->CreateDynamicMaterialInstance(i);
+			Material->SetVectorParameterValue(TEXT("Paint"), FLinearColor(Value));
+			Material->SetScalarParameterValue(TEXT("PaintRoughness"), Finishes[int32(Loadout.Finish)].X);
+			Material->SetScalarParameterValue(TEXT("PaintMetallic"), Finishes[int32(Loadout.Finish)].Y);
+		}
+	};
+	Colour(Shell, Loadout.Paint.A ? Loadout.Paint : Data.Paint);
+	for (UStaticMeshComponent* Component : Wheels)
+	{
+		Colour(Component, Loadout.Rim);
+	}
+	Glow->SetVisibility(Loadout.Glow.A > 0);
+	Glow->SetLightColor(Loadout.Glow);
 }
 
 void APVCar::PostInitializeComponents()
@@ -127,6 +207,10 @@ void APVCar::EndPlay(const EEndPlayReason::Type Reason)
 void APVCar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
+	{
+		Progress.Update(Circuit->GetRoute(), GetActorLocation());
+	}
 	if (Sim)
 	{
 		PushControls();
@@ -137,10 +221,11 @@ void APVCar::Tick(float DeltaTime)
 void APVCar::PushControls()
 {
 	FPVCarSimInput* Input = Sim->GetProducerInputData_External();
+	Input->Chassis = PendingChassis;
 	Input->bLocallyControlled = IsLocallyControlled();
 	if (Input->bLocallyControlled)
 	{
-		Input->Controls = FPVNetInput::FromControls(bAutoDrive ? AutoDrive() : Controls);
+		Input->Controls = FPVNetInput::FromControls(ReadControls());
 	}
 }
 
@@ -160,41 +245,50 @@ void APVCar::PullSimulation(float DeltaTime)
 			// Sous 1 cm/s, bruit de la suspension : la roue est à l'arrêt.
 			WheelSpeed[i] = FMath::Abs(Output->WheelSpeed[i]) < 1.f ? 0.f : Output->WheelSpeed[i];
 			const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Output->SuspensionLength[i];
-			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(-WheelAngle[i], i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f, 90.f));
+			const float Steer = i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f;
+			// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
+			const bool bTurned = bModelledWheels && (i & 1);
+			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Steer + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
 		}
 	}
 }
 
-FPVControls APVCar::AutoDrive()
+FPVControls APVCar::ReadControls()
 {
-	const int32 Seed = GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0;
-	const float Direction = (Seed & 1) ? 1.f : -1.f;
-	const FVector Location = GetActorLocation();
-	const float Angle = FMath::Atan2(Location.Y, Location.X) + Direction * 0.6f;
-	const FVector Target(FMath::Cos(Angle) * 350.f, FMath::Sin(Angle) * 350.f, Location.Z);
-	const FVector Local = GetActorTransform().InverseTransformPosition(Target);
+	const UWorld* World = GetWorld();
+	const APVRace* Race = World->GetGameState<APVRace>();
+	if (!Race || !Race->IsRunning())
+	{
+		return FPVControls();
+	}
+	const APVBot* Bot = GetController<APVBot>();
+	const APVCircuit* Circuit = APVCircuit::Get(World);
+	if ((Bot || bAutoDrive) && Circuit && Circuit->GetRoute().IsValid())
+	{
+		return Autopilot.Drive(Circuit->GetRoute(), Progress, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
+	}
+	return Controls;
+}
 
-	FPVControls Out;
-	Out.Steer = FMath::Clamp(FMath::Atan2(Local.Y, Local.X) * 1.5f, -1.f, 1.f);
-	Out.Throttle = 0.7f;
-	// Bloquée plus d'une seconde contre un mur ou une autre voiture : marche arrière pendant 0,8 s.
+void APVCar::ServerRecover_Implementation()
+{
+	Recover();
+}
+
+void APVCar::Recover()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
 	const double Now = GetWorld()->GetTimeSeconds();
-	if (GetVelocity().Size() > 60.f)
+	if (!Circuit || !Circuit->GetRoute().IsValid() || Now < NextRecover)
 	{
-		LastMoving = Now;
+		return;
 	}
-	if (Now - LastMoving > 1.)
-	{
-		ReverseUntil = Now + 0.8;
-		LastMoving = ReverseUntil;
-	}
-	if (Now < ReverseUntil)
-	{
-		Out.Throttle = -0.7f;
-		Out.Steer = -Out.Steer;
-	}
-	Out.bRight = GetActorUpVector().Z < 0.3f;
-	return Out;
+	NextRecover = Now + 2.;
+	const FPVRoute& Route = Circuit->GetRoute();
+	const float Here = float(Progress.Total);
+	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
+	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
+	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
 }
 
 void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -211,6 +305,7 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	ThrottleAction = MakeAction(TEXT("Throttle"), EInputActionValueType::Axis1D);
 	HandbrakeAction = MakeAction(TEXT("Handbrake"), EInputActionValueType::Boolean);
 	RightAction = MakeAction(TEXT("Right"), EInputActionValueType::Boolean);
+	RecoverAction = MakeAction(TEXT("Recover"), EInputActionValueType::Boolean);
 
 	Mapping = NewObject<UInputMappingContext>(this);
 	const auto MapAxis = [this](UInputAction* Action, FKey Key, bool bNegative)
@@ -232,6 +327,8 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Mapping->MapKey(HandbrakeAction, EKeys::Gamepad_FaceButton_Bottom);
 	Mapping->MapKey(RightAction, EKeys::R);
 	Mapping->MapKey(RightAction, EKeys::Gamepad_FaceButton_Top);
+	Mapping->MapKey(RecoverAction, EKeys::BackSpace);
+	Mapping->MapKey(RecoverAction, EKeys::Gamepad_Special_Left);
 
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
 	const auto Bind = [this, Input](UInputAction* Action, TFunction<void(const FInputActionValue&)> Setter)
@@ -244,6 +341,7 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Bind(SteerAction, [this](const FInputActionValue& Value) { Controls.Steer = Value.Get<float>(); });
 	Bind(ThrottleAction, [this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
 	Bind(HandbrakeAction, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
+	Input->BindActionValueLambda(RecoverAction, ETriggerEvent::Started, [this](const FInputActionValue&) { ServerRecover(); });
 	Bind(RightAction, [this](const FInputActionValue& Value) { Controls.bRight = Value.Get<bool>(); });
 }
 

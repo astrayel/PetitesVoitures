@@ -37,9 +37,12 @@ def build_graph(image, prefix, faces, texture, resolution, seed):
     voxel = node("VaeDecodeStructureTrellis2", samples=structure(), vae=shape_vae(), resolution="32")
     coarse_stage = node("Trellis2ShapeStage", positive=condition(0), negative=condition(1), voxel=voxel())
     coarse = sample(shape_model, coarse_stage, 20, 7.5)
-    fine_stage = node("Trellis2UpsampleStage", positive=coarse_stage(0), negative=coarse_stage(1), shape_latent=coarse(),
-                      vae=shape_vae(), target_resolution=resolution)
-    fine = sample(shape_model, fine_stage, 12, 7.5, "simple")
+    if resolution > 512:
+        fine_stage = node("Trellis2UpsampleStage", positive=coarse_stage(0), negative=coarse_stage(1), shape_latent=coarse(),
+                          vae=shape_vae(), target_resolution=resolution)
+        fine = sample(shape_model, fine_stage, 12, 7.5, "simple")
+    else:
+        fine_stage, fine = coarse_stage, coarse
     raw = node("VaeDecodeShapeTrellis", samples=fine(), vae=shape_vae())
     paint_stage = node("Trellis2TextureStage", positive=fine_stage(0), negative=fine_stage(1), shape_latent=fine())
     paint = sample(model, paint_stage, 12, 1.0)
@@ -65,7 +68,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--faces", type=int, default=20000)
     parser.add_argument("--texture", type=int, default=2048)
-    parser.add_argument("--resolution", type=int, default=1024, help="1024, ou 1536 pour les objets détaillés")
+    parser.add_argument("--resolution", type=int, default=1024, help="512 : 4 fois plus rapide, formes simples ; 1024 ; 1536 pour les objets détaillés")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--server", default=DEFAULT_SERVER)
     args = parser.parse_args()

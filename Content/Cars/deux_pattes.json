@@ -1,0 +1,30 @@
+{
+	"name": "Escargot",
+	"class": "Rétro",
+	"shell": "deux_pattes",
+	"length": 42,
+	"wheel": "wheel_retro",
+	"wheelWidth": 3.0,
+	"paint": {
+		"r": 157,
+		"g": 180,
+		"b": 192,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 3.6,
+		"halfWheelBase": 13.5,
+		"halfTrack": 9.0,
+		"suspensionTravel": 2.8,
+		"springStiffness": 349.6,
+		"springDamping": 14.72,
+		"topSpeed": 1651,
+		"engineForce": 2438,
+		"gripFront": 1.508,
+		"gripRear": 1.414,
+		"maxSteer": 32,
+		"frontDrive": 0.1,
+		"mass": 1.748,
+		"brakeForce": 2944
+	}
+}

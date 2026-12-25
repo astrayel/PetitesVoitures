@@ -1,0 +1,30 @@
+{
+	"name": "Affineur",
+	"class": "Fantaisie",
+	"shell": "cheese",
+	"length": 39,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.8,
+	"paint": {
+		"r": 242,
+		"g": 177,
+		"b": 52,
+		"a": 255
+	},
+	"chassis": {
+		"wheelRadius": 4.0,
+		"halfWheelBase": 13,
+		"halfTrack": 9.6,
+		"suspensionTravel": 3.2,
+		"springStiffness": 408.0,
+		"springDamping": 17.34,
+		"topSpeed": 1698,
+		"engineForce": 2837,
+		"gripFront": 1.46,
+		"gripRear": 1.42,
+		"maxSteer": 31,
+		"frontDrive": 0.4,
+		"mass": 1.938,
+		"brakeForce": 3264
+	}
+}
