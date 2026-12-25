@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
 #include "OnlineSessionSettings.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
@@ -13,6 +14,9 @@ namespace
 {
 	constexpr int32 MaxPlayers = 8;
 	const FName ServerNameKey(TEXT("PVNAME"));
+
+	/** -PVLanJoin : rejoint sans intervention la première partie trouvée. */
+	bool ShouldAutoJoin() { return FParse::Param(FCommandLine::Get(), TEXT("PVLanJoin")); }
 
 	UPVLanSubsystem* GetLan(const UWorld* World)
 	{
@@ -46,10 +50,15 @@ IOnlineSessionPtr UPVLanSubsystem::GetSessions() const
 	return Online::GetSessionInterface(GetWorld());
 }
 
-void UPVLanSubsystem::Advertise()
+void UPVLanSubsystem::AdvertiseOrFind()
 {
 	const IOnlineSessionPtr Sessions = GetSessions();
 	const ENetMode Mode = GetWorld()->GetNetMode();
+	if (Mode == NM_Standalone && ShouldAutoJoin())
+	{
+		Find();
+		return;
+	}
 	if (!Sessions || (Mode != NM_DedicatedServer && Mode != NM_ListenServer) || Sessions->GetNamedSession(NAME_GameSession))
 	{
 		return;
@@ -95,6 +104,10 @@ void UPVLanSubsystem::OnFound(bool bSuccess)
 		FString Name;
 		Results[i].Session.SessionSettings.Get(ServerNameKey, Name);
 		UE_LOG(LogPV, Display, TEXT("PVLAN #%d %s places=%d/%d"), i, *Name, Results[i].Session.NumOpenPublicConnections, MaxPlayers);
+	}
+	if (ShouldAutoJoin())
+	{
+		Join(0);
 	}
 }
 

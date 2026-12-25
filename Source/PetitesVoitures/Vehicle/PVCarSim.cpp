@@ -114,9 +114,9 @@ void FPVCarSim::OnPreSimulate_Internal()
 		[this](const FVector& Start, const FVector& End, FPVGroundHit& Out)
 		{
 			TArray<FHitResult> Hits;
-			// Rayon nul : l'API bascule sur un simple lancer de rayon.
+			// Rayon nul : l'API bascule sur un simple lancer de rayon. Un départ dans la matière (voiture sur le toit) n'est pas un appui.
 			if (!Chaos::Private::FGenericPhysicsInterface_Internal::SpherecastMulti(World, 0.f, Hits, Start, End, ECC_Vehicle, TraceParams, FCollisionResponseParams::DefaultResponseParam)
-				|| !Hits.Last().bBlockingHit)
+				|| !Hits.Last().bBlockingHit || Hits.Last().bStartPenetrating)
 			{
 				return false;
 			}

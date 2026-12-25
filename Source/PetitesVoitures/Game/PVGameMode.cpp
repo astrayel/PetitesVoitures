@@ -21,7 +21,7 @@ void APVGameMode::InitGame(const FString& MapName, const FString& Options, FStri
 void APVGameMode::StartPlay()
 {
 	Super::StartPlay();
-	GetGameInstance()->GetSubsystem<UPVLanSubsystem>()->Advertise();
+	GetGameInstance()->GetSubsystem<UPVLanSubsystem>()->AdvertiseOrFind();
 }
 
 void APVGameMode::RestartPlayer(AController* NewPlayer)

@@ -13,8 +13,8 @@ class UPVLanSubsystem : public UGameInstanceSubsystem
 public:
 	virtual void Deinitialize() override;
 
-	/** Annonce la partie en cours ; sans effet si ce processus n'est pas serveur. */
-	void Advertise();
+	/** Serveur : annonce la partie. Client autonome lancé avec -PVLanJoin : cherche une partie et la rejoint. */
+	void AdvertiseOrFind();
 	void Find();
 	bool Join(int32 Index);
 
