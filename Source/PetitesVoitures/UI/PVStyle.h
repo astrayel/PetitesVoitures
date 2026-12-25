@@ -20,6 +20,7 @@ namespace PVStyle
 	/** 83.456 -> 1:23.456 ; tiret si la durée est nulle. */
 	FText Time(float Seconds);
 
+	inline FText Str(const FString& Value) { return FText::FromString(Value); }
 	TSharedRef<SWidget> Text(TAttribute<FText> Value, const FSlateFontInfo& Font, const TAttribute<FSlateColor>& Colour = FSlateColor(Paper));
 	/** Fond translucide autour d'un contenu. */
 	TSharedRef<SWidget> Card(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(18.f));

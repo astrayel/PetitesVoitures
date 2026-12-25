@@ -10,10 +10,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 
-namespace
-{
-	FText Str(const FString& Value) { return FText::FromString(Value); }
-}
+using PVStyle::Str;
 
 const APVRace* SPVRaceView::Race() const
 {

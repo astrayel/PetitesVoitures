@@ -19,7 +19,7 @@
 
 namespace
 {
-	FText Str(const FString& Value) { return FText::FromString(Value); }
+	using PVStyle::Str;
 	FText Percent(int32 Tenths) { return Str(FString::Printf(TEXT("%d %%"), Tenths * 10)); }
 	FText Signed(int32 Value) { return Str(Value > 0 ? FString::Printf(TEXT("+%d"), Value) : FString::FromInt(Value)); }
 	int32 Wrap(int32 Value, int32 Count) { return Count > 0 ? ((Value % Count) + Count) % Count : 0; }
@@ -139,7 +139,7 @@ void SPVMenu::Choice(const TCHAR* Label, TFunction<FText()> Value, TFunction<voi
 	TSharedPtr<SPVRow> Widget;
 	Rows.Box->AddSlot().AutoHeight().Padding(0.f, 3.f)
 	[
-		SAssignNew(Widget, SPVRow).Label(Str(Label)).Value_Lambda(Value).OnStep(Step)
+		SAssignNew(Widget, SPVRow).Label(Str(Label)).Value(TAttribute<FText>::CreateLambda(Value)).OnStep(Step)
 		.Swatch(Swatch ? TAttribute<FSlateColor>::CreateLambda(Swatch) : TAttribute<FSlateColor>())
 	];
 	Rows.First = Rows.First ? Rows.First : Widget;
