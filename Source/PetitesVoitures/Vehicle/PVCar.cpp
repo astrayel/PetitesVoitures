@@ -89,9 +89,20 @@ void APVCar::BeginPlay()
 {
 	Super::BeginPlay();
 	bAutoDrive = FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
+}
 
+void APVCar::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (!GetWorld()->IsGameWorld())
+	{
+		return;
+	}
+
+	// Avant BeginPlay : UNetworkPhysicsComponent y fige ses données côté thread physique.
 	FPhysScene* Scene = GetWorld()->GetPhysicsScene();
 	Chaos::FPhysicsSolver* Solver = Scene ? Scene->GetSolver() : nullptr;
+	UE_LOG(LogTemp, Log, TEXT("PVINIT solver=%d body=%d netinit=%d"), Solver != nullptr, Body->GetPhysicsObjectByName(NAME_None) != nullptr, NetworkPhysics->HasBeenInitialized());
 	if (Solver)
 	{
 		Sim = Solver->CreateAndRegisterSimCallbackObject_External<FPVCarSim>();
