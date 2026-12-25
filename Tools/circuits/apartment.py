@@ -2,7 +2,7 @@
 from kit import Circuit
 
 W, D, H = 2200, 1600, 260
-c = Circuit("L'appartement", laps=3, sun=(-28, 62), sun_lux=70000, max_offset=260)
+c = Circuit("L'appartement", laps=3, sun=(-28, 62), sun_lux=9000, max_offset=260)
 
 # Ligne de départ dans le séjour, plein est ; retour par les chambres.
 c.route((420, 330, 4), (760, 330, 4), (1000, 300, 4), (1200, 230, 4), (1420, 330, 4), (1600, 300, 4), (1820, 200, 4),
@@ -18,7 +18,7 @@ c.box(1000, 600, W, 780, -10, 0, "Oak_Floor")
 c.box(1550, 780, W, D, -10, 0, "Tiles_Blue")
 c.box(1000, 780, 1550, D, -10, 0, "Carpet_Grey")
 c.box(0, 900, 1000, D, -10, 0, "Carpet_Beige")
-c.box(-12, -12, W + 12, D + 12, H, H + 10, "Plaster_White")
+c.box(-12, -12, W + 12, D + 12, H, H + 10, "Ceiling")
 
 DOOR = lambda at, width=100: (at, width, 0, 210)
 WINDOW = lambda at, width=180: (at, width, 85, 225)

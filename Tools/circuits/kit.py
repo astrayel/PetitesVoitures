@@ -75,7 +75,7 @@ class Circuit:
         angle = math.degrees(math.asin(height / length))
         self.add("Box", (x, y, height / 2 - 2), (length, width, 2), material, yaw=yaw, pitch=angle)
 
-    def lamp(self, x, y, z, lumens=900, kelvin=2900, radius=700):
+    def lamp(self, x, y, z, lumens=2500, kelvin=2900, radius=700):
         self.data["lamps"].append({"at": xyz(x, y, z), "lumens": lumens, "kelvin": kelvin, "radius": radius})
 
     def save(self, name):

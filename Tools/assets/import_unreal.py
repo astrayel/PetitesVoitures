@@ -36,11 +36,9 @@ def texture(folder, role):
 
 def master():
     """Projection selon les axes du monde : les murs et sols, de simples blocs, n'ont pas besoin d'UV."""
-    if assets.does_asset_exist(MASTER):
-        return assets.load_asset(MASTER)
-    material = tools.create_asset("M_World", "/Game/Materials", unreal.Material, unreal.MaterialFactoryNew())
-    fallback = texture(next((SOURCES / "textures").iterdir()), "color").get_outer().get_name()
-    folder = SOURCES / "textures" / Path(fallback).name.removesuffix("_color")
+    material = assets.load_asset(MASTER) if assets.does_asset_exist(MASTER) else tools.create_asset("M_World", "/Game/Materials", unreal.Material, unreal.MaterialFactoryNew())
+    graph.delete_all_material_expressions(material)
+    folder = next((SOURCES / "textures").iterdir())
 
     def add(kind, x, y, **properties):
         node = graph.create_material_expression(material, kind, x, y)
@@ -69,7 +67,12 @@ def master():
     tinted = add(unreal.MaterialExpressionMultiply, -200, -400)
     graph.connect_material_expressions(color, xyz, tinted, "A")
     graph.connect_material_expressions(tint, "", tinted, "B")
-    graph.connect_material_property(tinted, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    # Paint : part de peinture unie par-dessus la texture ; 0 laisse la texture teintée.
+    paint = add(unreal.MaterialExpressionScalarParameter, -200, -600, parameter_name="Paint", default_value=0.0)
+    painted = add(unreal.MaterialExpressionLinearInterpolate, 0, -400)
+    for source, pin in ((tinted, "A"), (tint, "B"), (paint, "Alpha")):
+        graph.connect_material_expressions(source, "", painted, pin)
+    graph.connect_material_property(painted, "", unreal.MaterialProperty.MP_BASE_COLOR)
 
     arm, xyz = project("arm", 100, "WorldAlignedTexture", "XYZ Texture", sampler.SAMPLERTYPE_MASKS)
     for index, (channel, target) in enumerate((("r", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION), ("g", unreal.MaterialProperty.MP_ROUGHNESS),
@@ -87,14 +90,16 @@ def master():
 
 
 def materials():
+    parent = master()
     for name, entry in json.loads((HERE / "materials.json").read_text(encoding="utf-8")).items():
         path = f"/Game/Materials/{name}"
         instance = assets.load_asset(path) if assets.does_asset_exist(path) else tools.create_asset(
             name, "/Game/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        graph.set_material_instance_parent(instance, master())
+        graph.set_material_instance_parent(instance, parent)
         for role in ("color", "arm", "normal"):
             graph.set_material_instance_texture_parameter_value(instance, role, texture(SOURCES / "textures" / entry["polyhaven"], role))
         graph.set_material_instance_scalar_parameter_value(instance, "Size", entry["size"])
+        graph.set_material_instance_scalar_parameter_value(instance, "Paint", entry.get("paint", 0))
         graph.set_material_instance_vector_parameter_value(instance, "Tint", unreal.LinearColor(*entry.get("tint", (1, 1, 1)), 1))
         graph.update_material_instance(instance)
         assets.save_loaded_asset(instance)

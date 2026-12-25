@@ -3,6 +3,7 @@
 #include "Circuit/PVProp.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -144,6 +145,20 @@ void APVCircuit::Build()
 	USkyLightComponent* Sky = Add(NewObject<USkyLightComponent>(this));
 	Sky->bRealTimeCapture = true;
 	Sky->RegisterComponent();
+
+	UPostProcessComponent* Look = Add(NewObject<UPostProcessComponent>(this));
+	Look->bUnbound = true;
+	FPostProcessSettings& Post = Look->Settings;
+	const auto Set = [](auto& Flag, auto& Value, auto New) { Flag = true; Value = New; };
+	Set(Post.bOverride_BloomIntensity, Post.BloomIntensity, 0.2f);
+	Set(Post.bOverride_AutoExposureBias, Post.AutoExposureBias, 0.3f);
+	Set(Post.bOverride_AutoExposureSpeedUp, Post.AutoExposureSpeedUp, 4.f);
+	Set(Post.bOverride_AutoExposureSpeedDown, Post.AutoExposureSpeedDown, 3.f);
+	// Des fenêtres en plein soleil côtoient des pièces sombres : l'exposition locale rapproche les deux.
+	Set(Post.bOverride_LocalExposureHighlightContrastScale, Post.LocalExposureHighlightContrastScale, 0.6f);
+	Set(Post.bOverride_LocalExposureShadowContrastScale, Post.LocalExposureShadowContrastScale, 0.75f);
+	Set(Post.bOverride_MotionBlurAmount, Post.MotionBlurAmount, 0.25f);
+	Look->RegisterComponent();
 }
 
 FTransform APVCircuit::GetGridSlot(int32 Slot, double& OutTotal) const
