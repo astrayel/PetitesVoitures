@@ -41,7 +41,7 @@ APVCar::APVCar()
 	Body->SetBoxExtent(Chassis.HalfExtent);
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
 	Body->SetSimulatePhysics(true);
-	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
+	Body->BodyInstance.SetMassOverride(Chassis.Mass);
 	Body->BodyInstance.COMNudge = Chassis.CenterOfMass;
 	Body->BodyInstance.bUseCCD = true;
 	Body->SetLinearDamping(0.02f);

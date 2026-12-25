@@ -33,4 +33,5 @@ private:
 	TArray<float> OwnJumps;
 	TArray<float> RemoteJumps;
 	float Elapsed = 0.f;
+	float SinceShot = 0.f;
 };

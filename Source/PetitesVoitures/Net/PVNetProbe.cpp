@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Misc/CommandLine.h"
 #include "PetitesVoitures.h"
+#include "UnrealClient.h"
 #include "Vehicle/PVCar.h"
 
 bool UPVNetProbe::ShouldCreateSubsystem(UObject* Outer) const
@@ -31,6 +32,14 @@ void UPVNetProbe::Tick(float DeltaTime)
 			(It->IsLocallyControlled() ? OwnJumps : RemoteJumps).Add(FVector::Dist(Expected, Now.Location));
 		}
 		Tracks.Add(*It, Now);
+	}
+
+	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran.
+	float ShotPeriod = 0.f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("PVShot="), ShotPeriod) && (SinceShot += DeltaTime) >= ShotPeriod)
+	{
+		SinceShot = 0.f;
+		FScreenshotRequest::RequestScreenshot(false);
 	}
 
 	Elapsed += DeltaTime;

@@ -13,6 +13,7 @@ Jeu de voitures radiocommandées pour le LAN. Unreal Engine 5.8, C++.
 
 ```powershell
 .\Scripts\build.ps1
+.\Scripts\play.ps1          # héberge et conduit ; -Join sur un autre PC pour rejoindre
 .\Scripts\net-test.ps1 -Clients 4 -LagMs 50 -LossPct 2
 ```
 
