@@ -1,6 +1,7 @@
 #include "Vehicle/PVCar.h"
 
 #include "Camera/CameraComponent.h"
+#include "Circuit/PVCircuit.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EnhancedInputComponent.h"
@@ -10,7 +11,6 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "GameFramework/PlayerState.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
@@ -19,6 +19,8 @@
 #include "PBDRigidsSolver.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "Physics/NetworkPhysicsComponent.h"
+#include "Race/PVBot.h"
+#include "Race/PVRace.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Vehicle/PVCarSim.h"
 
@@ -127,6 +129,10 @@ void APVCar::EndPlay(const EEndPlayReason::Type Reason)
 void APVCar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
+	{
+		Progress.Update(Circuit->GetRoute(), GetActorLocation());
+	}
 	if (Sim)
 	{
 		PushControls();
@@ -140,7 +146,7 @@ void APVCar::PushControls()
 	Input->bLocallyControlled = IsLocallyControlled();
 	if (Input->bLocallyControlled)
 	{
-		Input->Controls = FPVNetInput::FromControls(bAutoDrive ? AutoDrive() : Controls);
+		Input->Controls = FPVNetInput::FromControls(ReadControls());
 	}
 }
 
@@ -165,36 +171,42 @@ void APVCar::PullSimulation(float DeltaTime)
 	}
 }
 
-FPVControls APVCar::AutoDrive()
+FPVControls APVCar::ReadControls()
 {
-	const int32 Seed = GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0;
-	const float Direction = (Seed & 1) ? 1.f : -1.f;
-	const FVector Location = GetActorLocation();
-	const float Angle = FMath::Atan2(Location.Y, Location.X) + Direction * 0.6f;
-	const FVector Target(FMath::Cos(Angle) * 350.f, FMath::Sin(Angle) * 350.f, Location.Z);
-	const FVector Local = GetActorTransform().InverseTransformPosition(Target);
+	const UWorld* World = GetWorld();
+	const APVRace* Race = World->GetGameState<APVRace>();
+	if (!Race || !Race->IsRunning())
+	{
+		return FPVControls();
+	}
+	const APVBot* Bot = GetController<APVBot>();
+	const APVCircuit* Circuit = APVCircuit::Get(World);
+	if ((Bot || bAutoDrive) && Circuit && Circuit->GetRoute().IsValid())
+	{
+		return Autopilot.Drive(Circuit->GetRoute(), Progress, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
+	}
+	return Controls;
+}
 
-	FPVControls Out;
-	Out.Steer = FMath::Clamp(FMath::Atan2(Local.Y, Local.X) * 1.5f, -1.f, 1.f);
-	Out.Throttle = 0.7f;
-	// Bloquée plus d'une seconde contre un mur ou une autre voiture : marche arrière pendant 0,8 s.
+void APVCar::ServerRecover_Implementation()
+{
+	Recover();
+}
+
+void APVCar::Recover()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
 	const double Now = GetWorld()->GetTimeSeconds();
-	if (GetVelocity().Size() > 60.f)
+	if (!Circuit || !Circuit->GetRoute().IsValid() || Now < NextRecover)
 	{
-		LastMoving = Now;
+		return;
 	}
-	if (Now - LastMoving > 1.)
-	{
-		ReverseUntil = Now + 0.8;
-		LastMoving = ReverseUntil;
-	}
-	if (Now < ReverseUntil)
-	{
-		Out.Throttle = -0.7f;
-		Out.Steer = -Out.Steer;
-	}
-	Out.bRight = GetActorUpVector().Z < 0.3f;
-	return Out;
+	NextRecover = Now + 2.;
+	const FPVRoute& Route = Circuit->GetRoute();
+	const float Here = float(Progress.Total);
+	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
+	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
+	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
 }
 
 void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -211,6 +223,7 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	ThrottleAction = MakeAction(TEXT("Throttle"), EInputActionValueType::Axis1D);
 	HandbrakeAction = MakeAction(TEXT("Handbrake"), EInputActionValueType::Boolean);
 	RightAction = MakeAction(TEXT("Right"), EInputActionValueType::Boolean);
+	RecoverAction = MakeAction(TEXT("Recover"), EInputActionValueType::Boolean);
 
 	Mapping = NewObject<UInputMappingContext>(this);
 	const auto MapAxis = [this](UInputAction* Action, FKey Key, bool bNegative)
@@ -232,6 +245,8 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Mapping->MapKey(HandbrakeAction, EKeys::Gamepad_FaceButton_Bottom);
 	Mapping->MapKey(RightAction, EKeys::R);
 	Mapping->MapKey(RightAction, EKeys::Gamepad_FaceButton_Top);
+	Mapping->MapKey(RecoverAction, EKeys::BackSpace);
+	Mapping->MapKey(RecoverAction, EKeys::Gamepad_Special_Left);
 
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
 	const auto Bind = [this, Input](UInputAction* Action, TFunction<void(const FInputActionValue&)> Setter)
@@ -244,6 +259,7 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Bind(SteerAction, [this](const FInputActionValue& Value) { Controls.Steer = Value.Get<float>(); });
 	Bind(ThrottleAction, [this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
 	Bind(HandbrakeAction, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
+	Input->BindActionValueLambda(RecoverAction, ETriggerEvent::Started, [this](const FInputActionValue&) { ServerRecover(); });
 	Bind(RightAction, [this](const FInputActionValue& Value) { Controls.bRight = Value.Get<bool>(); });
 }
 

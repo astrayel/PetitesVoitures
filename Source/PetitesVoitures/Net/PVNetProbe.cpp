@@ -3,9 +3,9 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "GameFramework/PlayerState.h"
 #include "Misc/CommandLine.h"
 #include "PetitesVoitures.h"
+#include "Race/PVRace.h"
 #include "UnrealClient.h"
 #include "Vehicle/PVCar.h"
 
@@ -67,11 +67,13 @@ void UPVNetProbe::Report()
 	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
 	{
 		++Cars;
+		const APVRacer* Racer = It->GetPlayerState<APVRacer>();
 		Upright += It->GetActorUpVector().Z > 0.5f;
 		Resim += It->GetResimulatedSteps();
 		Speed += It->GetVelocity().Size();
-		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s v=%.2f wheels=%d resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
-			It->GetPlayerState() ? *It->GetPlayerState()->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetVelocity().Size(), It->GetGroundedWheels(),
+		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s v=%.2f lap=%d rank=%d best=%.2f total=%.0f offset=%.0f wheels=%d resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
+			Racer ? *Racer->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetVelocity().Size(),
+			Racer ? Racer->Lap : -1, Racer ? Racer->Rank : 0, Racer ? Racer->BestLap : 0.f, It->GetProgress().Total, It->GetProgress().Offset, It->GetGroundedWheels(),
 			It->GetResimulatedSteps(), It->GetAppliedInputs());
 	}
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();

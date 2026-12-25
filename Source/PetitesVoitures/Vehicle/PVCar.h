@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameFramework/Pawn.h"
-#include "Vehicle/PVVehicleModel.h"
+#include "Race/PVRoute.h"
 #include "PVCar.generated.h"
 
 class FPVCarSim;
@@ -28,6 +28,11 @@ public:
 	/** Commandes reçues du réseau et appliquées ; doit croître sur le serveur pour chaque client. */
 	int32 GetAppliedInputs() const { return AppliedInputs; }
 
+	const FPVProgress& GetProgress() const { return Progress; }
+	void ResetProgress(double Total) { Progress.Reset(Total); }
+	/** Serveur : repose la voiture sur la trajectoire, à l'arrêt. */
+	void Recover();
+
 protected:
 	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
@@ -36,8 +41,9 @@ protected:
 private:
 	void PushControls();
 	void PullSimulation(float DeltaTime);
-	/** Pilote automatique des tests réseau (-PVAutoDrive) : boucle serrée, à contresens une voiture sur deux. */
-	FPVControls AutoDrive();
+	/** Commandes du pilote : joueur, ou pilote automatique pour un bot et avec -PVAutoDrive. Neutres avant le départ. */
+	FPVControls ReadControls();
+	UFUNCTION(Server, Reliable) void ServerRecover();
 
 	FPVChassis Chassis;
 	FPVControls Controls;
@@ -48,8 +54,9 @@ private:
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
-	double LastMoving = 0.;
-	double ReverseUntil = 0.;
+	FPVAutopilot Autopilot;
+	FPVProgress Progress;
+	double NextRecover = 0.;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Body;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Shell;
@@ -61,4 +68,5 @@ private:
 	UPROPERTY() TObjectPtr<UInputAction> ThrottleAction;
 	UPROPERTY() TObjectPtr<UInputAction> HandbrakeAction;
 	UPROPERTY() TObjectPtr<UInputAction> RightAction;
+	UPROPERTY() TObjectPtr<UInputAction> RecoverAction;
 };

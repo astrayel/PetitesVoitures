@@ -1,0 +1,114 @@
+"""Appartement de 22 x 16 m : séjour, cuisine, bureau, couloir, salle de bains, chambre d'enfant, chambre."""
+from kit import Circuit
+
+W, D, H = 2200, 1600, 260
+c = Circuit("L'appartement", laps=3, sun=(-28, 62), sun_lux=70000, max_offset=260)
+
+# Ligne de départ dans le séjour, plein est ; retour par les chambres.
+c.route((420, 330, 4), (760, 330, 4), (1000, 300, 4), (1200, 230, 4), (1420, 330, 4), (1600, 300, 4), (1820, 200, 4),
+        (2060, 330, 4), (2060, 600, 4), (2040, 780, 4), (2030, 1010, 4), (1860, 1250, 4), (1550, 1300, 4), (1340, 1130, 4),
+        (1190, 1300, 4), (1000, 1300, 4), (780, 1200, 4), (640, 1420, 4), (320, 1440, 4), (170, 1220, 4), (250, 900, 4),
+        (170, 690, 4), (180, 430, 4))
+
+# --- Gros œuvre
+c.box(0, 0, 1000, 900, -10, 0, "Oak_Floor")
+c.box(1000, 0, 1600, 600, -10, 0, "Tiles_Checker")
+c.box(1600, 0, W, 600, -10, 0, "Oak_Floor")
+c.box(1000, 600, W, 780, -10, 0, "Oak_Floor")
+c.box(1550, 780, W, D, -10, 0, "Tiles_Blue")
+c.box(1000, 780, 1550, D, -10, 0, "Carpet_Grey")
+c.box(0, 900, 1000, D, -10, 0, "Carpet_Beige")
+c.box(-12, -12, W + 12, D + 12, H, H + 10, "Plaster_White")
+
+DOOR = lambda at, width=100: (at, width, 0, 210)
+WINDOW = lambda at, width=180: (at, width, 85, 225)
+BAY = lambda at, width=260: (at, width, 5, 230)
+c.wall((0, 0), (W, 0), "Plaster_White", [BAY(260), BAY(640), WINDOW(1300), WINDOW(1900)])
+c.wall((0, D), (W, D), "Plaster_White", [WINDOW(500), WINDOW(1270), WINDOW(1880, 90)])
+c.wall((0, 0), (0, D), "Plaster_White", [WINDOW(450), WINDOW(1250)])
+c.wall((W, 0), (W, D), "Plaster_White")
+c.wall((1000, 0), (1000, 900), "Plaster_Sage", [DOOR(300, 180)])
+c.wall((1600, 0), (1600, 600), "Plaster_White", [DOOR(300)])
+c.wall((1000, 600), (W, 600), "Plaster_White", [DOOR(1060)])
+c.wall((1000, 780), (W, 780), "Plaster_White", [DOOR(1040)])
+c.wall((1550, 780), (1550, D), "Tiles_White", [DOOR(520)])
+c.wall((1000, 900), (1000, D), "Plaster_Blue", [DOOR(400)])
+c.wall((0, 900), (1000, 900), "Plaster_White", [DOOR(250)])
+
+# --- Séjour : on slalome entre le canapé, la table basse et le fauteuil
+c.box(520, 420, 880, 760, 0, 0.8, "Rug_Persian")
+c.add("Sofa", (700, 800, 0), 82, yaw=-90)
+c.table(700, 600, 130, 70, 42, "Walnut")
+c.add("Armchair", (455, 590, 0), 86, yaw=0)
+c.add("Tv_Cabinet", (700, 60, 0), 62, yaw=90)
+c.add("Bookcase", (965, 720, 0), 200, yaw=180)
+c.add("Floor_Lamp", (930, 850, 0), 165)
+c.add("Potted_Plant", (70, 70, 0), 120)
+c.add("Vase", (60, 830, 0), 42, mass=1.2, breaks=120)
+for i in range(4):
+    c.add("Book_Stack", (340 + i * 6, 560 + i * 48, 0), 14, yaw=20 * i, mass=0.8)
+c.ramp(300, 330, 70, 60, 9, "Oak")
+for i in range(6):
+    c.add("Wooden_Block", (560 + i * 11, 250, 0), 9, yaw=i * 17, mass=0.12)
+for level in range(3):
+    for i in range(3 - level):
+        c.add("Wooden_Block", (600 + (i + level / 2) * 10, 262, 9 * level), 9, mass=0.12)
+
+# --- Cuisine : sous la table, entre les chaises
+c.add("Kitchen_Units", (1300, 40, 0), 90, yaw=90)
+c.add("Fridge", (1060, 60, 0), 185, yaw=90)
+c.table(1300, 440, 170, 90, 74, "Oak")
+for x, y, yaw in ((1245, 370, 90), (1350, 370, 90), (1245, 515, -90), (1350, 515, -90)):
+    c.add("Kitchen_Chair", (x, y, 0), 84, yaw=yaw, mass=4.5)
+c.add("Kitchen_Bin", (1555, 60, 0), 50, mass=2)
+for i in range(4):
+    c.add("Tin_Can", (1130 + i * 9, 150 + (i % 2) * 9, 0), 11, mass=0.2)
+    c.add("Cereal_Box", (1480, 190 + i * 22, 0), 30, yaw=90 + i * 8, mass=0.25)
+
+# --- Bureau
+c.table(1900, 60, 160, 75, 74, "Walnut")
+c.add("Office_Chair", (1900, 135, 0), 110, yaw=-90, mass=9)
+c.add("Bookcase", (1660, 560, 0), 200, yaw=-90)
+c.add("Cardboard_Box", (1720, 450, 0), 38, yaw=15, mass=1)
+c.add("Cardboard_Box", (1790, 480, 0), 32, yaw=-20, mass=0.8)
+c.add("Cardboard_Box", (1755, 465, 38), 30, yaw=40, mass=0.7)
+c.add("Paper_Bin", (2160, 60, 0), 32, mass=0.7)
+
+# --- Couloir, fermé côté séjour
+c.add("Shoe_Rack", (1500, 755, 0), 55, yaw=-90)
+c.add("Umbrella_Stand", (1040, 740, 0), 60, mass=2)
+for i in range(3):
+    c.add("Sneaker", (1880 + i * 32, 690 + (i % 2) * 14, 0), 11, yaw=i * 70, mass=0.35)
+
+# --- Salle de bains
+c.add("Bathtub", (1720, 1540, 0), 58, yaw=0)
+c.add("Washbasin", (2150, 1300, 0), 85, yaw=180)
+c.add("Laundry_Basket", (2150, 1540, 0), 55, mass=1.5)
+c.box(1660, 1390, 1780, 1440, 0, 1.2, "Towel_Teal")
+for i in range(3):
+    c.add("Rubber_Duck", (1900 + i * 26, 1130 + i * 34, 0), 10, yaw=i * 50, mass=0.08)
+c.add("Toilet_Roll", (2090, 1130, 0), 11, mass=0.1)
+
+# --- Chambre d'enfant : la plus encombrée
+c.add("Kids_Bed", (1270, 1540, 0), 70, yaw=0)
+c.add("Toy_Chest", (1060, 830, 0), 45, yaw=90)
+c.add("Teddy_Bear", (1500, 850, 0), 38, yaw=135, mass=0.6)
+c.box(1180, 980, 1470, 1080, 0, 0.6, "Rug_Roads")
+c.ramp(1420, 1235, 70, 60, 10, "Painted_Red", yaw=160)
+for i in range(8):
+    c.add("Wooden_Block", (1200 + (i % 4) * 10, 1010, 9 * (i // 4)), 9, mass=0.12)
+c.add("Toy_Ball", (1100, 1130, 0), 22, mass=0.15)
+c.add("Toy_Robot", (1480, 1120, 0), 28, yaw=200, mass=0.5)
+
+# --- Chambre : on passe sous le lit
+c.add("Double_Bed", (520, 1080, 0), 95, yaw=90)
+c.add("Bedside_Table", (380, 940, 0), 50, yaw=90)
+c.add("Wardrobe", (900, 1540, 0), 210, yaw=-90)
+c.add("Potted_Plant", (60, 1540, 0), 95)
+c.add("Vase", (930, 1010, 0), 34, mass=1, breaks=120)
+c.add("Slipper", (560, 1330, 0), 9, yaw=30, mass=0.2)
+c.add("Slipper", (590, 1350, 0), 9, yaw=70, mass=0.2)
+
+for x, y in ((350, 450), (720, 450), (1300, 300), (1900, 300), (1300, 690), (1850, 690), (1870, 1200), (1280, 1180), (500, 1250)):
+    c.lamp(x, y, H - 25)
+c.save("apartment")

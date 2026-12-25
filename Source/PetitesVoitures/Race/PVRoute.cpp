@@ -1,0 +1,127 @@
+#include "Race/PVRoute.h"
+
+void FPVRoute::Build(const TArray<FVector>& Control)
+{
+	Points.Reset();
+	Length = 0.f;
+	const int32 Count = Control.Num();
+	if (Count < 3)
+	{
+		return;
+	}
+
+	TArray<FVector> Dense;
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const FVector& P0 = Control[(i + Count - 1) % Count];
+		const FVector& P1 = Control[i];
+		const FVector& P2 = Control[(i + 1) % Count];
+		const FVector& P3 = Control[(i + 2) % Count];
+		constexpr int32 Samples = 32;
+		for (int32 s = 0; s < Samples; ++s)
+		{
+			Dense.Add(FMath::CubicInterp(P1, (P2 - P0) * 0.5, P2, (P3 - P1) * 0.5, double(s) / Samples));
+		}
+	}
+
+	// Rééchantillonnage à pas constant : une distance devient un simple indice.
+	double Total = 0.;
+	for (int32 i = 0; i < Dense.Num(); ++i)
+	{
+		Total += FVector::Dist(Dense[i], Dense[(i + 1) % Dense.Num()]);
+	}
+	const int32 Steps = FMath::Max(3, FMath::RoundToInt32(Total / Step));
+	double Walked = 0.;
+	for (int32 i = 0; i < Dense.Num(); ++i)
+	{
+		const FVector& A = Dense[i];
+		const FVector& B = Dense[(i + 1) % Dense.Num()];
+		const double Segment = FVector::Dist(A, B);
+		while (Points.Num() < Steps && Points.Num() * Total / Steps <= Walked + Segment)
+		{
+			Points.Add(FMath::Lerp(A, B, Segment > 0. ? (Points.Num() * Total / Steps - Walked) / Segment : 0.));
+		}
+		Walked += Segment;
+	}
+	Length = float(Total);
+}
+
+FVector FPVRoute::At(float Distance) const
+{
+	const float Index = FMath::Wrap(Distance, 0.f, Length) / Length * Points.Num();
+	const int32 Low = FMath::FloorToInt32(Index);
+	return FMath::Lerp(Points[Low % Points.Num()], Points[(Low + 1) % Points.Num()], Index - Low);
+}
+
+FVector FPVRoute::Direction(float Distance) const
+{
+	return (At(Distance + Step) - At(Distance - Step)).GetSafeNormal();
+}
+
+float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
+{
+	float Best = Hint;
+	double BestDistance = TNumericLimits<double>::Max();
+	const float Fine = Step * 0.25f;
+	for (float Offset = -Window; Offset <= Window; Offset += Fine)
+	{
+		const double Distance = FVector::DistSquared(At(Hint + Offset), Location);
+		if (Distance < BestDistance)
+		{
+			BestDistance = Distance;
+			Best = Hint + Offset;
+		}
+	}
+	return FMath::Wrap(Best, 0.f, Length);
+}
+
+float FPVRoute::Delta(float From, float To) const
+{
+	return FMath::Wrap(To - From, -Length * 0.5f, Length * 0.5f);
+}
+
+void FPVProgress::Update(const FPVRoute& Route, const FVector& Location)
+{
+	const float Before = float(FMath::Fmod(Total, double(Route.GetLength())));
+	const float Now = Route.Locate(Location, Before, 150.f);
+	Total += Route.Delta(Before, Now);
+	Offset = float(FVector::Dist(Route.At(Now), Location));
+}
+
+FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill)
+{
+	const float Here = float(Progress.Total);
+	const FVector Local = Car.InverseTransformPosition(Route.At(Here + 50.f + Speed * 0.22f));
+
+	// Vitesse admissible du virage le plus serré dans la distance de freinage : v² = adhérence x rayon.
+	const float Grip = FMath::Lerp(450.f, 1000.f, Skill);
+	float Allowed = FMath::Lerp(900.f, 1800.f, Skill);
+	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
+	{
+		const double Turn = FMath::Acos(FMath::Clamp(Route.Direction(Here + Ahead) | Route.Direction(Here + Ahead + 60.f), -1., 1.));
+		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
+		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * 900.f * Ahead));
+	}
+
+	FPVControls Out;
+	Out.Steer = FMath::Clamp(float(FMath::Atan2(Local.Y, Local.X)) * 1.8f, -1.f, 1.f);
+	Out.Throttle = FMath::Clamp((Allowed - Speed) / 80.f, -1.f, 1.f);
+	Out.bRight = Car.GetUnitAxis(EAxis::Z).Z < 0.3;
+
+	// Bloquée plus d'une seconde contre un obstacle : marche arrière pendant 0,8 s.
+	if (Speed > 40.f)
+	{
+		LastMoving = Now;
+	}
+	if (Now - LastMoving > 1.)
+	{
+		ReverseUntil = Now + 0.8;
+		LastMoving = ReverseUntil;
+	}
+	if (Now < ReverseUntil)
+	{
+		Out.Throttle = -0.8f;
+		Out.Steer = -Out.Steer;
+	}
+	return Out;
+}
