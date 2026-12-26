@@ -38,10 +38,10 @@ def samples(item, count=60000):
     return faces[pick, 0] + u * (faces[pick, 1] - faces[pick, 0]) + v * (faces[pick, 2] - faces[pick, 0]), normals[pick] / areas[pick, None]
 
 
-def axle(points, normals, front):
-    """Vote de Hough : une bande de roulement a ses normales vers le moyeu, et touche le sol. Rend (x, rayon, votes)."""
+def axle(points, normals, front, side=0):
+    """Vote de Hough : une bande de roulement a ses normales vers le moyeu, et touche le sol. Rend (x, rayon, votes, points) de l'essieu, ou de la roue d'un côté."""
     x, z, nx, nz = points[:, 0], points[:, 2], normals[:, 0], normals[:, 2]
-    use = (np.abs(normals[:, 1]) < 0.45) & ((x > 0.08) if front else (x < -0.08)) & (nz > -0.985) & (np.abs(points[:, 1]) > 0.35 * np.abs(points[:, 1]).max())
+    use = (np.abs(normals[:, 1]) < 0.45) & ((x > 0.08) if front else (x < -0.08)) & (nz > -0.985) & (np.abs(points[:, 1]) > 0.35 * np.abs(points[:, 1]).max()) & (points[:, 1] * side >= 0)
     radius = z[use] / (1 + nz[use])
     center = x[use] - radius * nx[use]
     good = (radius > 0.045) & (radius < 0.2) & (np.abs(center) < 0.5)
@@ -50,6 +50,38 @@ def axle(points, normals, front):
     i, j = np.unravel_index(votes.argmax(), votes.shape)
     near = good & (np.abs(center - (xs[i] + xs[i + 1]) / 2) < 0.014) & (np.abs(radius - (rs[j] + rs[j + 1]) / 2) < 0.009)
     return float(np.median(center[near])), float(np.median(radius[near])), int(near.sum()), points[use][near]
+
+
+def hub(points, normals, wheel, front, side):
+    """Une roue seule : (x, rayon, bord intérieur, côté). La reconstruction décale un peu la gauche de la droite."""
+    x, r, votes, tread = axle(points, normals, front, side)
+    if votes < 120 or abs(x - wheel[0]) > 0.08 or not 0.75 < r / wheel[1] < 1.33:
+        x, r = wheel[:2]
+    # Le flanc intérieur : on avance vers la caisse tant que des points font le tour du pneu.
+    dx, dz, y = points[:, 0] - x, points[:, 2] - r, points[:, 1] * side
+    reach = np.hypot(dx, dz)
+    ring = (reach > r * 0.72) & (reach < r * 1.12)
+    around = lambda low: len(np.unique((np.arctan2(dz, dx)[ring & (y > low) & (y < low + 0.016)] * 12 / np.pi).astype(int))) / 23
+    steps = np.arange(np.percentile(y[ring], 99) - 0.016, 0.05, -0.004)
+    full = [low for low in steps if around(low) > 0.7]
+    return x, r, float(min(full, default=np.percentile(wheel[3][:, 1] * side, 60))), side
+
+
+def islands(mesh):
+    """Morceaux d'un seul tenant, sommets confondus aux coutures de texture."""
+    left, place = set(mesh.verts), {}
+    for v in mesh.verts:
+        place.setdefault(tuple(round(c, 5) for c in v.co), []).append(v)
+    while left:
+        part, stack = [], [left.pop()]
+        while stack:
+            v = stack.pop()
+            part.append(v)
+            for other in [e.other_vert(v) for e in v.link_edges] + place[tuple(round(c, 5) for c in v.co)]:
+                if other in left:
+                    left.remove(other)
+                    stack.append(other)
+        yield part
 
 
 def textures(name, material):
@@ -102,12 +134,19 @@ def shell(name, length, source, nose_right):
     radius = float(np.mean([w[1] for w in wheels])) if found else 0.1
     middle = (wheels[0][0] + wheels[1][0]) / 2 if found else 0.0
     if found:
-        edges = np.abs(np.concatenate([w[3][:, 1] for w in wheels]))
-        inner, outer = np.percentile(edges, (4, 97))
         mesh = bmesh.new()
         mesh.from_mesh(item.data)
-        gone = {v for v in mesh.verts for x, r, *_ in wheels if abs(v.co.y) > inner - 0.012 and math.hypot(v.co.x - x, v.co.z - r) < r * 1.05}
+        hubs = [hub(points, normals, wheel, front, side) for wheel, front in zip(wheels, (True, False)) for side in (-1, 1)]
+        inner, outer = float(np.mean([h[2] for h in hubs])), float(np.percentile(np.abs(np.concatenate([w[3][:, 1] for w in wheels])), 97))
+
+        def inside(vertex, margin):
+            x, y, z = vertex.co
+            return any(y * side > near - 0.012 and math.hypot(x - at, z - r) < r * margin for at, r, near, side in hubs)
+
+        gone = {v for v in mesh.verts if inside(v, 1.1)}
         bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if all(v in gone for v in f.verts)], context="FACES")
+        # Lambeaux de pneu détachés de la caisse.
+        bmesh.ops.delete(mesh, geom=[v for part in list(islands(mesh)) if all(inside(v, 1.4) for v in part) for v in part], context="VERTS")
         mesh.to_mesh(item.data)
         mesh.free()
         fit.update(wheelRadius=round(radius * length, 2), halfWheelBase=round((wheels[0][0] - wheels[1][0]) / 2 * length, 2),
