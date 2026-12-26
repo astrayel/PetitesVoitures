@@ -1,36 +1,27 @@
 """Supermarché de 44 x 30 m et sa réserve : quatre tracés."""
 import random
 
-from kit import Circuit, rounded
+from kit import SIZES, Circuit, rounded
 
 W, D, H, STOCK = 4400, 3000, 420, 1600
-PRODUCTS = {
-    "cereal": ((20, 8, 30), ["Product_Box_A", "Product_Box_B"]),
-    "pasta": ((12, 6, 24), ["Product_Box_C", "Product_Box_B"]),
-    "powder": ((26, 14, 32), ["Product_Box_D", "Product_Box_A"]),
-    "drinks": ((9, 9, 30), ["Plastic_Red", "Plastic_Orange", "Plastic_Green", "Plastic_Yellow"]),
-}
+GOODS = {kind: [f"Food_{name}" for name in names.split()] for kind, names in {
+    "cereal": "CornFlakes Cracker Tea1 Tea2 Sugar Flour Coffee Salt PeanutButter",
+    "pasta": "Pasta Rice Noodle Can1 Can2 Can3 Spice SmallJar Jam1 Jam2 Ketchup",
+    "drinks": "Soda EnergyDrink Juice Oil Beer Milk2 Soda EnergyDrink",
+    "bread": "Baguette Bread1 Bread2 BaguettePackage",
+    "wine": "Wine",
+    "fresh": "Milk1 Yogurt Butter Cheese1 Cheese2 Eggs Juice Pudding Meat1 Meat3 Icecream",
+}.items()}
+GOODS["cleaning"] = ["Store_Bleach1", "Store_Bleach3", *(f"Depot_BottlePlastic{name}" for name in ("B_01", "B_02", "C_01", "C_02", "D_01", "D_02", "E_01", "E_02"))]
+STOCK_GOODS = ["Depot_CardBoxB_01", "Depot_CardBoxA_01", "Depot_CardBoxC_01", "Depot_CardBoxC_02", "Depot_CratePlastic_A_01", "Depot_CratePlastic_E_01"]
 
 
 def gondola(c, x0, x1, y, kind, seed=0):
-    """Rayonnage double face : planches, bandeaux de prix, produits alignés."""
-    pick, length, x = random.Random(seed), x1 - x0, (x0 + x1) / 2
-    c.box(x0, y - 45, x1, y + 45, 0, 12, "Steel_Dark")
-    c.box(x0, y - 2, x1, y + 2, 12, 175, "Plastic_White")
-    c.add("Box", (x, y, 50), (length, 84, 2), "Plastic_White", count=(1, 1, 4), step=(0, 0, 38))
+    """Rayonnage double face, tête de gondole à chaque bout."""
     for side in (-1, 1):
-        c.add("Box", (x, y + side * 45, 8), (length, 1, 5), "Plastic_Yellow", solid=False)
-        c.add("Box", (x, y + side * 42.5, 47), (length, 1, 5), "Plastic_Yellow", count=(1, 1, 4), step=(0, 0, 38), solid=False)
-        for level in range(4):
-            size, looks = PRODUCTS[kind]
-            shape = "Cylinder" if kind == "drinks" else "Box"
-            z = 12 if level == 0 else 14 + 38 * level
-            for part, look in enumerate(pick.sample(looks, 2)):
-                pitch, cells = (size[0] + 1.5) * 2, int(length / (size[0] + 1.5) / 2)
-                c.add(shape, (x0 + 8 + size[0] * (0.5 + part * 1.1), y + side * 34, z), (size[0], size[1], min(size[2], 34)), look,
-                      count=(cells,), step=(pitch,), solid=False)
-    for x, turn in ((x0, 180), (x1, 0)):
-        c.panel(x, y, 14, 84, 150, "Poster_Fruit", yaw=turn)
+        c.aisle("Store_Shelving6", x0 + 52, y + side * 25, x1 - 52, y + side * 25, side * 90, GOODS[kind], seed * 2 + (side > 0), levels=slice(6))
+    for x, yaw in ((x0 + 25, 180), (x1 - 25, 0)):
+        c.shelf("Store_Shelving6", x, y, yaw=yaw, goods=GOODS[kind][:3], seed=seed)
 
 
 def store(name, night=False, **options):
@@ -39,43 +30,47 @@ def store(name, night=False, **options):
     c.room(0, 0, W, D, H, "Plaster_White", "Vinyl_Floor", openings={"S": bays, "E": [(700, 300, 0, 260), (2500, 300, 0, 260)]})
     c.room(W + 12, 0, W + STOCK, D, H, "Block_Wall", "Hangar_Floor", openings={"O": [(700, 300, 0, 260), (2500, 300, 0, 260)]})
     c.box(-3000, -3000, W + 3000, -12, -14, -4, "Asphalt")
-    for i, (y, left, right) in enumerate(((700, "cereal", "pasta"), (1150, "drinks", "powder"), (1600, "pasta", "cereal"), (2050, "powder", "drinks"))):
+    for i, (y, left, right) in enumerate(((700, "cereal", "pasta"), (1150, "drinks", "cleaning"), (1600, "pasta", "cereal"), (2050, "cleaning", "drinks"))):
         gondola(c, 480, 1860, y, left, i)
         gondola(c, 2420, 3760, y, right, i + 9)
-    # Froid le long du mur du fond, boulangerie à gauche, primeurs à droite.
-    for x in range(300, W - 300, 240):
-        c.box(x - 118, D - 80, x + 118, D - 8, 0, 215, "Plastic_White")
-        c.panel(x, D - 81, 12, 232, 195, "Shelf_Fridge", yaw=-90)
-    for y in range(900, 2300, 260):
-        c.box(8, y - 125, 60, y + 125, 0, 200, "Walnut")
-        c.panel(61, y, 10, 246, 185, "Shelf_Bakery" if y < 1600 else "Shelf_Wine", yaw=0)
-    for i, (fruit, look) in enumerate((("Apple", "Plastic_Green"), ("Lemon", "Plastic_Yellow"), ("Pomegranate", "Plastic_Red"), ("Pear", "Plastic_Orange"))):
-        x, y = W - 120, 1080 + i * 300
-        c.box(x - 70, y - 110, x + 70, y + 110, 0, 55, "Planks")
-        for k in range(4):
-            c.add("Crate_Plastic", (x - 30, y - 80 + k * 53, 55), 22, yaw=90)
-            c.add(fruit, (x - 30, y - 90 + k * 53, 74), 9, count=(3, 3), step=(11, 10), solid=False)
+    # Froid le long du mur du fond, boulangerie et vins à gauche, primeurs à droite.
+    c.aisle("Store_Freezer_3", 160, D - 42, W - 420, D - 42, -90, GOODS["fresh"], 40, levels=slice(1, 6))
+    c.shelf("Store_Freezer4", W - 340, D - 52, yaw=-90, goods=GOODS["drinks"], seed=41, levels=slice(2, 6))
+    c.aisle("Store_WoodenShelvings2", 42, 800, 42, 1640, 0, GOODS["bread"], 42, levels=slice(4))
+    c.aisle("Store_WoodenShelvings1", 36, 1640, 36, 2280, 0, GOODS["wine"], 43, levels=slice(5))
+    for i, fruits in enumerate((("Apple2", "Lime", "Pear"), ("Lemon", "Orange", "Banana1"), ("Tomato1", "Pepper1", "Apple1"), ("Carrot1", "Cucumber1", "Corn1"))):
+        x, y = W - 80, 1080 + i * 300
+        c.box(x - 60, y - 115, x + 60, y + 115, 0, 55, "Planks")
+        for k, fruit in enumerate(fruits):
+            c.add("Depot_CratePlastic_D_01", (x, y - 76 + k * 76, 55), yaw=90)
+            wide, deep, tall = SIZES[f"Food_{fruit}"]
+            across, along = max(2, int(56 / wide)), max(2, int(36 / deep))
+            c.add(f"Food_{fruit}", (x + (along - 1) * deep / 2, y - 76 + k * 76 - (across - 1) * wide / 2, 66), yaw=180, count=(across, along), step=(wide, deep), solid=False)
     # Caisses
     for i in range(6):
         x = 700 + i * 560
-        c.box(x - 30, 120, x + 30, 330, 0, 85, "Plastic_White")
-        c.box(x - 22, 130, x + 22, 320, 85, 88, "Rubber")
-        c.add("Cash_Register", (x, 150, 88), 40, yaw=90)
+        c.add("Checkout", (x, 225, 0), yaw=90)
+        c.add("Store_CashRegister", (x, 150, 88), 40, yaw=0)
         c.add("Cylinder", (x + 38, 330, 0), (4, 4, 210), "Chrome")
         c.add("Box", (x + 38, 330, 210), (24, 8, 24), "Neon_Green" if i % 2 else "Neon_Red", solid=False)
     for i in range(4):
-        c.add("Shopping_Cart", (150 + i * 34, 90, 0), 100, yaw=90, mass=9)
+        c.add("Store_Cart2", (150 + i * 34, 90, 0), yaw=90, mass=9)
+    for i in range(3):
+        c.add("Store_Basket", (330 + i * 45, 70, 0), 26, yaw=i * 40, mass=0.6)
+    for x, y in ((2140, 1130), (2140, 1620)):
+        c.add("Wall_PendantLamp", (x, y, H - 60), solid=False)
     # Réserve
     for x in (W + 330, W + 1250):
-        for y in (1300, 1720):
-            c.box(x - 55, y - 190, x + 55, y + 190, 0, 14, "Steel_Dark")
-            c.box(x - 50, y - 190, x + 50, y + 190, 14, 330, "Boxes_Stock")
+        for y in (1300, 1520, 1740):
+            c.shelf("Depot_Rack_05", x, y, yaw=0, goods=STOCK_GOODS, seed=x + y, levels=slice(2), spare=0.15)
     for i in range(6):
-        c.add("Pallet", (W + 200 + i * 230, D - 150, 0), 15)
-        c.add("Cardboard_Box", (W + 200 + i * 230, D - 150, 15), 45, yaw=i * 25)
+        c.add("Depot_PaletteA_01", (W + 200 + i * 230, D - 110, 0))
+        c.add("Depot_CardBoxA_01", (W + 175 + i * 230, D - 110, 21), yaw=90, count=(1, 2, 1 + i % 3), step=(0, 52, 51))
     for i in range(5):
-        c.add("Crate_Plastic_2", (W + 1500, 900 + i * 62, 0), 32, yaw=10 * i, mass=1.2)
-    c.add("Hand_Truck", (W + 1480, 300, 0), 120, yaw=200, mass=8)
+        c.add("Depot_CratePlastic_A_02", (W + 1500, 900 + i * 62, 0), yaw=10 * i, mass=1.2)
+    c.add("Ware_ManualForklift", (W + 1400, 300, 0), yaw=200, mass=30)
+    c.add("Depot_PushcartA_01", (W + 200, 200, 0), yaw=20, mass=16)
+    c.add("Depot_EmergencyBoardFull_01", (W + STOCK - 12, 1500, 90), yaw=180, solid=False)
     if night:
         for x, y in ((600, 420), (2150, 1400), (3900, 2400), (W + 800, 1500), (300, 2200)):
             c.add("Box", (x, y, H - 6), (60, 14, 5), "Neon_Green", solid=False)
@@ -92,15 +87,15 @@ def loose(c, spots, seed):
     for x, y in spots:
         kind = pick.randrange(5)
         if kind == 0:
-            c.pile("Box", x, y, (20, 8, 30), 6, 0.25, "Product_Box_A")
+            c.pile("Food_CornFlakes", x, y, 30, 6, 0.25)
         elif kind == 1:
-            c.pile("Tin_Can", x, y, 11, 10, 0.2)
+            c.pile("Food_Can2", x, y, 12, 10, 0.2)
         elif kind == 2:
-            c.add("Wet_Floor", (x, y, 0), 62, yaw=pick.randrange(180), mass=0.8)
+            c.add("Store_WetFloorSign", (x, y, 0), 62, yaw=pick.randrange(180), mass=0.8)
         elif kind == 3:
             c.pile("Toilet_Roll", x, y, 11, 10, 0.1)
         else:
-            c.add("Cardboard_Box", (x, y, 0), 34, yaw=pick.randrange(90), mass=0.9)
+            c.add("Depot_CardBoxC_02", (x, y, 0), yaw=pick.randrange(90), mass=0.9)
 
 
 c = store("Le supermarché")

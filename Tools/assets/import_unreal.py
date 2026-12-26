@@ -5,11 +5,15 @@ Reprenable : seul ce qui manque est importé. Un maillage devient /Game/Props/<N
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 import unreal
 
 HERE = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())) / "Tools" / "assets"
+sys.path.insert(0, str(HERE))
+from packs import packs  # noqa: E402
+
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
 CONTENT = HERE.parents[1] / "Content"
 assets = unreal.EditorAssetLibrary
@@ -296,19 +300,28 @@ def props():
     assets.save_directory("/Game/Props", only_if_is_dirty=True, recursive=True)
 
 
-def packs():
-    """Objets de packs.json, repris des packs Fab copiés par Scripts/copy-packs.ps1 : la copie garde les matières du pack."""
-    for name, source in json.loads((HERE / "packs.json").read_text(encoding="utf-8")).items():
+def pack_props():
+    """Objets de packs.json qu'un circuit emploie : la copie garde les matières du pack, reçoit Nanite et les collisions qui lui manquent."""
+    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    used = {piece["mesh"] for file in (CONTENT / "Circuits").glob("*.json") for piece in json.loads(file.read_text(encoding="utf-8"))["pieces"]}
+    for name, (source, _) in packs().items():
         path, origin = f"/Game/Props/{name}", f"/Game/{source}"
-        if assets.does_asset_exist(path) or not assets.does_asset_exist(origin):
+        if name not in used or assets.does_asset_exist(path):
             continue
-        mesh = assets.duplicate_asset(origin, path)
+        mesh = assets.duplicate_asset(origin, path) if assets.does_asset_exist(origin) else None
         if not isinstance(mesh, unreal.StaticMesh):
             unreal.log_error(f"PV sans maillage : {origin}")
             continue
+        exact = mesh.get_editor_property("body_setup").get_editor_property("collision_trace_flag") == unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+        if not exact and not meshes.get_simple_collision_count(mesh) + meshes.get_convex_collision_count(mesh):
+            meshes.set_convex_decomposition_collisions(mesh, 14, 24, 100000)
+        looks = [slot.get_editor_property("material_interface") for slot in mesh.get_editor_property("static_materials")]
+        nanite = mesh.get_editor_property("nanite_settings")
+        if not nanite.enabled and all(look and look.get_blend_mode() in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED) for look in looks):
+            nanite.enabled = True
+            meshes.set_nanite_settings(mesh, nanite, True)
         assets.save_loaded_asset(mesh)
-        bounds = mesh.get_bounding_box()
-        unreal.log(f"PV objet {name} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm")
+        unreal.log(f"PV objet {name}")
 
 
 def cars():
@@ -384,7 +397,7 @@ def owned(material, known={}):
 
 def finish():
     """Matières affichables, et dimensions réelles des objets dont Tools/circuits se sert pour vérifier que la piste est dégagée."""
-    found = {}
+    found = json.loads((HERE / "sizes.json").read_text(encoding="utf-8"))
     for path in assets.list_assets("/Game/Props", recursive=False):
         mesh = assets.load_asset(path)
         if isinstance(mesh, unreal.StaticMesh):
@@ -400,7 +413,7 @@ def finish():
 
 materials()
 props()
-packs()
+pack_props()
 cars()
 surfaces()
 sounds()

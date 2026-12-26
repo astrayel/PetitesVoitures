@@ -2,6 +2,7 @@
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -9,10 +10,16 @@ import numpy as np
 import mesh
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools" / "assets"))
+from packs import packs  # noqa: E402
+
 OUTPUT = ROOT / "Content" / "Circuits"
 SIZES = json.loads((ROOT / "Tools" / "assets" / "sizes.json").read_text(encoding="utf-8"))
 FOLIAGE = {name for name, prop in json.loads((ROOT / "Tools" / "assets" / "props.json").read_text(encoding="utf-8")).items() if prop.get("foliage")}
 MATERIALS = json.loads((ROOT / "Tools" / "assets" / "materials.json").read_text(encoding="utf-8"))
+# Planches des rayonnages : hauteur, place au-dessus, largeur, profondeur, décalage vers la façade ; mesurées sur les maillages.
+SHELVES = json.loads((ROOT / "Tools" / "assets" / "shelves.json").read_text(encoding="utf-8"))
+TURN = {name: turn for name, (_, turn) in packs().items()}
 CLEARANCE = 15.0
 
 
@@ -67,7 +74,7 @@ class Circuit:
         """at : centre de la base. size : dimensions d'une forme simple, ou hauteur d'un objet de /Game/Props (0 : taille réelle).
         count, step : répétition dans le repère de l'objet."""
         size = size if isinstance(size, tuple) else (0, 0, size)
-        piece = {"mesh": mesh, "at": xyz(*at), "rotation": xyz(pitch, yaw, roll)}
+        piece = {"mesh": mesh, "at": xyz(*at), "rotation": xyz(pitch, yaw + TURN.get(mesh, 0), roll)}
         if any(size):
             piece["size"] = xyz(*size)
         piece.update({key: value for key, value in (("material", material), ("mass", mass), ("break", breaks)) if value})
@@ -76,6 +83,39 @@ class Circuit:
         if count:
             piece.update(count=dict(zip("xyz", map(int, (*count, 1, 1)))), step=xyz(*(*step, 0, 0)[:3]))
         self.data["pieces"].append(piece)
+
+    def shelf(self, name, x, y, z=0.0, yaw=0.0, goods=(), seed=0, levels=slice(None), spare=0.0):
+        """Meuble tourné vers yaw, garni de rangées alignées de `goods` ; spare : part laissée vide."""
+        self.add(name, (x, y, z), yaw=yaw)
+        pick, frame = random.Random(seed), math.radians(yaw + TURN.get(name, 0))
+        for low, space, width, depth, shift in SHELVES[name][levels] if goods else ():
+            cursor, end = -width / 2, width / 2
+            while cursor < end:
+                item = pick.choice(goods)
+                turn = round(TURN.get(item, 0) - TURN.get(name, 0)) % 360
+                across, deep, tall = SIZES[item] if turn % 180 == 0 else (SIZES[item][k] for k in (1, 0, 2))
+                across, deep = across + 0.8, deep + 0.8
+                if across > end - cursor:
+                    break
+                if tall > space - 1 or deep > depth + 4 or pick.random() < spare:
+                    cursor += min(across, 12)
+                    continue
+                wide, rows = min(pick.randint(2, 5), int((end - cursor) / across)), max(1, min(2, int(depth / deep)))
+                layers = max(1, min(3, int((space - 1) / tall))) if tall < 16 else 1
+                u, v = cursor + across / 2, shift + depth / 2 - deep / 2
+                spot = x + u * math.cos(frame) - v * math.sin(frame), y + u * math.sin(frame) + v * math.cos(frame), z + low
+                count, step = {0: ((wide, rows), (across, -deep)), 90: ((rows, wide), (-deep, -across)),
+                               180: ((wide, rows), (-across, deep)), 270: ((rows, wide), (deep, across))}[turn]
+                self.add(item, spot, yaw=yaw, count=(*count, layers), step=(*step, tall + 0.2), solid=False)
+                cursor += wide * across + 1
+
+    def aisle(self, name, x0, y0, x1, y1, yaw, goods, seed=0, **options):
+        """Rangée de meubles côte à côte le long de (x0, y0)-(x1, y1), tous tournés vers yaw."""
+        length, wide = math.hypot(x1 - x0, y1 - y0), SIZES[name][0 if TURN.get(name) else 1]
+        many = max(1, int(length / wide))
+        for i in range(many):
+            t = (i + 0.5) * wide / length + (1 - many * wide / length) / 2
+            self.shelf(name, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, yaw=yaw, goods=goods, seed=seed * 100 + i, **options)
 
     def box(self, x0, y0, x1, y1, z0, z1, material, **options):
         self.add("Box", ((x0 + x1) / 2, (y0 + y1) / 2, z0), (abs(x1 - x0), abs(y1 - y0), z1 - z0), material, **options)
