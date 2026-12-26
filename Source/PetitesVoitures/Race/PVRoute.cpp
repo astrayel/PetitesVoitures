@@ -160,11 +160,12 @@ void FPVAutopilot::Unstick(FPVControls& Out, const FTransform& Car, float Speed,
 {
 	Out.bRight = Car.GetUnitAxis(EAxis::Z).Z < 0.3;
 
-	// Bloquée plus d'une seconde contre un obstacle : marche arrière pendant 0,8 s.
-	if (Speed > 40.f)
+	// Bloquée plus d'une seconde contre un obstacle : marche arrière pendant 0,8 s. L'attente du départ, sans pilotage, ne compte pas.
+	if (Speed > 40.f || Now - LastDriven > 0.5)
 	{
 		LastMoving = Now;
 	}
+	LastDriven = Now;
 	if (Now - LastMoving > 1.)
 	{
 		ReverseUntil = Now + 0.8;

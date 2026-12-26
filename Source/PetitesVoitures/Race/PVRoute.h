@@ -52,5 +52,6 @@ private:
 	void Unstick(FPVControls& Out, const FTransform& Car, float Speed, double Now);
 
 	double LastMoving = 0.;
+	double LastDriven = -1.;
 	double ReverseUntil = 0.;
 };
