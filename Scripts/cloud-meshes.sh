@@ -15,19 +15,20 @@ shift $((OPTIND - 1))
 todo=()
 for name; do [[ -e $output/props/$name/scene.glb ]] || todo+=("$name"); done
 ((${#todo[@]})) || exit 0
+# File partagée : une machine réserve un modèle en créant son dossier. Une carte introuvable ne bloque donc aucun modèle.
+export CLAIMS=${CLAIMS:-$(mktemp -d)}
 if ((machines > 1)); then
 	mkdir -p "$output"
-	jobs=()
-	for ((i = 0; i < machines && i < ${#todo[@]}; i++)); do
-		part=()
-		for ((j = i; j < ${#todo[@]}; j += machines)); do part+=("${todo[j]}"); done
-		"$0" -p "$provider" -g "$gpu" -t "$hours" -s "$sources" -o "$output" "${part[@]}" &> "$output/machine$i.log" &
-		jobs+=($!)
+	for ((i = 0; i < machines; i++)); do
+		"$0" -p "$provider" -g "$gpu" -t "$hours" -s "$sources" -o "$output" "${todo[@]}" &> "$output/machine$i.log" &
 	done
-	failed=0
-	for job in "${jobs[@]}"; do wait "$job" || failed=1; done
-	exit $failed
+	wait
+	rm -rf "$CLAIMS"
+	for name in "${todo[@]}"; do [[ -e $output/props/$name/scene.glb ]] || echo "MANQUANT $name"; done | tee "$output/missing.txt"
+	[[ ! -s $output/missing.txt ]]
+	exit
 fi
+waiting() { (($(ls "$CLAIMS" | wc -l) < ${#todo[@]})); }
 session=meshes-$(date +%s)-$$
 work=$(mktemp -d)
 
@@ -49,7 +50,8 @@ runpod_provider() {
 	rent() {
 		ssh-keygen -q -t ed25519 -N '' -f "$work/key"
 		local pod= card
-		for _ in {1..30}; do
+		for _ in {1..90}; do
+			waiting || exit 0
 			# Une panne de capacité passe à la carte suivante, puis attend.
 			while read -r card; do
 				pod=$(jq -n --arg name "$session" --arg gpu "$card" --arg key "$(cat "$work/key.pub")" --arg stop "$(date -u -d "+$hours hours" +%FT%TZ)" '{
@@ -89,19 +91,20 @@ runpod_provider() {
 # La machine est facturée tant qu'elle existe : libérée quoi qu'il arrive.
 trap 'set +e; release; rm -rf "$work"' EXIT
 trap 'exit 130' INT TERM HUP
-tar -czf "$work/job.tgz" --transform 's,^images/,Saved/Assets/images/,' Tools/assets/*.py Tools/assets/*.json \
-	-C "$(realpath "$sources")" $(printf 'images/%s.png ' "${todo[@]}")
+tar -czf "$work/job.tgz" Tools/assets/*.py Tools/assets/*.json
 
 rent
 push "$work/job.tgz" /content/job.tgz
-remote "nvidia-smi -L; tar -xzf job.tgz && python3 Tools/assets/cloud_server.py $tag"
+remote "nvidia-smi -L; tar -xzf job.tgz && mkdir -p Saved/Assets/images && python3 Tools/assets/cloud_server.py $tag"
 failed=0
 for name in "${todo[@]}"; do
-	if remote "python3 Tools/assets/fetch.py meshes $name" && mkdir -p "$output/props/$name" \
+	mkdir "$CLAIMS/$name" 2> /dev/null || continue
+	if push "$sources/images/$name.png" "/content/Saved/Assets/images/$name.png" && remote "python3 Tools/assets/fetch.py meshes $name" && mkdir -p "$output/props/$name" \
 		&& pull "/content/Saved/Assets/props/$name/scene.glb" "$work/scene.glb"; then
 		mv "$work/scene.glb" "$output/props/$name/scene.glb"
-	else
-		failed=1
+	elif ((++failed == 2)); then
+		# Machine défectueuse : qu'elle ne vide pas la file en échouant sur tout.
+		break
 	fi
 done
-exit $failed
+((!failed))
