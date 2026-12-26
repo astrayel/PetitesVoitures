@@ -91,6 +91,8 @@ def gardens():
     for x in (1200, 4200):
         c.ramp(x, 1750, 110, 100, 18, "Plywood")
         c.ramp(x + 260, 1750, 110, 100, 18, "Plywood", yaw=180)
+        # Tablier entre les deux : une voiture trop lente resterait prise dans le creux.
+        c.add("Box", (x + 130, 1750, 0), (150, 100, 17.5), "Plywood")
     c.ramp(2400, 2250, 100, 100, 16, "Plywood", yaw=180)
     scatter(c, pick, (540, 1500, 5460, 2500), GARDEN, 46, 80)
     c.save("suburb_gardens")
