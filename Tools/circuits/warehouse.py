@@ -5,7 +5,7 @@ from kit import Circuit, rounded
 
 W, D, H = 5000, 3400, 900
 c = Circuit("L'entrepôt", laps=3, sun=(-32, 100), sun_lux=9000, max_offset=300, ambience="amb_site")
-c.room(0, 0, W, D, H, "Corrugated", "Hangar_Floor", ceiling="Steel_Dark", openings={"S": [(at, 380, 0, 400) for at in (900, 1900, 2900, 3900)]}, skirting="Steel_Dark")
+c.room(0, 0, W, D, H, "Corrugated", "Hangar_Floor", ceiling="Steel_Dark", openings={"S": [(at, 380, 0, 400) for at in (900, 1900, 2900, 3900)]}, skirting="Rubber")
 c.box(-2000, -3000, W + 2000, -14, -14, -4, "Asphalt")
 pick = random.Random(4)
 GOODS = ["Depot_CardBoxA_01", "Depot_CardBoxB_01", "Depot_CardBoxC_01", "Depot_CardBoxC_02", "Depot_BarelPlastic_B_01", "Depot_CratePlastic_A_01", "Depot_CratePlastic_E_02", "Depot_BarelPlastic_C_01", "Depot_CartonBox01"]

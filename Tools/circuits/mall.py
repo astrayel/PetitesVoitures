@@ -90,7 +90,7 @@ SHOPS = [fashion, shoes, toys, books, flowers, bakery, deco, cafe]
 
 
 def mall(name, seed, night=False, shut=False):
-    c = Circuit(name, max_offset=300, ambience="amb_hall", sun=(-48, 25), sun_lux=0.03 if night else 40000, night=0.5 if night else 0, exposure=-0.8 if night else 0)
+    c = Circuit(name, max_offset=300, ambience="amb_hall", sun=(-48, 25), sun_lux=0.03 if night else 14000, night=0.5 if night else 0, exposure=-0.8 if night else 0)
     pick = random.Random(seed)
     c.floor(0, 0, W, D, "Marble_Floor", 12)
     for x in (-6, W + 6):
@@ -118,6 +118,8 @@ def mall(name, seed, night=False, shut=False):
                     c.box(x - OPENING / 2, front - side * 5 - 3, x + OPENING / 2, front - side * 5 + 3, z, z + 330, "Shop_Shutter")
                     continue
                 band(60, DEEP - 60, z + 326, z + 330, "Glow_Warm" if night else "Glow_White", x - 60, x + 60)
+                if (i + (z > 0)) % 2 == 0:
+                    c.lamp(x, front - side * 190, z + 290, 5000, 3000 if night else 4000, 620)
                 place = lambda u, v: (x + u * side, front - side * v)
                 put = lambda name, u, v, turn=0, size=0: c.add(name, (*place(u, v), z), size, yaw=side * 90 + turn)
                 shelf = lambda name, u, v, goods, turn=0: c.shelf(name, *place(u, v), z, side * 90 + turn, goods, look * 10 + int(u))
