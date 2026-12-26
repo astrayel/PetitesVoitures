@@ -100,6 +100,7 @@ private:
 	bool bAutoDrive = false;
 	FVector StuckAt = FVector::ZeroVector;
 	double StuckSince = 0.;
+	double StuckTotal = -UE_BIG_NUMBER;
 	bool bLookBack = false;
 	int32 CameraView = 0;
 	FColor Paint;

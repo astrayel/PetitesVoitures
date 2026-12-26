@@ -16,6 +16,7 @@ import generate_image
 import generate_mesh
 import generate_sound
 from comfy_client import DEFAULT_SERVER, run, upload
+from cutouts import cutouts
 
 HERE = Path(__file__).resolve().parent
 SERVER = os.environ.get("COMFY_SERVER", DEFAULT_SERVER)
@@ -40,6 +41,21 @@ def download(entry, target):
         target.write_bytes(data)
 
 
+def cut_maps(item, stem):
+    """Images d'une matière découpée, dans textures/Cut_<base>, reconnues à leur nom de fichier."""
+    folder = SOURCES / "textures" / f"Cut_{stem}"
+    if any(folder.glob("alpha.*")):
+        return
+    roles = {f"{stem}_{suffix}_2k": role for suffix, role in (("diff", "color"), ("nor_dx", "normal"), ("arm", "arm"), ("opacity", "alpha"), ("alpha", "alpha"))}
+    for sizes in json.loads(get(f"https://api.polyhaven.com/files/{item}")).values():
+        kinds = sizes.get("2k", {}) if isinstance(sizes, dict) else {}
+        entry = kinds.get("jpg") or kinds.get("png")
+        role = roles.get(entry["url"].rsplit("/", 1)[-1].rsplit(".", 1)[0]) if entry else None
+        if role:
+            download(entry, folder / f"{role}.{entry['url'].rsplit('.', 1)[-1]}")
+    print(folder.name, sorted(file.name for file in folder.glob("*")), flush=True)
+
+
 def polyhaven():
     for name, prop in manifest("props").items():
         folder = SOURCES / "props" / name
@@ -51,6 +67,8 @@ def polyhaven():
                 download(entry, folder / path)
             download(model, folder / f"scene.{kind}")
             print(name, flush=True)
+        for stem in set(cutouts(folder / "scene.gltf").values()) if (folder / "scene.gltf").exists() else ():
+            cut_maps(prop["polyhaven"], stem)
     for texture in {material["polyhaven"] for material in manifest("materials").values() if "polyhaven" in material}:
         folder = SOURCES / "textures" / texture
         if not all((folder / f"{role}.jpg").exists() for role in MAPS.values()):

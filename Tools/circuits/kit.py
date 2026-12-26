@@ -80,6 +80,13 @@ class Circuit:
     def box(self, x0, y0, x1, y1, z0, z1, material, **options):
         self.add("Box", ((x0 + x1) / 2, (y0 + y1) / 2, z0), (abs(x1 - x0), abs(y1 - y0), z1 - z0), material, **options)
 
+    def floor(self, x0, y0, x1, y1, material, edge=0.0):
+        """Sol ; edge : débord sous les murs. Une dalle mince laisserait Lumen voir le ciel au travers, comme un plafond."""
+        self.box(x0 - edge, y0 - edge, x1 + edge, y1 + edge, -60, 0, material)
+
+    def ceiling(self, x0, y0, x1, y1, height, material="Ceiling"):
+        self.box(x0, y0, x1, y1, height, height + 80, material)
+
     def wall(self, start, end, material, openings=(), height=260.0, thickness=12.0, skirting="Painted_White"):
         """Mur droit selon X ou Y. openings : (position le long du mur, largeur, bas, haut) pour portes et fenêtres."""
         (x0, y0), (x1, y1) = start, end
@@ -177,9 +184,9 @@ class Circuit:
     def room(self, x0, y0, x1, y1, height, wall, floor, ceiling="Ceiling", openings=None, **options):
         """Pièce rectangulaire. openings : murs "S", "N", "O", "E" -> percements, voir wall()."""
         openings = openings or {}
-        self.box(x0, y0, x1, y1, -10, 0, floor)
+        self.floor(x0, y0, x1, y1, floor, 6)
         if ceiling:
-            self.box(x0 - 12, y0 - 12, x1 + 12, y1 + 12, height, height + 10, ceiling)
+            self.ceiling(x0 - 12, y0 - 12, x1 + 12, y1 + 12, height, ceiling)
         for side, start, end in (("S", (x0, y0), (x1, y0)), ("N", (x0, y1), (x1, y1)), ("O", (x0, y0), (x0, y1)), ("E", (x1, y0), (x1, y1))):
             self.wall(start, end, wall, openings.get(side, ()), height=height, **options)
 

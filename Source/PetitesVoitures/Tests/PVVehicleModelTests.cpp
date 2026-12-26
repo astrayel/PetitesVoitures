@@ -98,6 +98,23 @@ PV_TEST(TurnsRightWithoutRolling)
 	return true;
 }
 
+/** Un coup de volant bref corrige la trajectoire, il ne lance pas de tête-à-queue. */
+PV_TEST(ForgivesATap)
+{
+	for (const float Speed : { 300.f, 600.f, 1000.f, 1500.f })
+	{
+		FFlatRig Rig;
+		Rig.Run({}, 1.f);
+		Rig.Body.Velocity.X = Speed;
+		Rig.Run({ .Steer = 1.f, .Throttle = 0.4f }, 0.1f);
+		Rig.Run({ .Throttle = 0.4f }, 0.4f);
+		const float Heading = Rig.Body.Rotation.Rotator().Yaw;
+		TestTrue(*FString::Printf(TEXT("cap %.1f° à %.0f cm/s"), Heading, Speed), Heading > 0.3f && Heading < 9.f);
+		TestTrue(TEXT("lacet éteint"), FMath::Abs(Rig.Body.AngularVelocity.Z) < 0.2f);
+	}
+	return true;
+}
+
 PV_TEST(RightsItself)
 {
 	FFlatRig Rig(400.f);

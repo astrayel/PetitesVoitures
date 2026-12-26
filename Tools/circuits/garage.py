@@ -2,8 +2,8 @@
 from kit import Circuit
 
 c = Circuit("Garage", sun=(-32, -140), sun_lux=6000)
-c.box(-400, -350, 330, 350, -10, 0, "Concrete")
-c.box(-400, -350, 330, 350, 270, 280, "Ceiling")
+c.floor(-400, -350, 330, 350, "Concrete", 6)
+c.ceiling(-400, -350, 330, 350, 270)
 c.wall((250, -350), (250, 350), "Plaster_Blue", height=270)
 c.wall((-400, 350), (330, 350), "Plaster_White", [(330, 190, 95, 220)], height=270)
 c.wall((-400, -350), (330, -350), "Plaster_White", height=270)

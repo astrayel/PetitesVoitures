@@ -29,7 +29,7 @@ Jeu de voitures radiocommandées pour le LAN. Unreal Engine 5.8, C++.
 ## Jouer
 
 ```powershell
-.\Scripts\play.ps1             # héberge et conduit ; -Join sur un autre PC pour rejoindre
+.\Scripts\play.ps1             # le menu ; -Circuit apartment héberge aussitôt, -Join rejoint depuis un autre PC
 .\Scripts\broadcast.ps1        # donne l'adresse web où regarder la course
 .\Scripts\package.ps1          # jeu autonome, sans les circuits privés (-Private pour les garder)
 ```

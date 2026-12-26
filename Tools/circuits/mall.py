@@ -14,8 +14,8 @@ def mall(name, seed, night=False, shut=False):
     pick = random.Random(seed)
     c.room(0, 0, W, D, 1080, "Plaster_White", "Marble_Floor", ceiling=None)
     # Verrière au centre, plafond plein sur les côtés.
-    c.box(-12, -12, W + 12, 900, 1080, 1095, "Ceiling")
-    c.box(-12, D - 900, W + 12, D + 12, 1080, 1095, "Ceiling")
+    c.ceiling(-12, -12, W + 12, 900, 1080)
+    c.ceiling(-12, D - 900, W + 12, D + 12, 1080)
     for x in range(0, W + 1, 500):
         c.box(x - 8, 900, x + 8, D - 900, 1080, 1100, "Steel_Dark")
     for z in (0, UP):
