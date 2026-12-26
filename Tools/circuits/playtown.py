@@ -11,8 +11,8 @@ from toytrack import TOYS, toys
 
 SCALE = 1 / 6
 HOUSES = [f"House_{i}" for i in (2, 7, 12, 1, 9, 17, 4, 13, 20, 6, 11, 18, 3, 14, 10, 5, 8, 16, 15, 21)] + ["Garrage_1", "Garrage_2"]
-# Mobilier de rue le long du trottoir, puis verdure : (nom, masse).
-STREET = [("Street_Light_2", 0.8), ("Hydrant", 0.2), ("Bench", 0.4), ("MailBox", 0.2), ("Street_Light_2", 0.8), ("DustBin_1", 0.2), ("SignBoard_1", 0.3), ("Traffic_Light_2", 0.8), ("DustBin_2", 0.4), ("SignBoard_3", 0.3), ("Road_Barrier", 0.4)]
+# Mobilier de rue le long du trottoir, puis verdure : (nom, masse). Panneaux et feux sont collés : leur pied ne les tient pas debout.
+STREET = [("Street_Light_2", 0.8), ("Hydrant", 0.2), ("Bench", 0.4), ("MailBox", 0.2), ("Street_Light_2", 0.8), ("DustBin_1", 0.2), ("SignBoard_1", 0), ("Traffic_Light_2", 0), ("DustBin_2", 0.4), ("SignBoard_3", 0), ("Road_Barrier", 0.4)]
 GREEN = [("Tree_1", 0), ("Bush_4", 0), ("Tree_3", 0), ("Barrel_2A", 0.3), ("Tree_2", 0), ("Bush_3", 0), ("Crate_1", 0.2), ("Tree_4", 0), ("Lumber", 0.4), ("Bush_1", 0), ("Mushrooms_1", 0)]
 RISE = 85
 
