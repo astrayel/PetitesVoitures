@@ -436,11 +436,11 @@ void APVCar::Recover()
 		return;
 	}
 	NextRecover = Now + 2.;
-	StuckSince = Now;
 	const FPVRoute& Route = Circuit->GetRoute();
 	const APVRace* Race = GetWorld()->GetGameState<APVRace>();
 	// En arène la progression n'est pas suivie : point de la boucle le plus proche.
 	float Here = Race && IsArenaMode(Race->Mode) ? Route.Locate(GetActorLocation(), 0.f, Route.GetLength() * 0.5f) : float(Progress.Total);
+	UE_LOG(LogPV, Display, TEXT("PVSAUVE ici=%.0f %s ecart=%.0f immobile=%.0f"), FMath::Wrap(Here, 0.f, Route.GetLength()), *GetActorLocation().ToCompactString(), Progress.Offset, GetStuckTime());
 	const auto IsTaken = [&]
 	{
 		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
@@ -453,6 +453,7 @@ void APVCar::Recover()
 	{
 		Here -= 50.f;
 	}
+	StuckSince = Now;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
