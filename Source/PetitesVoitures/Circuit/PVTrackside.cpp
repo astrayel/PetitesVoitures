@@ -5,7 +5,7 @@
 
 namespace
 {
-	constexpr float Step = 50.f;
+	constexpr float Stride = 50.f;
 	/** Deux tronçons à moins de cette hauteur l'un de l'autre se gênent ; au-delà, c'est un pont ou un étage. */
 	constexpr float Storey = 60.f;
 
@@ -25,13 +25,13 @@ namespace
 
 	TArray<FSample> Survey(const UWorld& World, const FPVRoute& Route, float Half)
 	{
-		const int32 Count = FMath::RoundToInt32(Route.GetLength() / Step);
+		const int32 Count = FMath::RoundToInt32(Route.GetLength() / Stride);
 		TArray<FSample> Out;
 		Out.SetNum(Count);
 		for (int32 i = 0; i < Count; ++i)
 		{
-			Out[i].At = Route.At(i * Step);
-			Out[i].Ahead = Route.Direction(i * Step);
+			Out[i].At = Route.At(i * Stride);
+			Out[i].Ahead = Route.Direction(i * Stride);
 			Out[i].Right = (FVector::UpVector ^ Out[i].Ahead).GetSafeNormal2D();
 		}
 		for (FSample& Here : Out)
@@ -45,7 +45,7 @@ namespace
 					// Tronçon parallèle voisin : la limite passe au milieu.
 					const FVector Gap = Other.At - Here.At;
 					const double Across = Gap | Lateral;
-					if (FMath::Abs(Gap.Z) < Storey && FMath::Abs(Gap | Here.Ahead) < Step && Across > 40. && FMath::Abs(Other.Ahead | Here.Ahead) > 0.7)
+					if (FMath::Abs(Gap.Z) < Storey && FMath::Abs(Gap | Here.Ahead) < Stride && Across > 40. && FMath::Abs(Other.Ahead | Here.Ahead) > 0.7)
 					{
 						Reach = FMath::Min(Reach, Across * 0.5);
 					}
@@ -100,7 +100,7 @@ namespace
 			{
 				const FVector Span = B.Edge[Side] - A.Edge[Side];
 				const double Length = Span.Size();
-				if (A.bOpen[Side] && B.bOpen[Side] && Length > 5. && Length < Step * 2.5 && (Span | A.Ahead) > 0.)
+				if (A.bOpen[Side] && B.bOpen[Side] && Length > 5. && Length < Stride * 2.5 && (Span | A.Ahead) > 0.)
 				{
 					Put(Out, TEXT("Cylinder"), i / 2 % 2 ? TEXT("Plastic_White") : bNight ? TEXT("Neon_Red") : TEXT("Plastic_Red"),
 						(A.Edge[Side] + B.Edge[Side]) * 0.5 + FVector(0., 0., Thick * 0.35), FRotationMatrix::MakeFromZ(Span).ToQuat(), FVector(Thick, Thick, Length + 1.), true);
@@ -112,7 +112,7 @@ namespace
 	/** Chevrons à l'extérieur des virages marqués, face aux voitures qui arrivent. */
 	void Boards(TArray<FPVPiece>& Out, const TArray<FSample>& Track)
 	{
-		const int32 Count = Track.Num(), Look = FMath::RoundToInt32(300.f / Step);
+		const int32 Count = Track.Num(), Look = FMath::RoundToInt32(300.f / Stride);
 		const auto Turning = [&](int32 i) { return (Track[i % Count].Ahead ^ Track[(i + Look) % Count].Ahead).Z; };
 		for (int32 i = 0; i < Count; ++i)
 		{

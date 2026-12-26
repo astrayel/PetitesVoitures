@@ -559,12 +559,12 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 void APVCar::PlaceCamera()
 {
 	// Distance, hauteur, avancée, plongée : vue haute qui montre la piste, poursuite, poursuite serrée, capot.
-	static const FVector4 Views[] = { { 105., 46., 0., -9. }, { 90., 28., 0., 0. }, { 58., 17., 0., 0. }, { 0., 7., 6., 0. } };
-	const FVector4& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
-	Arm->TargetArmLength = View.X;
-	Arm->SocketOffset = FVector(View.Z, 0., View.Y);
-	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = View.X > 0. && !bLookBack;
-	Arm->SetRelativeRotation(FRotator(View.W, bLookBack ? 180. : 0., 0.));
+	static const struct { double Back, Up, Ahead, Pitch; } Views[] = { { 105., 46., 0., -9. }, { 90., 28., 0., 0. }, { 58., 17., 0., 0. }, { 0., 7., 6., 0. } };
+	const auto& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
+	Arm->TargetArmLength = View.Back;
+	Arm->SocketOffset = FVector(View.Ahead, 0., View.Up);
+	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = View.Back > 0. && !bLookBack;
+	Arm->SetRelativeRotation(FRotator(View.Pitch, bLookBack ? 180. : 0., 0.));
 }
 
 void APVCar::PawnClientRestart()
