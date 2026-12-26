@@ -116,7 +116,10 @@ static float Aim(float Angle, float Speed)
 FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill)
 {
 	const float Here = float(Progress.Total);
-	const float Aimed = Here + 50.f + Speed * 0.22f;
+	// Dans un looping, viser court : au-delà d'un quart de tour, le point visé repasse derrière la voiture.
+	const auto IsSteep = [&Route](float At) { return FMath::Abs(Route.Direction(At).Z) > LaunchSlope; };
+	const bool bLooping = IsSteep(Here) || IsSteep(Here - 80.f) || IsSteep(Here + 80.f);
+	const float Aimed = Here + (bLooping ? 80.f : 50.f + Speed * 0.22f);
 	// Au départ chacun garde son couloir, puis rejoint la trajectoire en 6 m : sinon les deux files se percutent dès le feu vert.
 	const FVector Right = (FVector::UpVector ^ Route.Direction(Here)).GetSafeNormal();
 	const double Lane = ((Car.GetLocation() - Route.At(Here)) | Right) * FMath::GetMappedRangeValueClamped(FVector2D(100., 600.), FVector2D(1., 0.), Progress.Total);
@@ -129,7 +132,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
 		// Une bosse, un looping se passent à fond : seuls comptent les virages qui les précèdent.
-		bLaunch = FMath::Abs(Route.Direction(Here + Ahead).Z) > LaunchSlope;
+		bLaunch = IsSteep(Here + Ahead);
 		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
