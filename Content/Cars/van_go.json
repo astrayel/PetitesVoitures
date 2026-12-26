@@ -2,7 +2,9 @@
 	"name": "Van Go",
 	"class": "Monster",
 	"shell": "van_go",
-	"shellHeight": -2.79,
+	"shellHeight": -2.29,
+	"suspensionShown": 1.09,
+	"steerShown": 24,
 	"wheel": "wheel_monster",
 	"wheelWidth": 4.72,
 	"paint": {
@@ -25,6 +27,6 @@
 		"maxSteer": 30,
 		"frontDrive": 0.5,
 		"mass": 2.754,
-		"brakeForce": 3264
+		"brakeForce": 2903
 	}
 }

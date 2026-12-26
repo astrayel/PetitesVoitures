@@ -25,7 +25,9 @@ struct FPVChassis
 	UPROPERTY() float EngineForce = 2200.f;
 	/** Poussée propre, hors adhérence des pneus, cm/s² : plaques et turbo. */
 	UPROPERTY() float Thrust = 0.f;
-	UPROPERTY() float BrakeForce = 3200.f;
+	UPROPERTY() float BrakeForce = 2530.f;
+	/** Retenue du moteur gaz relâchés, en fraction de sa force : lever le pied ralentit. */
+	UPROPERTY() float EngineBrake = 0.3f;
 	UPROPERTY() float RollingDrag = 60.f;
 	UPROPERTY() float TopSpeed = 1800.f;
 	/** Part du couple envoyée à l'avant : 0 propulsion, 1 traction. */
@@ -40,9 +42,9 @@ struct FPVChassis
 
 	UPROPERTY() float MaxSteer = 28.f;
 	/** Lacet demandé au plus, rad/s, et part de l'adhérence avant qu'un virage peut réclamer : ils bornent le braquage selon la vitesse. */
-	UPROPERTY() float TurnRate = 2.6f;
-	UPROPERTY() float TurnGrip = 0.85f;
-	UPROPERTY() float SteerRate = 6.f;
+	UPROPERTY() float TurnRate = 3.1f;
+	UPROPERTY() float TurnGrip = 0.9f;
+	UPROPERTY() float SteerRate = 8.f;
 	/** Amortissement du lacet que le braquage ne demande pas, 1/s ; réduit sous frein à main, pour déraper. */
 	UPROPERTY() float Stability = 12.f;
 

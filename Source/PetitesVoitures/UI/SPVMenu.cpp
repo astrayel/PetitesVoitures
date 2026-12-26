@@ -68,7 +68,7 @@ void SPVMenu::Construct(const FArguments& Args)
 		[
 			SAssignNew(Left, SBox).WidthOverride(560.f)
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(70.f, 54.f)
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(70.f, 54.f)
 		[
 			SAssignNew(Right, SBox)
 		]
@@ -156,15 +156,21 @@ void SPVMenu::Row(const FText& Label, FSimpleDelegate Action, bool bPrimary)
 	Rows.First = Rows.First ? Rows.First : Widget;
 }
 
-void SPVMenu::Choice(const TCHAR* Label, TFunction<FText()> Value, TFunction<void(int32)> Step, TFunction<FSlateColor()> Swatch)
+void SPVMenu::Choice(const TCHAR* Label, TFunction<FText()> Value, TFunction<void(int32)> Step, const TSharedRef<SWidget>& Below)
 {
 	TSharedPtr<SPVRow> Widget;
 	Rows.Box->AddSlot().AutoHeight().Padding(0.f, 3.f)
 	[
-		SAssignNew(Widget, SPVRow).Label(Str(Label)).Value(TAttribute<FText>::CreateLambda(Value)).OnStep(Step)
-		.Swatch(Swatch ? TAttribute<FSlateColor>::CreateLambda(Swatch) : TAttribute<FSlateColor>())
+		SAssignNew(Widget, SPVRow).Label(Str(Label)).Value(TAttribute<FText>::CreateLambda(Value)).OnStep(Step)[Below]
 	];
 	Rows.First = Rows.First ? Rows.First : Widget;
+}
+
+void SPVMenu::Pick(const TCHAR* Label, TFunction<FText()> Value, int32 Count, TFunction<int32()> Read, TFunction<void(int32)> Write, float Height, int32 Shown,
+	TFunction<const FSlateBrush*(int32)> Image, TFunction<FLinearColor(int32)> Tint)
+{
+	Choice(Label, Value, [Read, Write, Count](int32 Way) { Write(Wrap(Read() + Way, Count)); },
+		SNew(SPVStrip).Count(Count).Height(Height).Shown(Shown).Current(Read).OnPick(Write).Image(Image).Tint(Tint));
 }
 
 void SPVMenu::Number(const TCHAR* Label, TFunction<int32()> Read, TFunction<void(int32)> Write, int32 Min, int32 Max, TFunction<FText(int32)> Format)
@@ -324,39 +330,30 @@ void SPVMenu::GarageScreen()
 		}
 		return Car;
 	};
-	Choice(TEXT("Voiture"), [Data] { return Str(Data().Name); }, [this, Loadout](int32 Way)
+	Pick(TEXT("Voiture"), [Data] { return Str(Data().Name); }, Cars.Num(), [this, Loadout] { return FMath::Max(0, Cars.IndexOfByKey(Loadout().Car)); },
+		[this](int32 Index) { EditLoadout([Next = Cars[Index]](FPVLoadout& Value) { Value.Car = Next; Value.Wheel = NAME_None; }); },
+		100.f, 5, [this](int32 Index) { return PVStyle::Picture(Cars[Index]); });
+	const auto Colour = [this, Loadout](const TCHAR* Label, FColor FPVLoadout::* Field, const TCHAR* Nothing, TFunction<FColor()> Stock)
 	{
-		const FName Next = Cars[Wrap(Cars.IndexOfByKey(Loadout().Car) + Way, Cars.Num())];
-		EditLoadout([Next](FPVLoadout& Value) { Value.Car = Next; Value.Wheel = NAME_None; });
-	});
-	const auto Colour = [this, Loadout](const TCHAR* Label, FColor FPVLoadout::* Field, const TCHAR* Nothing)
-	{
-		Choice(Label, [Loadout, Field, Nothing] { return (Loadout().*Field).A ? FText::GetEmpty() : Str(Nothing); },
-			[this, Field](int32 Way)
-			{
-				EditLoadout([Field, Way](FPVLoadout& Value)
-				{
-					const int32 Index = Palette().IndexOfByKey(Value.*Field);
-					Value.*Field = Palette()[Wrap(FMath::Max(0, Index) + Way, Palette().Num())];
-				});
-			},
-			[Loadout, Field] { return FSlateColor(FLinearColor(Loadout().*Field)); });
+		Pick(Label, [Loadout, Field, Nothing] { return (Loadout().*Field).A ? FText::GetEmpty() : Str(Nothing); },
+			Palette().Num(), [Loadout, Field] { return FMath::Max(0, Palette().IndexOfByKey(Loadout().*Field)); },
+			[this, Field](int32 Index) { EditLoadout([Field, Index](FPVLoadout& Value) { Value.*Field = Palette()[Index]; }); },
+			30.f, 0, nullptr, [Stock](int32 Index) { return FLinearColor(Index ? Palette()[Index] : Stock()); });
 	};
-	Colour(TEXT("Peinture"), &FPVLoadout::Paint, TEXT("D'origine"));
-	Choice(TEXT("Finition"), [Loadout] { return NameOf(Loadout().Finish); }, [this](int32 Way)
-	{
-		EditLoadout([Way](FPVLoadout& Value) { Value.Finish = EPVFinish(Wrap(int32(Value.Finish) + Way, int32(EPVFinish::Chrome) + 1)); });
-	});
+	Colour(TEXT("Peinture"), &FPVLoadout::Paint, TEXT("D'origine"), [Data] { return Data().Paint; });
+	Pick(TEXT("Finition"), [Loadout] { return NameOf(Loadout().Finish); }, int32(EPVFinish::Chrome) + 1, [Loadout] { return int32(Loadout().Finish); },
+		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Finish = EPVFinish(Index); }); },
+		64.f, 0, [](int32 Index) { return PVStyle::Picture(FName(StaticEnum<EPVFinish>()->GetNameStringByValue(Index))); });
 	static const TArray<FName> Wheels = { NAME_None, TEXT("wheel_knobby"), TEXT("wheel_rally"), TEXT("wheel_slick"), TEXT("wheel_monster"), TEXT("wheel_retro"), TEXT("wheel_toy"),
 		TEXT("wheel_turbine"), TEXT("wheel_mesh"), TEXT("wheel_paddle"), TEXT("wheel_wire") };
 	static const TCHAR* WheelNames[] = { TEXT("D'origine"), TEXT("Crampons"), TEXT("Rallye"), TEXT("Lisses"), TEXT("Chevrons"), TEXT("Flanc blanc"), TEXT("Étoile"),
 		TEXT("Turbine"), TEXT("Treillis"), TEXT("Pelles à sable"), TEXT("Rayons") };
-	Choice(TEXT("Roues"), [Loadout] { return Str(WheelNames[FMath::Max(0, Wheels.IndexOfByKey(Loadout().Wheel))]); }, [this](int32 Way)
-	{
-		EditLoadout([Way](FPVLoadout& Value) { Value.Wheel = Wheels[Wrap(Wheels.IndexOfByKey(Value.Wheel) + Way, Wheels.Num())]; });
-	});
-	Colour(TEXT("Jantes"), &FPVLoadout::Rim, TEXT("D'origine"));
-	Colour(TEXT("Néon sous caisse"), &FPVLoadout::Glow, TEXT("Éteint"));
+	const auto Wheel = [Loadout] { return FMath::Max(0, Wheels.IndexOfByKey(Loadout().Wheel)); };
+	Pick(TEXT("Roues"), [Wheel] { return Str(WheelNames[Wheel()]); }, Wheels.Num(), Wheel,
+		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Wheel = Wheels[Index]; }); },
+		74.f, 7, [Data](int32 Index) { return PVStyle::Picture(Index ? Wheels[Index] : Data().Wheel); });
+	Colour(TEXT("Jantes"), &FPVLoadout::Rim, TEXT("D'origine"), [] { return FColor(235, 235, 230); });
+	Colour(TEXT("Néon sous caisse"), &FPVLoadout::Glow, TEXT("Éteint"), [] { return FColor(12, 13, 15); });
 	const auto Setting = [this, Loadout](const TCHAR* Label, int8 FPVLoadout::* Field)
 	{
 		Number(Label, [Loadout, Field] { return int32(Loadout().*Field); },
@@ -379,7 +376,7 @@ void SPVMenu::GarageScreen()
 			[
 				SNew(SBox).WidthOverride(230.f).HeightOverride(9.f)
 				[
-					SNew(SProgressBar).FillColorAndOpacity(PVStyle::Accent)
+					SNew(SProgressBar).FillImage(PVStyle::White()).FillColorAndOpacity(PVStyle::Accent)
 					.Percent_Lambda([Data, Loadout, Read]() -> TOptional<float> { return FMath::Clamp(Read(Loadout().Tune(Data().Chassis)), 0.05f, 1.f); })
 				]
 			]
@@ -400,8 +397,8 @@ void SPVMenu::OptionsScreen()
 	Row(INVTEXT("Touches du clavier"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::KeyboardScreen); }), true);
 	Row(INVTEXT("Commandes de la manette"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::GamepadScreen); }), true);
 	UPVSettings* Settings = UPVSettings::Get();
-	Number(TEXT("Sensibilité de la direction"), [Settings] { return FMath::RoundToInt(Settings->SteeringGain * 10.f); },
-		[Settings](int32 Value) { Settings->SteeringGain = Value / 10.f; }, 3, 10, &Percent);
+	Number(TEXT("Sensibilité de la direction"), [Settings] { return FMath::RoundToInt(Settings->SteeringScale * 10.f); },
+		[Settings](int32 Value) { Settings->SteeringScale = Value / 10.f; }, 3, 10, &Percent);
 	Rows.Box->AddSlot().AutoHeight().Padding(0.f, 22.f, 0.f, 6.f)[PVStyle::Text(INVTEXT("Nom du pilote"), PVStyle::Label(18), FSlateColor(PVStyle::Muted))];
 	Rows.Box->AddSlot().AutoHeight()
 	[
@@ -428,8 +425,8 @@ void SPVMenu::GraphicsScreen()
 			return Str(Names[FMath::Clamp(int32(Settings->GetFullscreenMode()), 0, 2)]);
 		},
 		[Settings](int32 Way) { Settings->SetFullscreenMode(EWindowMode::Type(Wrap(int32(Settings->GetFullscreenMode()) + Way, 3))); });
-	Number(TEXT("Qualité"), [Settings] { return Settings->Quality; }, [Settings](int32 Value) { Settings->Quality = Value; }, 0, 3,
-		[](int32 Value) { static const TCHAR* Names[] = { TEXT("Basse"), TEXT("Moyenne"), TEXT("Haute"), TEXT("Épique") }; return Str(Names[Value]); });
+	Number(TEXT("Qualité"), [Settings] { return Settings->Quality; }, [Settings](int32 Value) { Settings->Quality = Value; }, 0, 4,
+		[](int32 Value) { static const TCHAR* Names[] = { TEXT("Basse"), TEXT("Moyenne"), TEXT("Haute"), TEXT("Épique"), TEXT("Extrême") }; return Str(Names[Value]); });
 	Choice(TEXT("Mise à l'échelle"), [Settings] { return NameOf(Settings->Upscaler); },
 		[Settings](int32 Way) { Settings->Upscaler = EPVUpscaler(Wrap(int32(Settings->Upscaler) + Way, 3)); });
 	static const TArray<float> Scales = { 0.5f, 0.58f, 0.67f, 0.77f, 1.f };

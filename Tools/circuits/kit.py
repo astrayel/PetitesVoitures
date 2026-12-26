@@ -279,6 +279,7 @@ class Circuit:
     def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, walk="Sidewalk"):
         """Chaussée, trottoirs et ligne axiale le long d'un chemin ; la chaussée reste à la hauteur du chemin."""
         half, edge = width / 2, width / 2 + sidewalk
+        self.data["halfWidth"] = round(half - min(12, half * 0.06), 1)
         self.surface(name, mesh.sweep(path, [(-half, 0), (0, 5), (half, 0)]), material)
         if sidewalk:
             for side in (-1, 1):
@@ -349,6 +350,29 @@ class Circuit:
                     yield ((piece["at"]["x"] + dx * math.cos(yaw) - dy * math.sin(yaw), piece["at"]["y"] + dx * math.sin(yaw) + dy * math.cos(yaw)),
                            extent[0] / 2, extent[1] / 2, yaw, piece["at"]["z"], piece["at"]["z"] + extent[2], name, piece.get("mass", 0))
 
+    def line_up(self):
+        """Fait commencer la boucle là où la grille de 12 voitures tient en ligne droite, à l'écart des objets, et le plus près possible du départ dessiné."""
+        points = np.array([list(p.values()) for p in self.data["route"]])
+        path = mesh.spline(points, 20.0)[:-1]
+        ahead, count = mesh.unit(np.roll(path, -1, 0) - path), len(path)
+        blocks = [(np.array(at), max(hx, hy), low, high) for at, hx, hy, _, low, high, _, _ in self.boxes()]
+        best = None
+        for shift, point in enumerate(points):
+            here = int(np.linalg.norm(path - point, axis=1).argmin())
+            grid = np.arange(here - 23, here + 6) % count
+            course = mesh.unit(ahead[grid].mean(0))
+            bend = math.degrees(math.acos(min(1, (ahead[grid] @ course).min())))
+            straight = np.argmax(np.append(ahead[(here + np.arange(50)) % count] @ course < 0.985, True))
+            spots = path[grid]
+            busy = sum(bool(((np.linalg.norm(spots[:, :2] - at, axis=1) < 25 + reach) & (low < spots[:, 2] + 12) & (high > spots[:, 2] + 3)).any()) for at, reach, low, high in blocks if reach < 60)
+            cost = max(0, bend - 1) * 5 + min(busy, 5) * 2 + (50 - straight) * 0.06 + min(here, count - here) * 0.003
+            if best is None or cost < best[0]:
+                best = cost, shift, bend, busy, here * 0.2
+        _, shift, bend, busy, moved = best
+        self.data["route"] = self.data["route"][shift:] + self.data["route"][:shift]
+        if shift or bend > 1 or busy:
+            print(f"   départ avancé de {moved:.0f} m, courbure {bend:.1f}°, {busy} objets sur la grille")
+
     def check(self):
         """Ce qui empiète sur la trajectoire, à la largeur d'une voiture près."""
         path = mesh.spline([tuple(p.values()) for p in self.data["route"]], 15.0)
@@ -366,6 +390,8 @@ class Circuit:
 
     def save(self, name):
         OUTPUT.mkdir(parents=True, exist_ok=True)
+        if self.data["route"] and not self.data["arena"]:
+            self.line_up()
         for surface, corners in self.surfaces.items():
             mesh.write(f"{name}__{surface}", corners)
         text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")

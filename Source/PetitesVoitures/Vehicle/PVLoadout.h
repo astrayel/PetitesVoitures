@@ -16,6 +16,9 @@ struct FPVCarData
 	UPROPERTY() FName Shell;
 	/** Hauteur du bas de la carrosserie par rapport au centre du châssis, cm. */
 	UPROPERTY() float ShellHeight = -4.f;
+	/** Bornes d'affichage des roues : longueur minimale de suspension et braquage, au-delà elles toucheraient la caisse. */
+	UPROPERTY() float SuspensionShown = 0.f;
+	UPROPERTY() float SteerShown = 24.f;
 	/** Roue d'origine /Game/Cars/<Wheel>. */
 	UPROPERTY() FName Wheel;
 	UPROPERTY() float WheelWidth = 4.f;

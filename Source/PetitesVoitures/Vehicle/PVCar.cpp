@@ -136,6 +136,8 @@ void APVCar::Dress()
 		return;
 	}
 	Stock = Loadout.Tune(Data.Chassis);
+	SuspensionShown = Data.SuspensionShown;
+	SteerShown = Data.SteerShown;
 	UpdateChassis();
 	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
 
@@ -361,8 +363,8 @@ void APVCar::PlaceWheels(float DeltaTime)
 	for (int32 i = 0; i < Wheels.Num(); ++i)
 	{
 		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(WheelSpeed[i] / Chassis.WheelRadius) * DeltaTime, 360.f);
-		const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Suspension[i];
-		const float Yaw = i < 2 ? Steer * Chassis.MaxSteer : 0.f;
+		const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * FMath::Max(Suspension[i], SuspensionShown);
+		const float Yaw = i < 2 ? FMath::Clamp(Steer * Chassis.MaxSteer, -SteerShown, SteerShown) : 0.f;
 		// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
 		const bool bTurned = bModelledWheels && (i & 1);
 		Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Yaw + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
@@ -440,6 +442,21 @@ void APVCar::ServerRecover_Implementation()
 	Recover();
 }
 
+bool APVCar::IsLost()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
+	const double Now = GetWorld()->GetTimeSeconds();
+	const float Limit = Circuit->GetTrackLimit();
+	if (Progress.Offset <= Limit)
+	{
+		OnTrackAt = Now;
+		return false;
+	}
+	const bool bFallen = GetActorLocation().Z < Circuit->GetRoute().At(float(Progress.Total)).Z - 120.;
+	// Sorti d'une piste à rebords, on n'y remonte pas : inutile d'attendre.
+	return bFallen || Progress.Offset > FMath::Max(3.f * Limit, 700.f) || Now - OnTrackAt > (Limit <= 150.f ? 0.5 : 4.);
+}
+
 void APVCar::Recover()
 {
 	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
@@ -467,7 +484,7 @@ void APVCar::Recover()
 	{
 		Here = Route.Restart(Here - 50.f);
 	}
-	StuckSince = Now;
+	StuckSince = OnTrackAt = Now;
 	StuckTotal = Here;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
@@ -522,7 +539,7 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 			// Zone morte, puis courbe douce au centre du stick ; une touche vaut toujours 1.
 			const float Raw = Value.Get<float>();
 			const float Push = FMath::Clamp((FMath::Abs(Raw) - 0.12f) / 0.85f, 0.f, 1.f);
-			Controls.Steer = FMath::Sign(Raw) * Push * Push * Settings->SteeringGain;
+			Controls.Steer = FMath::Sign(Raw) * Push * FMath::Sqrt(Push) * Settings->SteeringScale;
 		});
 	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
 		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
@@ -543,13 +560,13 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 void APVCar::PlaceCamera()
 {
-	// Distance, hauteur, avancée : poursuite, poursuite serrée, capot.
-	static const FVector Views[] = { { 90., 28., 0. }, { 58., 17., 0. }, { 0., 7., 6. } };
-	const FVector& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
-	Arm->TargetArmLength = View.X;
-	Arm->SocketOffset = FVector(View.Z, 0., View.Y);
-	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = View.X > 0. && !bLookBack;
-	Arm->SetRelativeRotation(FRotator(0., bLookBack ? 180. : 0., 0.));
+	// Distance, hauteur, avancée, plongée : vue haute qui montre la piste, poursuite, poursuite serrée, capot.
+	static const struct { double Back, Up, Ahead, Pitch; } Views[] = { { 105., 46., 0., -9. }, { 90., 28., 0., 0. }, { 58., 17., 0., 0. }, { 0., 7., 6., 0. } };
+	const auto& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
+	Arm->TargetArmLength = View.Back;
+	Arm->SocketOffset = FVector(View.Ahead, 0., View.Up);
+	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = View.Back > 0. && !bLookBack;
+	Arm->SetRelativeRotation(FRotator(View.Pitch, bLookBack ? 180. : 0., 0.));
 }
 
 void APVCar::PawnClientRestart()

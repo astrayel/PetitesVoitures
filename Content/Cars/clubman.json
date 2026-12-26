@@ -2,7 +2,9 @@
 	"name": "Clubman",
 	"class": "Piste",
 	"shell": "clubman",
-	"shellHeight": -1.55,
+	"shellHeight": -1.05,
+	"suspensionShown": 0,
+	"steerShown": 24,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.84,
 	"paint": {
@@ -26,6 +28,6 @@
 		"maxSteer": 26,
 		"frontDrive": 0.0,
 		"mass": 1.62,
-		"brakeForce": 2880
+		"brakeForce": 2217
 	}
 }

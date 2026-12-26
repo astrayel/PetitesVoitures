@@ -21,6 +21,8 @@ namespace
 	constexpr int32 GridSize = 12;
 	/** Laisse aux clients le temps de charger avant le compte à rebours. */
 	constexpr double StartDelay = 8.;
+	/** Immobilité d'un bot en course avant sa remise en piste : le temps de deux marches arrière. */
+	constexpr double BotPatience = 4.;
 }
 
 APVGameMode::APVGameMode()
@@ -170,8 +172,8 @@ void APVGameMode::Tick(float DeltaTime)
 			Racer->Travelled = float(Progress.Total);
 			Racer->CompleteLaps(Progress.Laps(Route), *Race);
 		}
-		// Un humain se remet en piste lui-même ; un bot coincé, non.
-		if (!bArena && Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && FMath::Min(It->GetStuckTime(), Elapsed) > StartDelay)
+		// Un humain bloqué se remet en piste lui-même ; un bot, non.
+		if (!bArena && It->IsLost() || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && FMath::Min(It->GetStuckTime(), Elapsed) > (bArena ? StartDelay : BotPatience))
 		{
 			It->Recover();
 		}

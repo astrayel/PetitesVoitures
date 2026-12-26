@@ -2,7 +2,9 @@
 	"name": "Touring S",
 	"class": "Piste",
 	"shell": "touring_s",
-	"shellHeight": -1.55,
+	"shellHeight": -1.05,
+	"suspensionShown": 0,
+	"steerShown": 24,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.33,
 	"paint": {
@@ -26,6 +28,6 @@
 		"maxSteer": 26,
 		"frontDrive": 0.0,
 		"mass": 1.854,
-		"brakeForce": 3296
+		"brakeForce": 2512
 	}
 }

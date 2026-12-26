@@ -54,8 +54,10 @@ struct FPVCircuitData
 	UPROPERTY() bool Arena = false;
 	/** Points de contrôle de la trajectoire ; le premier est la ligne de départ. */
 	UPROPERTY() TArray<FVector> Route;
-	/** Écart à la trajectoire au-delà duquel la voiture est remise en piste. */
+	/** Écart à la trajectoire au-delà duquel la voiture est perdue ; voir APVCar::IsLost. */
 	UPROPERTY() float MaxOffset = 500.f;
+	/** Demi-largeur de la chaussée, cm ; 0 : déduite de MaxOffset. */
+	UPROPERTY() float HalfWidth = 0.f;
 	UPROPERTY() TArray<FPVPiece> Pieces;
 	UPROPERTY() TArray<FPVLamp> Lamps;
 	/** Plaques d'accélération : élan d'un looping ou d'un saut. */

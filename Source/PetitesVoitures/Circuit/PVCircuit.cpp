@@ -1,6 +1,7 @@
 #include "Circuit/PVCircuit.h"
 
 #include "Circuit/PVProp.h"
+#include "Circuit/PVTrackside.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -118,34 +119,40 @@ void APVCircuit::Build()
 		Component->SetupAttachment(RootComponent);
 		return Component;
 	};
-	TMap<TTuple<FName, FName, bool>, UInstancedStaticMeshComponent*> Groups;
-	for (const FPVPiece& Piece : Data.Pieces)
+	const auto Place = [&](const TArray<FPVPiece>& Pieces)
 	{
-		if (Piece.Mass > 0.f)
+		TMap<TTuple<FName, FName, bool>, UInstancedStaticMeshComponent*> Groups;
+		for (const FPVPiece& Piece : Pieces)
 		{
-			continue;
+			if (Piece.Mass > 0.f)
+			{
+				continue;
+			}
+			// Un rayon de magasin compte des centaines d'objets identiques : un seul composant par aspect.
+			UInstancedStaticMeshComponent*& Component = Groups.FindOrAdd({ Piece.Mesh, Piece.Material, Piece.Solid });
+			if (!Component)
+			{
+				Component = Add(NewObject<UInstancedStaticMeshComponent>(this));
+				Component->SetCollisionProfileName(Piece.Solid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
+			}
+			const FTransform First = Dress(*Component, Piece);
+			TArray<FTransform> Copies;
+			for (int32 i = 0; i < Piece.Count.X * Piece.Count.Y * Piece.Count.Z; ++i)
+			{
+				const FVector Cell(i % Piece.Count.X, i / Piece.Count.X % Piece.Count.Y, i / (Piece.Count.X * Piece.Count.Y));
+				FTransform& Copy = Copies.Add_GetRef(First);
+				Copy.AddToTranslation(First.GetRotation().RotateVector(Cell * Piece.Step));
+			}
+			Component->AddInstances(Copies, false);
 		}
-		// Un rayon de magasin compte des centaines d'objets identiques : un seul composant par aspect.
-		UInstancedStaticMeshComponent*& Component = Groups.FindOrAdd({ Piece.Mesh, Piece.Material, Piece.Solid });
-		if (!Component)
+		for (const auto& [Look, Component] : Groups)
 		{
-			Component = Add(NewObject<UInstancedStaticMeshComponent>(this));
-			Component->SetCollisionProfileName(Piece.Solid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
+			Component->RegisterComponent();
 		}
-		const FTransform Place = Dress(*Component, Piece);
-		TArray<FTransform> Copies;
-		for (int32 i = 0; i < Piece.Count.X * Piece.Count.Y * Piece.Count.Z; ++i)
-		{
-			const FVector Cell(i % Piece.Count.X, i / Piece.Count.X % Piece.Count.Y, i / (Piece.Count.X * Piece.Count.Y));
-			FTransform& Copy = Copies.Add_GetRef(Place);
-			Copy.AddToTranslation(Place.GetRotation().RotateVector(Cell * Piece.Step));
-		}
-		Component->AddInstances(Copies, false);
-	}
-	for (const auto& [Look, Component] : Groups)
-	{
-		Component->RegisterComponent();
-	}
+	};
+	Place(Data.Pieces);
+	// Le balisage sonde le décor : il vient une fois celui-ci en place.
+	Place(PVTrackside::Mark(*GetWorld(), Route, Data));
 	if (GetNetMode() == NM_DedicatedServer)
 	{
 		return;
@@ -209,6 +216,12 @@ void APVCircuit::Build()
 	Look->RegisterComponent();
 }
 
+float APVCircuit::GetTrackLimit() const
+{
+	const float Half = PVTrackside::HalfWidth(Data);
+	return Half > 0.f ? Half + 60.f : Data.MaxOffset;
+}
+
 FTransform APVCircuit::GetGridSlot(int32 Slot, double& OutTotal) const
 {
 	OutTotal = -(60. + (Slot / 2) * 65. + (Slot % 2) * 30.);
@@ -216,7 +229,9 @@ FTransform APVCircuit::GetGridSlot(int32 Slot, double& OutTotal) const
 	{
 		return FTransform(FVector(0., Slot * 40., 15.));
 	}
-	const FVector Forward = Route.Direction(float(OutTotal));
-	const FVector Side = FVector::UpVector ^ Forward;
-	return FTransform(Forward.Rotation(), Route.At(float(OutTotal)) + Side * (Slot % 2 ? 22. : -22.) + FVector(0., 0., 12.));
+	// Toute la grille dans l'axe de la ligne de départ ; kit.py place celle-ci au bout d'une ligne droite. La trajectoire donne la hauteur.
+	const FVector Here = Route.At(float(OutTotal));
+	const FVector Axis = Data.Arena ? Route.Direction(float(OutTotal)) : (Route.At(60.f) - Route.At(-440.f)).GetSafeNormal2D();
+	const FVector Centre = Data.Arena ? Here : FVector(FVector2D(Route.At(0.f) + Axis * OutTotal), Here.Z);
+	return FTransform(Axis.Rotation(), Centre + (FVector::UpVector ^ Axis) * (Slot % 2 ? 22. : -22.) + FVector(0., 0., 12.));
 }

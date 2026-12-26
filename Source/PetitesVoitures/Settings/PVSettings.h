@@ -54,9 +54,9 @@ public:
 	UPROPERTY(config) float MasterVolume = 0.8f;
 	UPROPERTY(config) float EffectsVolume = 1.f;
 	UPROPERTY(config) float MusicVolume = 0.6f;
-	UPROPERTY(config) float SteeringGain = 1.f;
+	UPROPERTY(config) float SteeringScale = 1.f;
 	UPROPERTY(config) EPVUpscaler Upscaler = EPVUpscaler::Fsr;
-	/** 0 basse à 3 épique. */
+	/** 0 basse à 3 épique ; 4 extrême, qui y ajoute les ombres et l'éclairage indirect les plus fins. */
 	UPROPERTY(config) int32 Quality = 3;
 	/** Fraction de la résolution calculée avant mise à l'échelle. */
 	UPROPERTY(config) float RenderScale = 0.67f;

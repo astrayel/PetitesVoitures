@@ -16,6 +16,8 @@ namespace PVStyle
 	FSlateFontInfo Body(int32 Size);
 	const FSlateBrush* Panel();
 	const FSlateBrush* White();
+	/** Vignette Content/Thumbs/<Name>.png, gardée en mémoire ; nullptr si elle manque. */
+	const FSlateBrush* Picture(FName Name);
 
 	/** 83.456 -> 1:23.456 ; tiret si la durée est nulle. */
 	FText Time(float Seconds);
@@ -38,11 +40,12 @@ public:
 	SLATE_BEGIN_ARGS(SPVRow) : _Primary(false) {}
 		SLATE_ATTRIBUTE(FText, Label)
 		SLATE_ATTRIBUTE(FText, Value)
-		SLATE_ATTRIBUTE(FSlateColor, Swatch)
 		SLATE_ARGUMENT(bool, Primary)
 		SLATE_EVENT(FSimpleDelegate, OnActivate)
 		SLATE_ARGUMENT(TFunction<void(int32)>, OnStep)
 		SLATE_ARGUMENT(TFunction<void(FKey)>, OnCapture)
+		/** Contenu montré sous le libellé, dans la même ligne. */
+		SLATE_DEFAULT_SLOT(FArguments, Content)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& Args);
@@ -64,6 +67,43 @@ private:
 	TFunction<void(int32)> OnStep;
 	TFunction<void(FKey)> OnCapture;
 	bool bCapturing = false;
+};
+
+/** Bande de vignettes : l'élément choisi et ses voisins, dans l'ordre où gauche et droite les font défiler. Un clic choisit. */
+class SPVStrip : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SPVStrip) : _Count(0), _Height(40.f) {}
+		SLATE_ARGUMENT(int32, Count)
+		SLATE_ARGUMENT(float, Height)
+		SLATE_ARGUMENT(TFunction<int32()>, Current)
+		SLATE_ARGUMENT(TFunction<void(int32)>, OnPick)
+		/** Image d'un élément ; aplat si elle manque. */
+		SLATE_ARGUMENT(TFunction<const FSlateBrush*(int32)>, Image)
+		SLATE_ARGUMENT(TFunction<FLinearColor(int32)>, Tint)
+		/** Éléments visibles à la fois ; au-delà, la bande défile et boucle. */
+		SLATE_ARGUMENT(int32, Shown)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args);
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1., Height); }
+	virtual FReply OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Clip, FSlateWindowElementList& Out,
+		int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
+
+private:
+	/** Élément affiché à une place, et bord gauche de cette place. */
+	int32 ItemAt(int32 Place) const;
+	float Edge(int32 Place, float Width) const;
+	int32 CurrentPlace() const { return Shown < Count ? Shown / 2 : Current(); }
+
+	int32 Count = 0;
+	int32 Shown = 0;
+	float Height = 0.f;
+	TFunction<int32()> Current;
+	TFunction<void(int32)> OnPick;
+	TFunction<const FSlateBrush*(int32)> Image;
+	TFunction<FLinearColor(int32)> Tint;
 };
 
 /** Tracé d'un circuit vu de dessus, avec les voitures si elles sont fournies. */

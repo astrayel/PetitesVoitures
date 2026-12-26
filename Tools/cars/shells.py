@@ -26,6 +26,11 @@ def painted(colors):
     return (colors[..., 1] > 1.3 * np.maximum(colors[..., 0], colors[..., 2])) & (colors[..., 1] > 0.2)
 
 
+def cover(pixels):
+    """Part de peinture de chaque pixel : 0 à 1, franche au cœur des panneaux, fondue sur leurs bords."""
+    return np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
+
+
 def base_color(item):
     """Couleur de la carrosserie en tout (u, v), réduite à une image de 512 points de côté environ."""
     picture = picture_of(item.data.materials[0], "Base Color")
@@ -139,12 +144,47 @@ def textures(name, material):
             else:
                 # Même clarté de vert pour toutes, celle que M_Car prend pour la teinte exacte de la peinture.
                 panels = painted(pixels[:, :3])
-                share = np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
                 gain = 0.665 / np.median(pixels[panels, 1]) if panels.any() else 1
-                pixels[:, :3] = np.clip(pixels[:, :3] * (1 + share * (gain - 1))[:, None], 0, 1)
+                pixels[:, :3] = np.clip(pixels[:, :3] * (1 + cover(pixels) * (gain - 1))[:, None], 0, 1)
             picture.pixels.foreach_set(pixels.ravel())
         picture.file_format = "PNG"
         picture.save(filepath=str(folder / f"{role}.png"))
+
+
+def open_arches(item, fit, color):
+    """Repousse la caisse hors du volume balayé par les roues, braquées et suspension comprimée : autour du pneu, ou vers l'intérieur si c'est plus court. En cm.
+
+    Les restes d'essieu et de triangles que ce déplacement étirerait en échardes sont retirés.
+    """
+    places = np.empty(len(item.data.vertices) * 3)
+    item.data.vertices.foreach_get("co", places)
+    places = places.reshape(-1, 3) * 100
+    before = places.copy()
+    radius, gap, soft = fit["wheelRadius"], 0.3, 1.0
+    for front in (1, -1):
+        for side in (1, -1):
+            x, y = places[:, 0] - front * fit["halfWheelBase"], places[:, 1] * side - fit["halfTrack"]
+            low = np.clip(places[:, 2], -cars.RIDE, cars.BUMP)
+            z = places[:, 2] - low
+            reach = np.hypot(x, z)
+            half = fit["wheelWidth"] / 2 + gap + (np.minimum(np.abs(x), radius) * math.tan(math.radians(cars.LOCK)) if front > 0 else 0)
+            wall = radius + gap
+            into = (reach < wall) & (np.abs(y) < half)
+            inward = into & (y < 0) & (y + half < wall - reach)
+            places[inward, 1] = side * (fit["halfTrack"] - half - 0.1 * (y + half))[inward]
+            # Tout l'anneau se resserre vers l'extérieur : l'aile garde son épaisseur et se raccorde sans pli.
+            weight = np.clip((half + soft - np.abs(y)) / soft, 0, 1) * ~inward * (reach < wall + soft)
+            grown = 1 + weight * ((wall + soft * (reach / (wall + soft)) ** 3) / np.maximum(reach, 0.05) - 1)
+            places[:, 0] = front * fit["halfWheelBase"] + x * grown
+            places[:, 2] = low + z * grown
+    item.data.vertices.foreach_set("co", (places / 100).ravel())
+    mesh = bmesh.new()
+    mesh.from_mesh(item.data)
+    layer = mesh.loops.layers.uv.active
+    far = np.linalg.norm((places - before)[:, [0, 2]], axis=1) > 1.2
+    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if any(far[loop.vert.index] and not painted(color(np.array(loop[layer].uv))) for loop in f.loops)], context="FACES")
+    mesh.to_mesh(item.data)
+    mesh.free()
 
 
 def shell(name, length, source, nose_right, turn=0):
@@ -188,8 +228,8 @@ def shell(name, length, source, nose_right, turn=0):
             return any(y * side > near - 0.012 and math.hypot(x - at, z - r) < r * margin for at, r, near, side in hubs)
 
         layer = mesh.loops.layers.uv.active
-        margin = lambda tint: 0.8 if painted(tint) else 1.2 if tint.max() < 0.3 else 1.1
-        gone = {v for v in mesh.verts if v.link_loops and inside(v, margin(color(np.array(v.link_loops[0][layer].uv))))}
+        margin = lambda tint, z: 0.8 if painted(tint) else 1.1 if tint.max() >= 0.3 else 1.02 if name in cars.LOUVRES and z > 1.7 * radius else 1.2
+        gone = {v for v in mesh.verts if v.link_loops and inside(v, margin(color(np.array(v.link_loops[0][layer].uv)), v.co.z))}
         bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if all(v in gone for v in f.verts)], context="FACES")
         # Lambeaux de pneu détachés de la caisse.
         bmesh.ops.delete(mesh, geom=[v for part in list(islands(mesh)) if all(inside(v, 1.4) for v in part) for v in part], context="VERTS")
@@ -198,6 +238,8 @@ def shell(name, length, source, nose_right, turn=0):
         fit.update(wheelRadius=round(radius * length, 2), halfWheelBase=round((wheels[0][0] - wheels[1][0]) / 2 * length, 2),
                    halfTrack=round((inner + outer) / 2 * length, 2), wheelWidth=round((outer - inner) * length, 2))
     item.data.transform(Matrix.Scale(length / 100, 4) @ Matrix.Translation((-middle, 0, -radius)))
+    if found:
+        open_arches(item, fit, color)
     textures(name, item.data.materials[0])
     prepare.export(item, name, "ready_cars")
     print("PRET" if found else "SANS ROUES", name, fit, flush=True)

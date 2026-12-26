@@ -2,7 +2,9 @@
 	"name": "Comète",
 	"class": "Piste",
 	"shell": "comet",
-	"shellHeight": -1.55,
+	"shellHeight": -1.05,
+	"suspensionShown": 0,
+	"steerShown": 24,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.6,
 	"paint": {
@@ -26,6 +28,6 @@
 		"maxSteer": 26,
 		"frontDrive": 0.0,
 		"mass": 1.746,
-		"brakeForce": 3104
+		"brakeForce": 2319
 	}
 }

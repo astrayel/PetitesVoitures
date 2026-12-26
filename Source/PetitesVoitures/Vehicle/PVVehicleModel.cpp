@@ -83,7 +83,9 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		else
 		{
 			const float DriveShare = 0.5f * (bFront ? C.FrontDrive : 1.f - C.FrontDrive);
-			LongForce += Throttle * C.EngineForce * DriveShare * (1.f - SpeedRatio);
+			// Couple presque plein jusqu'à mi-vitesse, puis en baisse jusqu'à la vitesse de pointe.
+			LongForce += C.EngineForce * DriveShare * Throttle * (1.f - SpeedRatio * SpeedRatio);
+			LongForce -= FMath::Sign(LongSpeed) * FMath::Min(C.EngineForce * DriveShare * C.EngineBrake * (1.f - FMath::Abs(Throttle)), StopForce);
 		}
 
 		const float SlipAngle = FMath::RadiansToDegrees(FMath::Atan2(FMath::Abs(LatSpeed), FMath::Abs(LongSpeed) + 50.f));
