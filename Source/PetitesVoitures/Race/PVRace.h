@@ -41,6 +41,8 @@ public:
 	/** Secondes depuis le départ ; 0 avant. */
 	double GetElapsed() const { return StartTime > 0. ? FMath::Max(0., GetServerWorldTimeSeconds() - StartTime) : 0.; }
 
+	/** Local : la scène rejoue un film. */
+	bool bReplay = false;
 	UPROPERTY(Replicated) EPVMode Mode = EPVMode::Race;
 	UPROPERTY(Replicated) EPVPhase Phase = EPVPhase::Grid;
 	/** Instant du départ ; 0 tant qu'il n'est pas fixé. */

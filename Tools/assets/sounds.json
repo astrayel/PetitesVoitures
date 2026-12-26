@@ -1,4 +1,5 @@
 {
+	"motor": {"loop": true},
 	"ui_move": {"prompt": "Soft short plastic tick, close dry interface click", "seconds": 1},
 	"ui_accept": {"prompt": "Bright short two-note interface confirmation chime, clean, dry", "seconds": 1},
 	"ui_back": {"prompt": "Short low soft interface blip going down in pitch, dry", "seconds": 1},

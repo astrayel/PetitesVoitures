@@ -1,5 +1,6 @@
 #include "UI/PVStyle.h"
 
+#include "Audio/PVAudio.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Misc/Paths.h"
@@ -112,6 +113,17 @@ void SPVRow::Activate()
 	{
 		OnStep(1);
 	}
+	UPVAudio::Play(TEXT("ui_accept"), 0.6f);
+}
+
+FReply SPVRow::OnFocusReceived(const FGeometry& Geometry, const FFocusEvent& Event)
+{
+	// Le focus posé par l'ouverture d'un écran reste muet.
+	if (Event.GetCause() != EFocusCause::SetDirectly)
+	{
+		UPVAudio::Play(TEXT("ui_move"), 0.4f);
+	}
+	return SCompoundWidget::OnFocusReceived(Geometry, Event);
 }
 
 void SPVRow::Capture(const FKey& Key)
@@ -168,6 +180,7 @@ FNavigationReply SPVRow::OnNavigation(const FGeometry& Geometry, const FNavigati
 	if (OnStep && (Way == EUINavigation::Left || Way == EUINavigation::Right))
 	{
 		OnStep(Way == EUINavigation::Right ? 1 : -1);
+		UPVAudio::Play(TEXT("ui_move"), 0.6f);
 		return FNavigationReply::Stop();
 	}
 	return FNavigationReply::Escape();
@@ -190,7 +203,7 @@ FReply SPVRow::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent&
 void SPVRow::OnMouseEnter(const FGeometry& Geometry, const FPointerEvent& Event)
 {
 	SCompoundWidget::OnMouseEnter(Geometry, Event);
-	FSlateApplication::Get().SetKeyboardFocus(SharedThis(this));
+	FSlateApplication::Get().SetKeyboardFocus(SharedThis(this), EFocusCause::Mouse);
 }
 
 void SPVMap::Construct(const FArguments& Args)

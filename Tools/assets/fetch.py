@@ -84,7 +84,7 @@ def sounds(only):
     for name, sound in manifest("sounds").items():
         target = SOURCES / "sounds" / f"{name}.wav"
         if (not only or name in only) and not target.exists():
-            generate_sound.generate(SERVER, sound["prompt"], target, sound["seconds"], sound.get("music", False), sound.get("loop", False), sound.get("seed", 42))
+            generate_sound.motor(target) if name == "motor" else generate_sound.generate(SERVER, sound["prompt"], target, sound["seconds"], sound.get("music", False), sound.get("loop", False), sound.get("seed", 42))
 
 
 if __name__ == "__main__":

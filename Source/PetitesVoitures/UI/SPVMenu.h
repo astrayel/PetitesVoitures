@@ -46,6 +46,7 @@ private:
 	void OnlineScreen();
 	void GarageScreen();
 	void OptionsScreen();
+	void FilmsScreen();
 	void GraphicsScreen();
 	void AudioScreen();
 	void KeyboardScreen() { KeysScreen(false); }

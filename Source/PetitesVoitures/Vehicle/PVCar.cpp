@@ -1,5 +1,6 @@
 #include "Vehicle/PVCar.h"
 
+#include "Audio/PVAudio.h"
 #include "Camera/CameraComponent.h"
 #include "Circuit/PVCircuit.h"
 #include "Components/BoxComponent.h"
@@ -108,6 +109,8 @@ void APVCar::BeginPlay()
 	Super::BeginPlay();
 	bAutoDrive = FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
 	Dress();
+	Motor = UPVAudio::AddLoop(Body, TEXT("motor"));
+	Skid = UPVAudio::AddLoop(Body, TEXT("skid"));
 }
 
 void APVCar::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -182,6 +185,11 @@ void APVCar::UpdateChassis()
 	// L'éclairage sous la voiture annonce l'effet ; sinon, néon choisi par le joueur.
 	static const FColor Lights[] = { FColor(0, 0, 0, 0), FColor(255, 110, 10), FColor(60, 255, 60), FColor(40, 200, 255), FColor(120, 70, 20), FColor(255, 220, 30), FColor(255, 40, 220), FColor(110, 130, 255) };
 	const FColor Light = Effect == EPVEffect::None ? Loadout.Glow : Lights[int32(Effect)];
+	static const TCHAR* const Sounds[] = { nullptr, TEXT("boost"), TEXT("pickup"), TEXT("shield"), nullptr, nullptr, nullptr, TEXT("pulse") };
+	if (Sounds[int32(Effect)])
+	{
+		UPVAudio::PlayAt(this, Sounds[int32(Effect)], GetActorLocation());
+	}
 	Glow->SetVisibility(Light.A > 0);
 	Glow->SetLightColor(Light);
 }
@@ -216,6 +224,25 @@ void APVCar::OnHit(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*, FV
 	{
 		Mode->GetRules().Crash(*this, Cast<APVCar>(Other), Impulse, Hit.ImpactPoint);
 	}
+	const float Shock = float(Impulse.Size()) / Chassis.Mass;
+	if (Shock > 60.f && GetWorld()->GetTimeSeconds() > NextCrashSound)
+	{
+		NextCrashSound = GetWorld()->GetTimeSeconds() + 0.15;
+		UPVAudio::PlayAt(this, Shock > 350.f ? TEXT("crash_hard") : TEXT("crash_soft"), Hit.ImpactPoint, FMath::Clamp(Shock / 400.f, 0.2f, 1.f));
+	}
+}
+
+void APVCar::Announce_Implementation(FName Sound)
+{
+	UPVAudio::PlayAt(this, Sound, GetActorLocation());
+}
+
+void APVCar::UpdateSound()
+{
+	const float Turning = FMath::Max(FMath::Abs(WheelSpeed[0]), FMath::Abs(WheelSpeed[2])) / Chassis.TopSpeed;
+	UPVAudio::SetLoop(Motor, 0.12f + 0.4f * FMath::Min(Turning, 1.f), 0.55f + 1.7f * Turning);
+	const float Slide = float(FMath::Abs(GetVelocity() | GetActorRightVector()));
+	UPVAudio::SetLoop(Skid, GroundedWheels > 1 ? FMath::Clamp((Slide - 90.f) / 350.f, 0.f, 0.6f) : 0.f, FMath::Clamp(0.8f + Slide / 1500.f, 0.8f, 1.3f));
 }
 
 void APVCar::ServerUseItem_Implementation()
@@ -234,14 +261,11 @@ void APVCar::PostInitializeComponents()
 		return;
 	}
 
-	if (HasAuthority())
-	{
-		Body->SetNotifyRigidBodyCollision(true);
-		Body->OnComponentHit.AddDynamic(this, &APVCar::OnHit);
-	}
+	Body->SetNotifyRigidBodyCollision(true);
+	Body->OnComponentHit.AddDynamic(this, &APVCar::OnHit);
 
 	// Avant BeginPlay : UNetworkPhysicsComponent y fige ses données côté thread physique.
-	FPhysScene* Scene = GetWorld()->GetPhysicsScene();
+	FPhysScene* Scene = bPuppet ? nullptr : GetWorld()->GetPhysicsScene();
 	Chaos::FPhysicsSolver* Solver = Scene ? Scene->GetSolver() : nullptr;
 	if (Solver)
 	{
@@ -277,7 +301,7 @@ void APVCar::Tick(float DeltaTime)
 			StuckSince = GetWorld()->GetTimeSeconds();
 		}
 	}
-	if (HasAuthority() && Effect != EPVEffect::None && GetWorld()->GetTimeSeconds() > EffectEnd)
+	if (!bPuppet && HasAuthority() && Effect != EPVEffect::None && GetWorld()->GetTimeSeconds() > EffectEnd)
 	{
 		Effect = EPVEffect::None;
 		UpdateChassis();
@@ -287,6 +311,7 @@ void APVCar::Tick(float DeltaTime)
 		PushControls();
 		PullSimulation(DeltaTime);
 	}
+	UpdateSound();
 }
 
 void APVCar::PushControls()
@@ -302,25 +327,74 @@ void APVCar::PushControls()
 
 void APVCar::PullSimulation(float DeltaTime)
 {
-	for (int32 i = 0; i < Wheels.Num(); ++i)
-	{
-		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(WheelSpeed[i] / Chassis.WheelRadius) * DeltaTime, 360.f);
-	}
 	while (Chaos::TSimCallbackOutputHandle<FPVCarSimOutput> Output = Sim->PopOutputData_External())
 	{
 		GroundedWheels = Output->GroundedWheels;
 		ResimulatedSteps = Output->ResimulatedSteps;
 		AppliedInputs = Output->AppliedInputs;
+		Steer = Output->Steer;
 		for (int32 i = 0; i < Wheels.Num(); ++i)
 		{
 			// Sous 1 cm/s, bruit de la suspension : la roue est à l'arrêt.
 			WheelSpeed[i] = FMath::Abs(Output->WheelSpeed[i]) < 1.f ? 0.f : Output->WheelSpeed[i];
-			const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Output->SuspensionLength[i];
-			const float Steer = i < 2 ? Output->Steer * Chassis.MaxSteer : 0.f;
-			// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
-			const bool bTurned = bModelledWheels && (i & 1);
-			Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Steer + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
+			Suspension[i] = Output->SuspensionLength[i];
 		}
+	}
+	PlaceWheels(DeltaTime);
+}
+
+void APVCar::PlaceWheels(float DeltaTime)
+{
+	for (int32 i = 0; i < Wheels.Num(); ++i)
+	{
+		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(WheelSpeed[i] / Chassis.WheelRadius) * DeltaTime, 360.f);
+		const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Suspension[i];
+		const float Yaw = i < 2 ? Steer * Chassis.MaxSteer : 0.f;
+		// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
+		const bool bTurned = bModelledWheels && (i & 1);
+		Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Yaw + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
+	}
+}
+
+APVCar* APVCar::SpawnPuppet(UWorld& World, const FPVLoadout& Look, const FString& Name)
+{
+	APVCar* Car = World.SpawnActorDeferred<APVCar>(StaticClass(), FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	Car->bPuppet = true;
+	Car->SetReplicates(false);
+	Car->Body->SetSimulatePhysics(false);
+	Car->Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Car->Loadout = Look;
+	Car->FinishSpawning(FTransform::Identity);
+	APVRacer* Racer = World.SpawnActor<APVRacer>();
+	Racer->SetReplicates(false);
+	Racer->SetPlayerName(Name);
+	Racer->SetOwner(Car);
+	Car->SetPlayerState(Racer);
+	// Un ralenti au milieu d'une vraie partie ne doit pas ajouter de concurrents au classement.
+	if (APVRace* Race = World.GetGameState<APVRace>(); Race && !Race->bReplay)
+	{
+		Race->RemovePlayerState(Racer);
+	}
+	return Car;
+}
+
+void APVCar::Pose(const FTransform& Place, const FVector& Velocity, float NewSteer, EPVEffect NewEffect, float DeltaTime)
+{
+	SetActorTransform(Place);
+	PuppetVelocity = Velocity;
+	Steer = NewSteer;
+	GroundedWheels = 4;
+	const float Forward = float(Velocity | GetActorForwardVector());
+	for (int32 i = 0; i < Wheels.Num(); ++i)
+	{
+		WheelSpeed[i] = Forward;
+		Suspension[i] = Chassis.SuspensionTravel * 0.55f;
+	}
+	PlaceWheels(DeltaTime);
+	if (Effect != NewEffect)
+	{
+		Effect = NewEffect;
+		UpdateChassis();
 	}
 }
 
@@ -339,7 +413,8 @@ FPVControls APVCar::ReadControls()
 	{
 		return Autopilot.Reach(*Bot->Goal, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds());
 	}
-	if ((Bot || bAutoDrive) && Circuit && Circuit->GetRoute().IsValid())
+	// L'arrivée passée, la voiture finit seule son tour d'honneur.
+	if ((Bot || bAutoDrive || Racer && Racer->FinishTime > 0.f) && Circuit && Circuit->GetRoute().IsValid())
 	{
 		return Autopilot.Drive(Circuit->GetRoute(), Progress, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
 	}

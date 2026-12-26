@@ -18,6 +18,11 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	bool IsBroken() const { return bBroken; }
+	/** Identité stable de l'objet : sa place dans la fiche du circuit. */
+	const FVector& GetKey() const { return Piece.At; }
+	/** Relecture : place l'objet sans physique. */
+	void Pose(const FTransform& Place, bool bNowBroken);
+	void ResetPose();
 
 private:
 	UFUNCTION() void OnRep_Piece();

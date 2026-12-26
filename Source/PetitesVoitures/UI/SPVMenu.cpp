@@ -1,15 +1,19 @@
 #include "UI/SPVMenu.h"
 
+#include "Audio/PVAudio.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Paths.h"
 #include "Game/PVMenuMode.h"
+#include "Game/PVReplayMode.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Net/PVLanSubsystem.h"
 #include "PVData.h"
 #include "Race/PVRace.h"
+#include "Race/PVReplay.h"
 #include "TimerManager.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SEditableTextBox.h"
@@ -111,6 +115,7 @@ void SPVMenu::Open(FScreen Screen)
 
 void SPVMenu::Back()
 {
+	UPVAudio::Play(TEXT("ui_back"), 0.6f);
 	SaveSettings();
 	if (Screens.Num() > 1)
 	{
@@ -179,6 +184,7 @@ void SPVMenu::HomeScreen()
 	Row(INVTEXT("Course"), FSimpleDelegate::CreateLambda([this] { bHost = false; Open(&SPVMenu::RaceScreen); }), true);
 	Row(INVTEXT("Jouer en réseau"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::OnlineScreen); }), true);
 	Row(INVTEXT("Garage"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::GarageScreen); }), true);
+	Row(INVTEXT("Films des courses"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::FilmsScreen); }), true);
 	Row(INVTEXT("Réglages"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::OptionsScreen); }), true);
 	Row(INVTEXT("Quitter"), FSimpleDelegate::CreateLambda([this]
 	{
@@ -191,11 +197,35 @@ void SPVMenu::PauseScreen()
 	Begin(TEXT("PAUSE"));
 	Row(INVTEXT("Reprendre"), FSimpleDelegate::CreateSP(this, &SPVMenu::Back), true);
 	Row(INVTEXT("Réglages"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::OptionsScreen); }), true);
+	if (const UPVReplay* Replay = World->GetSubsystem<UPVReplay>(); Replay && !Replay->GetSaved().IsEmpty())
+	{
+		Row(INVTEXT("Revoir la course"), FSimpleDelegate::CreateLambda([this, File = Replay->GetSaved()] { APVReplayMode::Open(World.Get(), File); }), true);
+	}
 	if (World.IsValid() && World->GetNetMode() != NM_Client)
 	{
 		Row(INVTEXT("Recommencer"), FSimpleDelegate::CreateLambda([this] { World->ServerTravel(TEXT("?Restart"), false); }), true);
 	}
 	Row(INVTEXT("Quitter la course"), FSimpleDelegate::CreateLambda([this] { APVMenuMode::Open(World.Get()); }), true);
+}
+
+void SPVMenu::FilmsScreen()
+{
+	Begin(TEXT("FILMS"));
+	for (const FString& File : FPVFilm::List())
+	{
+		// 2026-12-25_21-30-00_circuit.pvr
+		FPVCircuitData Data;
+		const FString Id = FPaths::GetBaseFilename(File.Mid(20));
+		const FString When = FString::Printf(TEXT("%s/%s  %s h %s"), *File.Mid(8, 2), *File.Mid(5, 2), *File.Mid(11, 2), *File.Mid(14, 2));
+		if (Circuits.Contains(FName(Id)) && PVData::Load(TEXT("Circuits"), FName(Id), Data))
+		{
+			Row(Str(When + TEXT("   ") + Data.Name), FSimpleDelegate::CreateLambda([this, File] { APVReplayMode::Open(World.Get(), File); }));
+		}
+	}
+	if (!Rows.First)
+	{
+		Row(INVTEXT("Aucun film : chaque course terminée en ajoute un"), FSimpleDelegate::CreateSP(this, &SPVMenu::Back));
+	}
 }
 
 void SPVMenu::RaceScreen()

@@ -1,5 +1,6 @@
 #include "Race/PVItems.h"
 
+#include "Audio/PVAudio.h"
 #include "Circuit/PVCircuit.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -94,6 +95,7 @@ bool APVPickup::Touch(APVCar& Car)
 	{
 		return false;
 	}
+	Car.Announce(TEXT("pickup"));
 	SetActorHiddenInGame(true);
 	FTimerHandle Handle;
 	GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this] { SetActorHiddenInGame(false); }), 5.f, false);
@@ -110,6 +112,7 @@ void APVPuddle::BeginPlay()
 {
 	Super::BeginPlay();
 	Shape(Main, TEXT("Cylinder"), TEXT("Oil"), FVector(46., 38., 0.3));
+	UPVAudio::PlayAt(this, TEXT("oil"), GetActorLocation());
 }
 
 void APVPuddle::Drop(APVCar& From)
@@ -138,6 +141,7 @@ void APVRocket::BeginPlay()
 {
 	Super::BeginPlay();
 	Shape(Main, TEXT("Firework_Rocket"), NAME_None, FVector(0., 0., 5.));
+	UPVAudio::PlayAt(this, TEXT("rocket"), GetActorLocation());
 }
 
 void APVRocket::Launch(APVCar& From)
@@ -178,6 +182,7 @@ bool APVRocket::Touch(APVCar& Car)
 {
 	Car.Knock(GetActorForwardVector() * 250. + FVector(0., 0., 330.), 9.f);
 	Car.Affect(EPVEffect::Stunned, 1.f);
+	Car.Announce(TEXT("explosion"));
 	Destroy();
 	return true;
 }
@@ -236,6 +241,7 @@ bool APVFlag::Touch(APVCar& Car)
 	if (Car.GetPlayerState<APVRacer>()->Team != Team)
 	{
 		Carrier = &Car;
+		Car.Announce(TEXT("flag"));
 	}
 	else if (!IsHome())
 	{

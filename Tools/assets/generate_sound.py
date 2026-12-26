@@ -3,8 +3,12 @@
     python generate_sound.py "glass bottle breaking" verre.wav --seconds 2 [--loop] [--music]
 """
 import argparse
+import array
+import math
+import random
 import subprocess
 import tempfile
+import wave
 from pathlib import Path
 
 from comfy_client import DEFAULT_SERVER, Graph, run
@@ -22,6 +26,23 @@ def build_graph(prompt, seconds, music, seed):
                    negative=node("CLIPTextEncode", clip=clip(), text="")(), latent_image=node("EmptyLatentAudio", seconds=float(seconds), batch_size=1)(), denoise=1.0)
     node("SaveAudio", audio=node("VAEDecodeAudio", samples=samples(), vae=model(2))(), filename_prefix="sons/son")
     return graph
+
+
+def motor(output, rate=48000, seconds=2):
+    """Moteur électrique et pignons à régime constant : fréquences entières, donc boucle parfaite. Le jeu en change la hauteur."""
+    noise = random.Random(7)
+    hiss = [noise.uniform(-1, 1) for _ in range(997)]
+    partials = [(110, 0.16), (220, 0.30), (330, 0.12), (440, 0.20), (660, 0.10), (880, 0.12), (1540, 0.10), (1547, 0.07), (3080, 0.05), (4620, 0.025)]
+    frames = array.array("h")
+    for i in range(rate * seconds):
+        t = i / rate
+        rasp = 0.75 + 0.25 * math.sin(math.tau * 55 * t)
+        value = sum(gain * math.sin(math.tau * f * t + 0.3 * math.sin(math.tau * 55 * t)) for f, gain in partials) * rasp + 0.03 * hiss[i % 997]
+        frames.append(int(14000 * math.tanh(value)))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(output), "wb") as file:
+        file.setparams((1, 2, rate, 0, "NONE", ""))
+        file.writeframes(frames.tobytes())
 
 
 def generate(server, prompt, output, seconds, music=False, loop=False, seed=42):
