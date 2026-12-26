@@ -31,7 +31,7 @@ bool APVDirector::FindPost(const FVector& Target, float Along)
 	{
 		const float At = Along + FMath::FRandRange(80.f, 420.f);
 		const FVector Side = FVector::UpVector ^ Route.Direction(At);
-		const FVector Here = Route.At(At) + Side * (FMath::RandBool() ? 1. : -1.) * FMath::FRandRange(35.f, 150.f) + FVector(0., 0., FMath::FRandRange(8.f, 90.f));
+		const FVector Here = Route.At(At) + Side * (FMath::RandBool() ? 1. : -1.) * FMath::FRandRange(70.f, 220.f) + FVector(0., 0., FMath::FRandRange(12.f, 90.f));
 		// Dégagé du décor, et avec la piste comme la voiture en vue.
 		if (!GetWorld()->OverlapAnyTestByChannel(Here, FQuat::Identity, ECC_WorldStatic, FCollisionShape::MakeSphere(9.f)) && Sees(Here, Target) && Sees(Here, Route.At(At)))
 		{
@@ -78,10 +78,10 @@ void APVDirector::Tick(float DeltaTime)
 		}
 		if (bPosted)
 		{
-			const FRotator Look = FMath::RInterpTo(GetActorRotation(), (Target - Post).Rotation(), DeltaTime, 9.f);
+			const FRotator Look = FMath::RInterpTo(GetActorRotation(), (Target - Post).Rotation(), DeltaTime, 18.f);
 			const bool bCut = !GetActorLocation().Equals(Post, 1.);
 			SetActorLocationAndRotation(Post, bCut ? (Target - Post).Rotation() : Look);
-			GetCameraComponent()->SetFieldOfView(FMath::Clamp(9000.f / float(FVector::Dist(Post, Target) + 60.), 24.f, 78.f));
+			GetCameraComponent()->SetFieldOfView(FMath::Clamp(15000.f / float(FVector::Dist(Post, Target) + 60.), 30.f, 85.f));
 			return;
 		}
 	}
