@@ -1,5 +1,8 @@
 #include "Race/PVRoute.h"
 
+/** Pente (30 degrés) au-delà de laquelle un tronçon est un looping ou une rampe de lancement. */
+static constexpr double Steep = 0.5;
+
 void FPVRoute::Build(const TArray<FVector>& Control)
 {
 	Points.Reset();
@@ -77,12 +80,12 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 
 float FPVRoute::Restart(float Distance) const
 {
-	// Plus raide que 30 degrés : looping ou rampe de lancement. Sa plaque d'accélération, 140 cm avant, doit rester devant.
+	// La plaque d'accélération d'un looping ou d'une rampe d'accélération, 140 cm avant, doit rester devant.
 	constexpr float RunUp = 260.f;
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{
-		Flat = FMath::Abs(Direction(Back).Z) > 0.5 ? 0.f : Flat + Step;
+		Flat = FMath::Abs(Direction(Back).Z) > Steep ? 0.f : Flat + Step;
 		if (Flat >= RunUp + 2.f * Step)
 		{
 			return Back + Step;
@@ -122,14 +125,20 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	// Vitesse admissible du virage le plus serré dans la distance de freinage : v² = adhérence x rayon.
 	const float Grip = FMath::Lerp(450.f, 850.f, Skill);
 	float Allowed = FMath::Lerp(900.f, 1800.f, Skill);
-	// Même loi pour l'arc qui ramène à la trajectoire : une voiture au large lève le pied au lieu de tirer droit.
-	Allowed = FMath::Min(Allowed, FMath::Max(200.f, FMath::Sqrt(Grip * FMath::Square(FMath::Max(Aimed - Here, float(Local.Size2D()))) / FMath::Max(2.f * float(FMath::Abs(Local.Y)), 1.f))));
+	bool bLaunch = false;
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
-		// Autour de la verticale seulement : une bosse ou un looping se passe à fond.
+		// Une bosse, un looping se passent à fond : seuls comptent les virages qui les précèdent.
+		bLaunch = FMath::Abs(Route.Direction(Here + Ahead).Z) > Steep;
+		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
 		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * 900.f * Ahead));
+	}
+	if (!bLaunch)
+	{
+		// Même loi pour l'arc qui ramène à la trajectoire : une voiture au large lève le pied au lieu de tirer droit.
+		Allowed = FMath::Min(Allowed, FMath::Max(200.f, FMath::Sqrt(Grip * float(Local.SizeSquared2D() / FMath::Max(2. * FMath::Abs(Local.Y), 1.)))));
 	}
 
 	FPVControls Out;
