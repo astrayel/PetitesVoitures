@@ -68,7 +68,7 @@ void SPVMenu::Construct(const FArguments& Args)
 		[
 			SAssignNew(Left, SBox).WidthOverride(560.f)
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(70.f, 54.f)
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(70.f, 54.f)
 		[
 			SAssignNew(Right, SBox)
 		]
@@ -332,7 +332,7 @@ void SPVMenu::GarageScreen()
 	};
 	Pick(TEXT("Voiture"), [Data] { return Str(Data().Name); }, Cars.Num(), [this, Loadout] { return FMath::Max(0, Cars.IndexOfByKey(Loadout().Car)); },
 		[this](int32 Index) { EditLoadout([Next = Cars[Index]](FPVLoadout& Value) { Value.Car = Next; Value.Wheel = NAME_None; }); },
-		84.f, 5, [this](int32 Index) { return PVStyle::Picture(Cars[Index]); });
+		100.f, 5, [this](int32 Index) { return PVStyle::Picture(Cars[Index]); });
 	const auto Colour = [this, Loadout](const TCHAR* Label, FColor FPVLoadout::* Field, const TCHAR* Nothing, TFunction<FColor()> Stock)
 	{
 		Pick(Label, [Loadout, Field, Nothing] { return (Loadout().*Field).A ? FText::GetEmpty() : Str(Nothing); },
@@ -343,7 +343,7 @@ void SPVMenu::GarageScreen()
 	Colour(TEXT("Peinture"), &FPVLoadout::Paint, TEXT("D'origine"), [Data] { return Data().Paint; });
 	Pick(TEXT("Finition"), [Loadout] { return NameOf(Loadout().Finish); }, int32(EPVFinish::Chrome) + 1, [Loadout] { return int32(Loadout().Finish); },
 		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Finish = EPVFinish(Index); }); },
-		52.f, 0, [](int32 Index) { return PVStyle::Picture(FName(StaticEnum<EPVFinish>()->GetNameStringByValue(Index))); });
+		64.f, 0, [](int32 Index) { return PVStyle::Picture(FName(StaticEnum<EPVFinish>()->GetNameStringByValue(Index))); });
 	static const TArray<FName> Wheels = { NAME_None, TEXT("wheel_knobby"), TEXT("wheel_rally"), TEXT("wheel_slick"), TEXT("wheel_monster"), TEXT("wheel_retro"), TEXT("wheel_toy"),
 		TEXT("wheel_turbine"), TEXT("wheel_mesh"), TEXT("wheel_paddle"), TEXT("wheel_wire") };
 	static const TCHAR* WheelNames[] = { TEXT("D'origine"), TEXT("Crampons"), TEXT("Rallye"), TEXT("Lisses"), TEXT("Chevrons"), TEXT("Flanc blanc"), TEXT("Étoile"),
@@ -351,7 +351,7 @@ void SPVMenu::GarageScreen()
 	const auto Wheel = [Loadout] { return FMath::Max(0, Wheels.IndexOfByKey(Loadout().Wheel)); };
 	Pick(TEXT("Roues"), [Wheel] { return Str(WheelNames[Wheel()]); }, Wheels.Num(), Wheel,
 		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Wheel = Wheels[Index]; }); },
-		60.f, 7, [Data](int32 Index) { return PVStyle::Picture(Index ? Wheels[Index] : Data().Wheel); });
+		74.f, 7, [Data](int32 Index) { return PVStyle::Picture(Index ? Wheels[Index] : Data().Wheel); });
 	Colour(TEXT("Jantes"), &FPVLoadout::Rim, TEXT("D'origine"), [] { return FColor(235, 235, 230); });
 	Colour(TEXT("Néon sous caisse"), &FPVLoadout::Glow, TEXT("Éteint"), [] { return FColor(12, 13, 15); });
 	const auto Setting = [this, Loadout](const TCHAR* Label, int8 FPVLoadout::* Field)
@@ -376,7 +376,7 @@ void SPVMenu::GarageScreen()
 			[
 				SNew(SBox).WidthOverride(230.f).HeightOverride(9.f)
 				[
-					SNew(SProgressBar).FillColorAndOpacity(PVStyle::Accent)
+					SNew(SProgressBar).FillImage(PVStyle::White()).FillColorAndOpacity(PVStyle::Accent)
 					.Percent_Lambda([Data, Loadout, Read]() -> TOptional<float> { return FMath::Clamp(Read(Loadout().Tune(Data().Chassis)), 0.05f, 1.f); })
 				]
 			]

@@ -26,6 +26,11 @@ def painted(colors):
     return (colors[..., 1] > 1.3 * np.maximum(colors[..., 0], colors[..., 2])) & (colors[..., 1] > 0.2)
 
 
+def cover(pixels):
+    """Part de peinture de chaque pixel : 0 à 1, franche au cœur des panneaux, fondue sur leurs bords."""
+    return np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
+
+
 def base_color(item):
     """Couleur de la carrosserie en tout (u, v), réduite à une image de 512 points de côté environ."""
     picture = picture_of(item.data.materials[0], "Base Color")
@@ -139,9 +144,8 @@ def textures(name, material):
             else:
                 # Même clarté de vert pour toutes, celle que M_Car prend pour la teinte exacte de la peinture.
                 panels = painted(pixels[:, :3])
-                share = np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
                 gain = 0.665 / np.median(pixels[panels, 1]) if panels.any() else 1
-                pixels[:, :3] = np.clip(pixels[:, :3] * (1 + share * (gain - 1))[:, None], 0, 1)
+                pixels[:, :3] = np.clip(pixels[:, :3] * (1 + cover(pixels) * (gain - 1))[:, None], 0, 1)
             picture.pixels.foreach_set(pixels.ravel())
         picture.file_format = "PNG"
         picture.save(filepath=str(folder / f"{role}.png"))
