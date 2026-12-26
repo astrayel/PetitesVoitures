@@ -9,7 +9,7 @@ struct FPVPiece
 {
 	GENERATED_BODY()
 
-	/** Box, Cylinder, Sphere, ou un objet de /Game/Props. */
+	/** Box, Cylinder, Sphere, un objet de /Game/Props, ou « circuit__nom » : une surface de /Game/Surfaces propre au circuit. */
 	UPROPERTY() FName Mesh = TEXT("Box");
 	/** Matériau de /Game/Materials ; vide : celui du maillage. */
 	UPROPERTY() FName Material;
@@ -35,6 +35,8 @@ struct FPVLamp
 	UPROPERTY() float Lumens = 800.f;
 	UPROPERTY() float Kelvin = 2900.f;
 	UPROPERTY() float Radius = 600.f;
+	/** Enseignes et guirlandes ; blanc : la température seule. */
+	UPROPERTY() FColor Color = FColor::White;
 };
 
 /** Un circuit complet : Content/Circuits/<id>.json, produit par Tools/circuits. */
@@ -56,6 +58,12 @@ struct FPVCircuitData
 	/** Tangage et lacet du soleil. */
 	UPROPERTY() FVector2D Sun = FVector2D(-35., 60.);
 	UPROPERTY() float SunLux = 60000.f;
+	/** Lueur du ciel sans soleil : nuit urbaine. */
+	UPROPERTY() float NightGlow = 0.f;
+	/** Densité de brume, 0 : aucune. */
+	UPROPERTY() float Fog = 0.f;
+	/** Correction d'exposition, en diaphragmes. */
+	UPROPERTY() float Exposure = 0.f;
 	/** Boucle sonore de /Game/Sounds. */
 	UPROPERTY() FName Ambience;
 };
