@@ -17,8 +17,8 @@ def bowl():
     c = Circuit("La cuvette", arena=True, sun=(-40, 50), sun_lux=60000, ambience="amb_site")
     turns = np.linspace(0, math.tau, 49)
     profile = [(0, 0), (850, 0), (980, 14), (1090, 55), (1170, 115), (1210, 190), (1330, 190), (1330, 0)]
-    # Lignes dans le sens horaire, colonnes vers l'extérieur : l'intérieur de la cuvette est visible.
-    c.surface("bowl", [[(r * math.cos(-a), r * math.sin(-a), z) for r, z in profile][::-1] for a in turns], "Concrete")
+    # Lignes dans le sens horaire, colonnes du centre vers l'extérieur : l'intérieur de la cuvette est visible.
+    c.surface("bowl", [[(r * math.cos(-a), r * math.sin(-a), z) for r, z in profile] for a in turns], "Concrete")
     c.box(-6000, -6000, 6000, 6000, -40, -6, "Gravel")
     for k in range(4):
         a = math.tau * k / 4

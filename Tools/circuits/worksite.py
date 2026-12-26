@@ -19,7 +19,7 @@ def terrain(size, hills, step=60.0, noise=2.0, seed=1):
     for hx, hy, radius, height in hills:
         z += height * np.exp(-(((x - hx) ** 2 + (y - hy) ** 2) / radius ** 2) ** 2)
     # Lignes vers +Y, colonnes vers -X : la face visible est au-dessus.
-    return np.stack([x, y, z], 2)[:, ::-1]
+    return np.stack([x, y, z], 2)[:, ::-1].copy()
 
 
 def height(grid, x, y):

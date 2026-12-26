@@ -27,8 +27,8 @@ def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road
     for point in grid:
         gap = np.linalg.norm(path[:, :2] - point[:2], axis=1)
         k = int(gap.argmin())
-        if gap[k] < 260:
-            blend = np.clip((gap[k] - 130) / 130, 0, 1)
+        if gap[k] < 330:
+            blend = np.clip((gap[k] - 200) / 130, 0, 1)
             point[2] = point[2] * blend + (path[k, 2] - 7) * (1 - blend)
     c.surface("ground", ground, ground_look)
     c.box(-7000, -7000, size[0] + 7000, size[1] + 7000, -60, -8, grass)

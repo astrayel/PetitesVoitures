@@ -40,7 +40,7 @@ def layout(*moves):
         elif kind == "t":
             angle, radius, rise = args[0], args[1], args[2] if len(args) > 2 else 0
             side = np.cross(mesh.UP, ahead) * math.copysign(1, angle)
-            start, steps = here.copy(), max(3, round(abs(angle) / 7.5))
+            start, steps = here.copy(), max(3, round(abs(angle) / 3))
             tilt = min(32.0, 3200 / radius) * math.copysign(1, angle)
             for i in range(1, steps + 1):
                 t = i / steps
@@ -77,7 +77,7 @@ def solve(moves):
     return fill(x, y, -end(x, y)[2])
 
 
-def build(c, moves, origin=(0, 0, 0), yaw=0.0, colors=("Plastic_Orange",), rim="Plastic_Orange", floor=0.0, posts="Plastic_Blue", every=160.0):
+def build(c, moves, origin=(0, 0, 3), yaw=0.0, colors=("Plastic_Orange",), rim="Plastic_Orange", floor=0.0, posts="Plastic_Blue", every=160.0):
     """Pose la piste : ruban, rebords, piliers, et trajectoire en son milieu."""
     turn = math.radians(yaw)
     spin = np.array([[math.cos(turn), math.sin(turn), 0], [-math.sin(turn), math.cos(turn), 0], [0, 0, 1]])
@@ -92,7 +92,7 @@ def build(c, moves, origin=(0, 0, 0), yaw=0.0, colors=("Plastic_Orange",), rim="
     path = []
     for i, (points, ups, bank) in enumerate(pieces):
         points, ups = points @ spin + np.array(origin, float), ups @ spin
-        c.ribbon(f"track{i}", points, WIDTH, colors[i % len(colors)], thickness=1.6, rim=8.0, rim_width=1.6, bank=bank, ups=ups, rim_material=rim)
+        c.ribbon(f"track{i}", points, WIDTH, colors[i % len(colors)], thickness=2.4, rim=8.0, rim_width=1.6, bank=bank, ups=ups, rim_material=rim)
         path += [tuple(p + u * 4) for p, u in zip(points[::3], ups[::3])]
         walked = 0.0
         for a, b, up, tilt in zip(points, points[1:], ups, bank):
