@@ -25,7 +25,7 @@ def build_graph(prompt, seconds, music, seed):
     positive = node("CLIPTextEncode", clip=clip(), text=prompt if "Length:" in prompt else f"{prompt}. Length: {seconds} seconds")
     samples = node("KSampler", model=model(), seed=seed, steps=8, cfg=1.0, sampler_name="lcm", scheduler="simple", positive=positive(),
                    negative=node("CLIPTextEncode", clip=clip(), text="")(), latent_image=node("EmptyLatentAudio", seconds=float(seconds), batch_size=1)(), denoise=1.0)
-    node("SaveAudio", audio=node("VAEDecodeAudio", samples=samples(), vae=model(2))(), filename_prefix="sons/son")
+    node("SaveAudio", audio=node("VAEDecodeAudioTiled", samples=samples(), vae=model(2), tile_size=512, overlap=64)(), filename_prefix="sons/son")
     return graph
 
 

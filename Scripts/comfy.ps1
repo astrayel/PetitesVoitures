@@ -1,7 +1,8 @@
 ﻿# Démarre le serveur local de génération d'assets s'il ne tourne pas déjà ; -Stop l'arrête et libère la mémoire vidéo.
 param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [int]$Port = 8199, [switch]$Stop)
 $server = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
-if ($Stop) { if ($server) { Stop-Process -Id $server.OwningProcess -Force }; return }
+# Par la ligne de commande : à court de mémoire, le serveur perd son port mais garde la sienne.
+if ($Stop) { Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -match "main\.py .*--port $Port" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; return }
 if ($server) { return }
 # ROCm ne voit pas la mémoire vidéo prise par le bureau et les autres applications : sans cette réserve, Windows pagine et tout ralentit 20 fois.
 $used = ((Get-Counter '\GPU Adapter Memory(*)\Dedicated Usage').CounterSamples | Measure-Object CookedValue -Maximum).Maximum / 1GB
