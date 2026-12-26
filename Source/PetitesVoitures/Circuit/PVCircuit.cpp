@@ -157,7 +157,7 @@ void APVCircuit::Build()
 	// Des fenêtres en plein soleil côtoient des pièces sombres : l'exposition locale rapproche les deux.
 	PV_LOOK(LocalExposureHighlightContrastScale, 0.6f);
 	PV_LOOK(LocalExposureShadowContrastScale, 0.75f);
-	PV_LOOK(MotionBlurAmount, 0.25f);
+	PV_LOOK(MotionBlurAmount, 0.12f);
 #undef PV_LOOK
 	Look->RegisterComponent();
 }

@@ -25,7 +25,11 @@ struct FPVCarData
 };
 
 UENUM()
-enum class EPVFinish : uint8 { Gloss, Matte, Metal, Pearl, Chrome };
+enum class EPVFinish : uint8
+{
+	Gloss UMETA(DisplayName = "Brillant"), Matte UMETA(DisplayName = "Mat"), Metal UMETA(DisplayName = "Métallisé"),
+	Pearl UMETA(DisplayName = "Nacré"), Chrome UMETA(DisplayName = "Chromé")
+};
 
 /** Choix du joueur, envoyé au serveur à la connexion puis répliqué. */
 USTRUCT()
@@ -36,9 +40,9 @@ struct FPVLoadout
 	UPROPERTY() FName Car = TEXT("rally_hatch");
 	/** Vide : roues d'origine. */
 	UPROPERTY() FName Wheel;
-	/** Alpha nul : couleur d'origine. */
+	/** Alpha nul : couleur d'origine, pour la caisse comme pour les jantes. */
 	UPROPERTY() FColor Paint = FColor(0, 0, 0, 0);
-	UPROPERTY() FColor Rim = FColor(255, 255, 255);
+	UPROPERTY() FColor Rim = FColor(0, 0, 0, 0);
 	/** Alpha nul : éteint. */
 	UPROPERTY() FColor Glow = FColor(0, 0, 0, 0);
 	UPROPERTY() EPVFinish Finish = EPVFinish::Gloss;

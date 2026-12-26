@@ -8,6 +8,13 @@
 UENUM()
 enum class EPVPhase : uint8 { Grid, Racing, Finished };
 
+UENUM()
+enum class EPVMode : uint8
+{
+	Race UMETA(DisplayName = "Course"),
+	Count UMETA(Hidden)
+};
+
 /** Course en cours, vue par tous. Les instants sont en temps serveur (GetServerWorldTimeSeconds). */
 UCLASS()
 class APVRace : public AGameStateBase

@@ -1,0 +1,30 @@
+#pragma once
+
+#include "UI/PVStyle.h"
+
+class APVCar;
+class APVRace;
+class APVRacer;
+class UWorld;
+
+/** Affichage de course : place, tours, chronos, vitesse, plan, compte à rebours, classement final. */
+class SPVRaceView : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SPVRaceView) {}
+		SLATE_ARGUMENT(TWeakObjectPtr<UWorld>, World)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args);
+
+private:
+	const APVRace* Race() const;
+	/** Voiture suivie par la caméra : la sienne, ou celle qu'on regarde en spectateur. */
+	const APVCar* Car() const;
+	const APVRacer* Racer() const;
+	TArray<const APVRacer*> Ranking() const;
+	TSharedRef<SWidget> RankingLine(int32 Index);
+	FText Centre() const;
+
+	TWeakObjectPtr<UWorld> World;
+};

@@ -14,7 +14,7 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 Remove-Item "$logs\*.log" -ErrorAction SilentlyContinue
 
 function Start-Game([string]$Name, [string]$Mode) {
-	$arguments = "`"$root\PetitesVoitures.uproject`" $Mode -nullrhi -nosound -unattended -nopause -nosplash -PVProbe " +
+	$arguments = "`"$root\PetitesVoitures.uproject`" $Mode -nullrhi -DisablePlugins=FSR -nosound -unattended -nopause -nosplash -PVProbe " +
 		"-PktLag=$LagMs -PktLoss=$LossPct $ExtraArgs `"-abslog=$logs\$Name.log`""
 	Start-Process $exe $arguments -PassThru -WindowStyle Hidden
 }

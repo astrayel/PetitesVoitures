@@ -15,10 +15,13 @@ public:
 
 	/** Serveur : annonce la partie. Client autonome lancé avec -PVLanJoin : cherche une partie et la rejoint. */
 	void AdvertiseOrFind();
-	void Find();
+	/** Done est appelé à la fin de la recherche, réussie ou non. */
+	void Find(TFunction<void()> Done = nullptr);
 	bool Join(int32 Index);
 
 	const TArray<FOnlineSessionSearchResult>& GetResults() const;
+	/** Nom du serveur et places libres d'un résultat. */
+	FText Describe(int32 Index) const;
 
 private:
 	IOnlineSessionPtr GetSessions() const;
@@ -26,6 +29,7 @@ private:
 	void OnJoined(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
 
 	TSharedPtr<FOnlineSessionSearch> Search;
+	TFunction<void()> OnSearchDone;
 	FDelegateHandle FoundHandle;
 	FDelegateHandle JoinedHandle;
 };

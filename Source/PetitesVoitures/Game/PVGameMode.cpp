@@ -10,6 +10,7 @@
 #include "PVData.h"
 #include "Race/PVBot.h"
 #include "Race/PVRace.h"
+#include "UI/PVHud.h"
 #include "Vehicle/PVCar.h"
 
 namespace
@@ -25,6 +26,7 @@ APVGameMode::APVGameMode()
 	DefaultPawnClass = APVCar::StaticClass();
 	GameStateClass = APVRace::StaticClass();
 	PlayerStateClass = APVRacer::StaticClass();
+	HUDClass = APVHud::StaticClass();
 }
 
 void APVGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
@@ -132,7 +134,8 @@ void APVGameMode::Tick(float DeltaTime)
 		Racer->CompleteLaps(Progress.Laps(Route), *Race);
 		bAny = true;
 		bAllFinished &= Racer->FinishTime > 0.f;
-		if (Progress.Offset > Circuit->GetData().MaxOffset)
+		// Un humain se remet en piste lui-même ; un bot coincé, non.
+		if (Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && It->GetStuckTime() > StartDelay)
 		{
 			It->Recover();
 		}

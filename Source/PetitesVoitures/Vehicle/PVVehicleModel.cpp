@@ -63,6 +63,11 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		{
 			LongForce -= FMath::Sign(LongSpeed) * FMath::Min(C.BrakeForce * 0.25f, StopForce);
 		}
+		else if (Throttle == 0.f && FMath::Abs(LongSpeed) < 15.f)
+		{
+			// Gaz relâchés, presque à l'arrêt : la voiture ne dérive plus, comme en latéral.
+			LongForce = -LongSpeed * 0.5f * QuarterMass / DeltaTime;
+		}
 		else
 		{
 			const float DriveShare = 0.5f * (bFront ? C.FrontDrive : 1.f - C.FrontDrive);

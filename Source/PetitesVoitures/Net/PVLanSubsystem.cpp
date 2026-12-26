@@ -74,8 +74,9 @@ void UPVLanSubsystem::AdvertiseOrFind()
 	UE_LOG(LogPV, Display, TEXT("PVLAN annonce=%d"), bCreated);
 }
 
-void UPVLanSubsystem::Find()
+void UPVLanSubsystem::Find(TFunction<void()> Done)
 {
+	OnSearchDone = Done;
 	const IOnlineSessionPtr Sessions = GetSessions();
 	if (!Sessions)
 	{
@@ -101,14 +102,24 @@ void UPVLanSubsystem::OnFound(bool bSuccess)
 	UE_LOG(LogPV, Display, TEXT("PVLAN trouvées=%d succès=%d"), Results.Num(), bSuccess);
 	for (int32 i = 0; i < Results.Num(); ++i)
 	{
-		FString Name;
-		Results[i].Session.SessionSettings.Get(ServerNameKey, Name);
-		UE_LOG(LogPV, Display, TEXT("PVLAN #%d %s places=%d/%d"), i, *Name, Results[i].Session.NumOpenPublicConnections, MaxPlayers);
+		UE_LOG(LogPV, Display, TEXT("PVLAN #%d %s"), i, *Describe(i).ToString());
+	}
+	if (OnSearchDone)
+	{
+		OnSearchDone();
 	}
 	if (ShouldAutoJoin())
 	{
 		Join(0);
 	}
+}
+
+FText UPVLanSubsystem::Describe(int32 Index) const
+{
+	const FOnlineSession& Session = GetResults()[Index].Session;
+	FString Name;
+	Session.SessionSettings.Get(ServerNameKey, Name);
+	return FText::FromString(FString::Printf(TEXT("%s  %d/%d"), *Name, MaxPlayers - Session.NumOpenPublicConnections, MaxPlayers));
 }
 
 bool UPVLanSubsystem::Join(int32 Index)
