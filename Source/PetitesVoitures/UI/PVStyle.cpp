@@ -7,7 +7,6 @@
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
-#include "UObject/StrongObjectPtr.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -38,21 +37,21 @@ const FSlateBrush* PVStyle::White()
 
 const FSlateBrush* PVStyle::Picture(FName Name)
 {
-	static TMap<FName, TPair<TStrongObjectPtr<UTexture2D>, FSlateBrush>> Loaded;
-	TPair<TStrongObjectPtr<UTexture2D>, FSlateBrush>* Found = Loaded.Find(Name);
-	if (!Found)
+	static TMap<FName, TUniquePtr<FSlateBrush>> Loaded;
+	if (!Loaded.Contains(Name))
 	{
-		Found = &Loaded.Add(Name);
+		TUniquePtr<FSlateBrush>& Brush = Loaded.Add(Name);
 		const FString File = FPaths::ProjectContentDir() / TEXT("Thumbs") / Name.ToString() + TEXT(".png");
-		Found->Key.Reset(FPaths::FileExists(File) ? FImageUtils::ImportFileAsTexture2D(File) : nullptr);
-		if (UTexture2D* Texture = Found->Key.Get())
+		if (UTexture2D* Texture = FPaths::FileExists(File) ? FImageUtils::ImportFileAsTexture2D(File) : nullptr)
 		{
-			Found->Value.SetResourceObject(Texture);
-			Found->Value.ImageSize = FVector2D(Texture->GetSizeX(), Texture->GetSizeY());
-			Found->Value.DrawAs = ESlateBrushDrawType::Image;
+			Texture->AddToRoot();
+			Brush = MakeUnique<FSlateBrush>();
+			Brush->SetResourceObject(Texture);
+			Brush->ImageSize = FVector2D(Texture->GetSizeX(), Texture->GetSizeY());
+			Brush->DrawAs = ESlateBrushDrawType::Image;
 		}
 	}
-	return Found->Key ? &Found->Value : nullptr;
+	return Loaded[Name].Get();
 }
 
 FText PVStyle::Time(float Seconds)
