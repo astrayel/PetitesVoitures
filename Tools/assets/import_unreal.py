@@ -90,8 +90,10 @@ def car_master():
 
     def custom(y, kind, code):
         inputs = [name for name in sources if re.search(rf"\b{name}\b", KEY + code)]
-        node = add(unreal.MaterialExpressionCustom, -200, y, code=KEY + code, output_type=kind,
-                   inputs=[unreal.CustomInput(input_name=name) for name in inputs])
+        pins = [unreal.CustomInput() for _ in inputs]
+        for pin, name in zip(pins, inputs):
+            pin.set_editor_property("input_name", name)
+        node = add(unreal.MaterialExpressionCustom, -200, y, code=KEY + code, output_type=kind, inputs=pins)
         for name in inputs:
             link(sources[name], node, name, "RGB" if sources[name] in (color, arm) else "")
         return node
