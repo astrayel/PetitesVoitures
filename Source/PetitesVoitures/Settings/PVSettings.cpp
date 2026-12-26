@@ -59,7 +59,14 @@ void UPVSettings::SetToDefaults()
 
 void UPVSettings::ApplyNonResolutionSettings()
 {
-	SetOverallScalabilityLevel(Quality);
+	SetOverallScalabilityLevel(FMath::Min(Quality, 3));
+	if (Quality == 3)
+	{
+		// Un tiers du temps d'image pour une différence à peine visible : réservés au niveau extrême.
+		SetShadowQuality(2);
+		SetGlobalIlluminationQuality(2);
+		SetReflectionQuality(2);
+	}
 	Super::ApplyNonResolutionSettings();
 	const bool bFsr = Upscaler == EPVUpscaler::Fsr;
 	SetConsole(TEXT("r.FidelityFX.FSR.Enabled"), bFsr);

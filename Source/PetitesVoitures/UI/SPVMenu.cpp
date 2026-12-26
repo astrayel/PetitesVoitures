@@ -428,8 +428,8 @@ void SPVMenu::GraphicsScreen()
 			return Str(Names[FMath::Clamp(int32(Settings->GetFullscreenMode()), 0, 2)]);
 		},
 		[Settings](int32 Way) { Settings->SetFullscreenMode(EWindowMode::Type(Wrap(int32(Settings->GetFullscreenMode()) + Way, 3))); });
-	Number(TEXT("Qualité"), [Settings] { return Settings->Quality; }, [Settings](int32 Value) { Settings->Quality = Value; }, 0, 3,
-		[](int32 Value) { static const TCHAR* Names[] = { TEXT("Basse"), TEXT("Moyenne"), TEXT("Haute"), TEXT("Épique") }; return Str(Names[Value]); });
+	Number(TEXT("Qualité"), [Settings] { return Settings->Quality; }, [Settings](int32 Value) { Settings->Quality = Value; }, 0, 4,
+		[](int32 Value) { static const TCHAR* Names[] = { TEXT("Basse"), TEXT("Moyenne"), TEXT("Haute"), TEXT("Épique"), TEXT("Extrême") }; return Str(Names[Value]); });
 	Choice(TEXT("Mise à l'échelle"), [Settings] { return NameOf(Settings->Upscaler); },
 		[Settings](int32 Way) { Settings->Upscaler = EPVUpscaler(Wrap(int32(Settings->Upscaler) + Way, 3)); });
 	static const TArray<float> Scales = { 0.5f, 0.58f, 0.67f, 0.77f, 1.f };
