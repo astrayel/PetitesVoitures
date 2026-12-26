@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Génère des objets 3D sur un GPU loué, depuis WSL ou Linux. Reprenable : un modèle déjà rapatrié n'est pas refait.
+# Génère des objets 3D sur un GPU loué, depuis WSL ou Linux. Reprenable : un modèle déjà rapatrié n'est pas refait. Une image absente est générée aussi.
 #   Scripts/cloud-meshes.sh [-p colab|runpod] [-g GPU] [-t heures] [-n machines] [-s Saved/Assets] [-o Saved/Cloud] Nom...
 # colab : uv tool install google-colab-cli --with keyrings.alt, puis « colab usage » pour se connecter.
 # runpod : clé d'API (pods en lecture et écriture) dans ~/.runpod-key ; -t borne la durée du pod, côté RunPod.
@@ -28,6 +28,8 @@ if ((machines > 1)); then
 	[[ ! -s $output/missing.txt ]]
 	exit
 fi
+steps=meshes
+for name in "${todo[@]}"; do [[ -e $sources/images/$name.png ]] || steps='meshes images'; done
 waiting() { (($(ls "$CLAIMS" | wc -l) < ${#todo[@]})); }
 session=meshes-$(date +%s)-$$
 work=$(mktemp -d)
@@ -95,12 +97,16 @@ tar -czf "$work/job.tgz" Tools/assets/*.py Tools/assets/*.json
 
 rent
 push "$work/job.tgz" /content/job.tgz
-remote "nvidia-smi -L; tar -xzf job.tgz && mkdir -p Saved/Assets/images && python3 Tools/assets/cloud_server.py $tag"
+remote "nvidia-smi -L; tar -xzf job.tgz && mkdir -p Saved/Assets/images && python3 Tools/assets/cloud_server.py $tag $steps"
+prepare_image() {
+	if [[ -e $sources/$image ]]; then push "$sources/$image" "/content/Saved/Assets/$image"
+	else remote "python3 Tools/assets/fetch.py images $name" && pull "/content/Saved/Assets/$image" "$sources/$image"; fi
+}
 failed=0
 for name in "${todo[@]}"; do
 	mkdir "$CLAIMS/$name" 2> /dev/null || continue
-	if push "$sources/images/$name.png" "/content/Saved/Assets/images/$name.png" && remote "python3 Tools/assets/fetch.py meshes $name" && mkdir -p "$output/props/$name" \
-		&& pull "/content/Saved/Assets/props/$name/scene.glb" "$work/scene.glb"; then
+	image=images/$name.png
+	if prepare_image && remote "python3 Tools/assets/fetch.py meshes $name" && mkdir -p "$output/props/$name" && pull "/content/Saved/Assets/props/$name/scene.glb" "$work/scene.glb"; then
 		mv "$work/scene.glb" "$output/props/$name/scene.glb"
 	elif ((++failed == 2)); then
 		# Machine défectueuse : qu'elle ne vide pas la file en échouant sur tout.

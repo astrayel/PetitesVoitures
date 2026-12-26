@@ -1,6 +1,6 @@
-"""Installe et démarre ComfyUI (étape « meshes ») dans le dossier courant d'une machine louée. Relançable. Appelé par Scripts/cloud-meshes.sh.
+"""Installe et démarre ComfyUI, avec les poids des étapes demandées, dans le dossier courant d'une machine louée. Relançable. Appelé par Scripts/cloud-meshes.sh.
 
-    python cloud_server.py v0.50.0
+    python cloud_server.py v0.50.0 meshes [images]
 """
 import json
 import subprocess
@@ -31,7 +31,7 @@ def ready():
 
 def fetch(model):
     repo, path = model.split("/", 1)
-    target = ROOT / "models" / path
+    target = ROOT / "models" / path.removeprefix("split_files/")
     if not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
         part = f"{target}.part"
@@ -45,9 +45,9 @@ def main():
         # Le torch CUDA de la machine satisfait déjà les dépendances : il n'est pas remplacé.
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "-r", ROOT / "requirements.txt"], check=True)
     (ROOT / "custom_nodes" / "cusolver.py").write_text(CUSOLVER)
-    models = json.loads(Path(__file__).with_name("models.json").read_text(encoding="utf-8"))["meshes"]
+    weights = json.loads(Path(__file__).with_name("models.json").read_text(encoding="utf-8"))
     with ThreadPoolExecutor() as pool:
-        list(pool.map(fetch, models))
+        list(pool.map(fetch, [model for step in sys.argv[2:] for model in weights[step]]))
     if not ready():
         with LOG.open("w") as log:
             server = subprocess.Popen([sys.executable, "main.py", "--listen", "127.0.0.1", "--port", DEFAULT_SERVER.rsplit(":", 1)[1],
