@@ -1,7 +1,7 @@
 """Normalise les sources en un maillage par objet, prêt pour Unreal : blender -b -P Tools/assets/prepare.py [-- Nom ...]
 
 Résultat dans Saved/Assets/ready/<Nom>.glb : objet fusionné, base au sol, axes alignés, façade vers +X.
-"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder. Les vitres sont retirées.
+"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder ; "foliage" épargne le feuillage. Les vitres sont retirées.
 """
 import json
 import math
@@ -55,8 +55,9 @@ def prepare(name, prop, source):
     item = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-    if len(item.data.polygons) > MAX_FACES:
-        item.modifiers.new("Decimate", "DECIMATE").ratio = MAX_FACES / len(item.data.polygons)
+    limit = 400000 if prop.get("foliage") else MAX_FACES
+    if len(item.data.polygons) > limit:
+        item.modifiers.new("Decimate", "DECIMATE").ratio = limit / len(item.data.polygons)
         bpy.ops.object.modifier_apply(modifier="Decimate")
     glass = {i for i, slot in enumerate(item.material_slots) if slot.material and slot.material.name.endswith("glass")}
     if glass:
