@@ -120,7 +120,8 @@ class District:
                     self.buildings.append((shape, feature["properties"]))
         path = self.clear(mesh.spline(rounded([(*p, 0) for p in line], 7.0), 1.0), width / 2 + sidewalk * 0.6)
         z = ground(path[:-1, :2])
-        for _ in range(25):
+        # En miniature la gravité ne suit pas l'échelle : profil lissé d'autant plus, sinon chaque crête est un tremplin.
+        for _ in range(round(25 / scale)):
             z = (np.roll(z, 1) + z + np.roll(z, -1)) / 3
         path[:, 2] = np.append(z, z[0])
         self.path, self.tree = path, cKDTree(path[:, :2])
