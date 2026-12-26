@@ -247,7 +247,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 8.f)
 			[
-				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() ? PVStyle::NameOf(Car()->GetEffect()) : FText::GetEmpty(); }), PVStyle::Title(30), FSlateColor(PVStyle::Accent))
+				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() && Car()->GetEffect() != EPVEffect::None ? PVStyle::NameOf(Car()->GetEffect()) : FText::GetEmpty(); }), PVStyle::Title(30), FSlateColor(PVStyle::Accent))
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
@@ -273,7 +273,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 	{
 		Results->AddSlot().AutoHeight().Padding(0.f, 2.f)[RankingLine(i)];
 	}
-	StaticCastSharedRef<SOverlay>(ChildSlot.GetWidget())->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 190.f, 0.f, 0.f)
+	StaticCastSharedRef<SOverlay>(ChildSlot.GetWidget())->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(44.f, 0.f)
 	[
 		SNew(SBox).WidthOverride(440.f).Visibility_Lambda([this] { return ShowResults() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		[

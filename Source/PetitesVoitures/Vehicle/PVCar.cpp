@@ -403,7 +403,8 @@ FPVControls APVCar::ReadControls()
 	const UWorld* World = GetWorld();
 	const APVRace* Race = World->GetGameState<APVRace>();
 	const APVRacer* Racer = GetPlayerState<APVRacer>();
-	if (!Race || !Race->IsRunning() || Racer && Racer->bOut)
+	const bool bFinished = Racer && Racer->FinishTime > 0.f;
+	if (!Race || !Race->IsRunning() && !bFinished || Racer && Racer->bOut)
 	{
 		return FPVControls();
 	}
@@ -414,7 +415,7 @@ FPVControls APVCar::ReadControls()
 		return Autopilot.Reach(*Bot->Goal, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds());
 	}
 	// L'arrivée passée, la voiture finit seule son tour d'honneur.
-	if ((Bot || bAutoDrive || Racer && Racer->FinishTime > 0.f) && Circuit && Circuit->GetRoute().IsValid())
+	if ((Bot || bAutoDrive || bFinished) && Circuit && Circuit->GetRoute().IsValid())
 	{
 		return Autopilot.Drive(Circuit->GetRoute(), Progress, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
 	}

@@ -47,7 +47,7 @@ FText PVStyle::Time(float Seconds)
 TSharedRef<SWidget> PVStyle::Text(TAttribute<FText> Value, const FSlateFontInfo& Font, const TAttribute<FSlateColor>& Colour)
 {
 	return SNew(STextBlock).Text(Value).Font(Font).ColorAndOpacity(Colour)
-		.ShadowOffset(FVector2D(1.f, 1.f)).ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.5f));
+		.ShadowOffset(FVector2D(FMath::Max(1.f, Font.Size / 24.f))).ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.75f));
 }
 
 TSharedRef<SWidget> PVStyle::Card(const TSharedRef<SWidget>& Content, const FMargin& Padding)
