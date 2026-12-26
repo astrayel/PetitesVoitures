@@ -194,6 +194,9 @@ void APVCircuit::Build()
 #define PV_LOOK(Name, Value) Post.bOverride_##Name = true; Post.Name = Value
 	PV_LOOK(BloomIntensity, 0.2f);
 	PV_LOOK(AutoExposureBias, Data.Exposure - 0.75f);
+	// EV100 : de la nuit éclairée au plein soleil.
+	PV_LOOK(AutoExposureMinBrightness, -4.f);
+	PV_LOOK(AutoExposureMaxBrightness, 17.f);
 	PV_LOOK(AutoExposureSpeedUp, 4.f);
 	PV_LOOK(AutoExposureSpeedDown, 3.f);
 	// Des fenêtres en plein soleil côtoient des pièces sombres : l'exposition locale rapproche les deux.
