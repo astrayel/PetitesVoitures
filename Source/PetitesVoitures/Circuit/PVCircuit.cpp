@@ -126,7 +126,15 @@ void APVCircuit::Build()
 			Component = Add(NewObject<UInstancedStaticMeshComponent>(this));
 			Component->SetCollisionProfileName(Piece.Solid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
 		}
-		Component->AddInstance(Dress(*Component, Piece));
+		const FTransform Place = Dress(*Component, Piece);
+		TArray<FTransform> Copies;
+		for (int32 i = 0; i < Piece.Count.X * Piece.Count.Y * Piece.Count.Z; ++i)
+		{
+			const FVector Cell(i % Piece.Count.X, i / Piece.Count.X % Piece.Count.Y, i / (Piece.Count.X * Piece.Count.Y));
+			FTransform& Copy = Copies.Add_GetRef(Place);
+			Copy.AddToTranslation(Place.GetRotation().RotateVector(Cell * Piece.Step));
+		}
+		Component->AddInstances(Copies, false);
 	}
 	for (const auto& [Look, Component] : Groups)
 	{

@@ -22,6 +22,9 @@ struct FPVPiece
 	UPROPERTY() float Mass = 0.f;
 	/** Variation de vitesse, cm/s, qui casse l'objet ; 0 : incassable. */
 	UPROPERTY() float Break = 0.f;
+	/** Répétition d'un décor fixe selon ses axes : produits d'un rayon, barreaux, tuiles. */
+	UPROPERTY() FIntVector Count = FIntVector(1);
+	UPROPERTY() FVector Step = FVector::ZeroVector;
 	/** Faux pour un décor que les voitures traversent (plafond lumineux, rideau...). */
 	UPROPERTY() bool Solid = true;
 };
