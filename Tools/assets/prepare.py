@@ -108,39 +108,66 @@ def decimate(item, limit):
         bpy.ops.object.modifier_apply(modifier="Decimate")
 
 
+def groups(count, a, b):
+    """Numéro du morceau de chacun des `count` éléments, que relient les paires (a, b)."""
+    piece = np.arange(count)
+    while True:
+        low = np.minimum(piece[a], piece[b])
+        spread = piece.copy()
+        np.minimum.at(spread, a, low)
+        np.minimum.at(spread, b, low)
+        if (spread == piece).all():
+            return np.unique(piece, return_inverse=True)[1]
+        piece = spread[spread]
+
+
+def graph(data):
+    """Sommets et arêtes d'un maillage, en tableaux."""
+    points, edges = np.empty(3 * len(data.vertices), np.float32), np.empty(2 * len(data.edges), np.int64)
+    data.vertices.foreach_get("co", points)
+    data.edges.foreach_get("vertices", edges)
+    return points.reshape(-1, 3), edges.reshape(-1, 2).T
+
+
+def discard(data, vertices):
+    mesh = bmesh.new()
+    mesh.from_mesh(data)
+    mesh.verts.ensure_lookup_table()
+    bmesh.ops.delete(mesh, geom=[mesh.verts[i] for i in np.flatnonzero(vertices)], context="VERTS")
+    mesh.to_mesh(data)
+    mesh.free()
+
+
+def tidy(item):
+    """Retire d'un objet reconstruit les débris qui flottent à plus de 3 % de sa taille du morceau principal."""
+    points, (a, b) = graph(item.data)
+    cells = np.floor((points - points.min(0)) / (0.03 * np.ptp(points, 0).max())).astype(np.int64) + 1
+    keys, cell = np.unique(cells @ (1, 100, 10000), return_inverse=True)
+    links = [(cell[a], cell[b])]
+    for step in (x + 100 * y + 10000 * z for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (0, 1)):
+        near = np.minimum(np.searchsorted(keys, keys + step), len(keys) - 1)
+        touch = np.flatnonzero(keys[near] == keys + step)
+        links.append((touch, near[touch]))
+    piece = groups(len(keys), *map(np.concatenate, zip(*links)))[cell]
+    stray = piece != np.bincount(piece).argmax()
+    if stray.any():
+        print("DEBRIS", item.name, stray.sum(), "sommets sur", len(points), flush=True)
+        discard(item.data, stray)
+
+
 def thin(item, limit):
     """Ne garde qu'une part des feuilles, agrandies d'autant : une décimation les réduirait en miettes."""
     data = item.data
     if len(data.polygons) <= limit:
         return
-    count = len(data.vertices)
-    edges = np.empty(2 * len(data.edges), np.int64)
-    data.edges.foreach_get("vertices", edges)
-    a, b = edges.reshape(-1, 2).T
-    leaf = np.arange(count)
-    while True:
-        low = np.minimum(leaf[a], leaf[b])
-        spread = leaf.copy()
-        np.minimum.at(spread, a, low)
-        np.minimum.at(spread, b, low)
-        if (spread == leaf).all():
-            break
-        leaf = spread[spread]
-    _, leaf = np.unique(leaf, return_inverse=True)
+    points, (a, b) = graph(data)
+    leaf = groups(len(points), a, b)
     ratio = limit / len(data.polygons)
     kept = np.random.default_rng(1).random(leaf.max() + 1) < ratio
-    points = np.empty(3 * count, np.float32)
-    data.vertices.foreach_get("co", points)
-    points = points.reshape(-1, 3)
     centre = np.stack([np.bincount(leaf, points[:, k]) for k in range(3)], 1) / np.bincount(leaf)[:, None]
     points = centre[leaf] + (points - centre[leaf]) * min(1.6, ratio ** -0.5)
     data.vertices.foreach_set("co", points.astype(np.float32).ravel())
-    mesh = bmesh.new()
-    mesh.from_mesh(data)
-    mesh.verts.ensure_lookup_table()
-    bmesh.ops.delete(mesh, geom=[mesh.verts[i] for i in np.flatnonzero(~kept[leaf])], context="VERTS")
-    mesh.to_mesh(data)
-    mesh.free()
+    discard(data, ~kept[leaf])
 
 
 def split(item, slots):
@@ -176,6 +203,7 @@ def prepare(name, prop, source):
         if slot.material and slot.material.name in cut:
             slot.material.name = f"Cut_{cut[slot.material.name]}"
     if "prompt" in prop:
+        tidy(item)
         level(item)
     vertices = item.data.vertices
     turn = math.radians(90 + prop.get("turn", 0))

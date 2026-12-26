@@ -289,6 +289,21 @@ def props():
     assets.save_directory("/Game/Props", only_if_is_dirty=True, recursive=True)
 
 
+def packs():
+    """Objets de packs.json, repris des packs Fab copiés par Scripts/copy-packs.ps1 : la copie garde les matières du pack."""
+    for name, source in json.loads((HERE / "packs.json").read_text(encoding="utf-8")).items():
+        path, origin = f"/Game/Props/{name}", f"/Game/{source}"
+        if assets.does_asset_exist(path) or not assets.does_asset_exist(origin):
+            continue
+        mesh = assets.duplicate_asset(origin, path)
+        if not isinstance(mesh, unreal.StaticMesh):
+            unreal.log_error(f"PV sans maillage : {origin}")
+            continue
+        assets.save_loaded_asset(mesh)
+        bounds = mesh.get_bounding_box()
+        unreal.log(f"PV objet {name} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm")
+
+
 def cars():
     """Carrosseries et roues de Tools/cars vers /Game/Cars, réimportées quand le modèle change ; l'origine reste celle des essieux."""
     trims = json.loads((HERE.parent / "cars" / "trim.json").read_text(encoding="utf-8"))
@@ -352,6 +367,7 @@ def sizes():
 
 materials()
 props()
+packs()
 cars()
 surfaces()
 sounds()

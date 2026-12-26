@@ -29,9 +29,11 @@ CLASSES = {
 MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
 
 # Tirage à changer quand l'image par défaut ne convient pas.
-SEEDS = {"touring_s": 7, "sneaker_gt": 11, "stiletto": 11, "grid_one": 11}
+SEEDS = {"touring_s": 7, "sneaker_gt": 11, "grid_one": 7}
+# Images sorties de face au premier tirage.
+VIEW = {ident: "three-quarter front view, camera at 45 degrees, whole side of the car visible, " for ident in ("stiletto", "grid_one")}
 # Voitures dont l'image montre le nez à droite ; les autres l'ont à gauche.
-NOSE_RIGHT = set("""scorpio mudlark ridgeback tarmac_fox moss alpine_goat needle drift_koi clubman boulevard hot_rod estafette roadster lowrider sub_marine""".split())
+NOSE_RIGHT = set("""stiletto scorpio mudlark ridgeback tarmac_fox moss alpine_goat needle drift_koi clubman boulevard hot_rod estafette roadster lowrider sub_marine""".split())
 # Rotation ajoutée, en degrés, quand les côtés ne donnent pas la direction.
 TURN = {"saucer": -45}
 
@@ -59,10 +61,10 @@ CARS = {
     "ember": ("Braise", "Rallye", "#8C1C13", (1, -2, 1, 0), "rallycross supercar", "extremely wide hatchback body, massive double rear wing, deep front splitter", DARK),
     "pinecone": ("Pomme de pin", "Rallye", "#A35B2A", (-2, 3, -1, 6), "classic three-box rally saloon", "upright square lines, round lamps, small ducktail", DARK),
 
-    "stiletto": ("Stiletto", "Piste", "#D7263D", (0, 0, 0, 0), "le mans prototype", "three-quarter view, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops", DARK),
+    "stiletto": ("Stiletto", "Piste", "#D7263D", (0, 0, 0, 0), "le mans prototype", "closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops", DARK),
     "apex": ("Apex", "Piste", "#14A098", (4, -3, -1, 0), "GT race car", "low wide grand tourer, long bonnet, swan neck rear wing, side exhausts", DARK),
     "needle": ("Aiguille", "Piste", "#F4F4F4", (6, -5, -1, -5), "land speed streamliner", "very long low teardrop body, small tail fin", OPEN),
-    "grid_one": ("Grille Un", "Piste", "#F2A900", (1, 1, -2, -8), "formula single-seater race car", "three-quarter view, open wheels, front and rear wings, sidepods, halo", "open cockpit"),
+    "grid_one": ("Grille Un", "Piste", "#F2A900", (1, 1, -2, -8), "formula single-seater race car", "open wheels, front and rear wings, sidepods, halo", "open cockpit"),
     "night_owl": ("Hulotte", "Piste", "#23305E", (2, 0, -2, 2), "wedge-shaped 1980s supercar", "sharp angular low body, side strakes, pop-up headlights, tall rear wing", DARK),
     "touring_s": ("Touring S", "Piste", "#4A90D9", (-3, 1, 2, 3), "touring race car", "four-door saloon lowered body, wide splitter, trunk wing", DARK),
     "drift_koi": ("Koï", "Piste", "#F25C54", (-2, 6, -4, 0), "drift coupe", "Japanese style two-door coupe, wide bolt-on fenders, large duckbill and wing", DARK),
@@ -117,7 +119,7 @@ def write():
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
         data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"], 2), "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
-        sources[ident] = {"prompt": BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}
+        sources[ident] = {"prompt": VIEW.get(ident, "") + BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}
     (ROOT / "Tools" / "assets" / "cars.json").write_text(json.dumps(sources, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     print(len(CARS), "voitures")
 

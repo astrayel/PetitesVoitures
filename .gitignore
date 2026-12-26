@@ -18,6 +18,15 @@ __pycache__/
 /Content/Sounds/
 /Content/Surfaces/
 
+# Packs Fab : Scripts/copy-packs.ps1.
+/Content/AbandonedFactory/
+/Content/CitySampleVehicles/
+/Content/ModernCityEnvironment01/
+/Content/OvergrownFactoryENV/
+/Content/RustyCarsFree/
+/Content/VehicleVarietyPack/
+/Content/weathered_concrete_barriers/
+
 # Installé par Scripts/setup-fsr.ps1.
 /Plugins/FSR/
 

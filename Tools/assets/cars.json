@@ -90,9 +90,9 @@
 		"seed": 42
 	},
 	"stiletto": {
-		"prompt": "a 1/10 scale RC le mans prototype, three-quarter view, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
+		"prompt": "three-quarter front view, camera at 45 degrees, whole side of the car visible, a 1/10 scale RC le mans prototype, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
-		"seed": 11
+		"seed": 42
 	},
 	"apex": {
 		"prompt": "a 1/10 scale RC GT race car, low wide grand tourer, long bonnet, swan neck rear wing, side exhausts, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
@@ -105,9 +105,9 @@
 		"seed": 42
 	},
 	"grid_one": {
-		"prompt": "a 1/10 scale RC formula single-seater race car, three-quarter view, open wheels, front and rear wings, sidepods, halo, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
+		"prompt": "three-quarter front view, camera at 45 degrees, whole side of the car visible, a 1/10 scale RC formula single-seater race car, open wheels, front and rear wings, sidepods, halo, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
-		"seed": 11
+		"seed": 7
 	},
 	"night_owl": {
 		"prompt": "a 1/10 scale RC wedge-shaped 1980s supercar, sharp angular low body, side strakes, pop-up headlights, tall rear wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
