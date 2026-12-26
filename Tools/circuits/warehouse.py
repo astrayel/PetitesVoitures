@@ -33,7 +33,8 @@ for z in (150, 180):
 for i, (x, y) in enumerate(((1500, 300), (2100, 690), (2700, 290), (3300, 690))):
     c.add("Depot_PaletteA_01", (x, y, 0), yaw=i * 20)
     c.add(BIG[i], (x, y, 21), yaw=i * 33, mass=3)
-for x, y in ((650, 1200), (650, 1800), (4400, 1190), (4400, 1790), (2470, 700)):
+# Fûts en bord d'allée, hors trajectoire.
+for x, y in ((650, 1360), (650, 1800), (4400, 1350), (4400, 1650), (2470, 700)):
     c.add(BIG[int(x + y) // 10 % 2], (x + 90, y, 0), mass=8)
 for i in range(6):
     c.add("Traffic_Cone", (1200 + i * 480, 640 - (i % 2) * 330, 0), 45, mass=0.7)
@@ -41,7 +42,7 @@ for i in range(6):
 for i in range(3):
     c.add(f"Container_{i + 1}", (900 + i * 1000, -350, 0), 270, yaw=90)
 c.add("Ware_Forklift", (4880, 1500, 0), yaw=5)
-c.add("Ware_ManualForklift", (300, 2820, 0), yaw=70, mass=30)
+c.add("Ware_ManualForklift", (110, 2820, 0), yaw=70, mass=30)
 c.add("Depot_PushcartA_01", (4800, 760, 0), yaw=30, mass=14)
 c.add("Depot_WaterTank01", (4850, 300, 0))
 for i, (x, y) in enumerate(((2470, 1040), (2470, 1960), (2470, 2560))):
