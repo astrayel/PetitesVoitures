@@ -1,7 +1,7 @@
 #include "Race/PVRoute.h"
 
 /** Pente (30 degrés) au-delà de laquelle un tronçon est un looping ou une rampe de lancement. */
-static constexpr double Steep = 0.5;
+static constexpr double LaunchSlope = 0.5;
 
 void FPVRoute::Build(const TArray<FVector>& Control)
 {
@@ -80,12 +80,12 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 
 float FPVRoute::Restart(float Distance) const
 {
-	// La plaque d'accélération d'un looping ou d'une rampe d'accélération, 140 cm avant, doit rester devant.
+	// La plaque d'accélération d'un looping ou d'une rampe, 140 cm avant, doit rester devant.
 	constexpr float RunUp = 260.f;
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{
-		Flat = FMath::Abs(Direction(Back).Z) > Steep ? 0.f : Flat + Step;
+		Flat = FMath::Abs(Direction(Back).Z) > LaunchSlope ? 0.f : Flat + Step;
 		if (Flat >= RunUp + 2.f * Step)
 		{
 			return Back + Step;
@@ -129,7 +129,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
 		// Une bosse, un looping se passent à fond : seuls comptent les virages qui les précèdent.
-		bLaunch = FMath::Abs(Route.Direction(Here + Ahead).Z) > Steep;
+		bLaunch = FMath::Abs(Route.Direction(Here + Ahead).Z) > LaunchSlope;
 		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
