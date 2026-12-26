@@ -1,6 +1,6 @@
-"""Installe et démarre ComfyUI (étape « meshes ») sur une machine Colab. Relançable. Appelé par Scripts/colab-meshes.sh.
+"""Installe et démarre ComfyUI (étape « meshes ») dans le dossier courant d'une machine louée. Relançable. Appelé par Scripts/cloud-meshes.sh.
 
-    python colab_server.py v0.50.0
+    python cloud_server.py v0.50.0
 """
 import json
 import subprocess
@@ -12,7 +12,8 @@ from pathlib import Path
 
 from comfy_client import DEFAULT_SERVER
 
-ROOT = Path("/content/ComfyUI")
+ROOT = Path.cwd() / "ComfyUI"
+LOG = Path.cwd() / "comfy.log"
 # Extension chargée par ComfyUI. Mesuré sur T4, torch 2.14.1+cu130 : les systèmes linéaires par lots de MAGMA (dépliage UV) y plantent.
 CUSOLVER = """import torch
 
@@ -41,19 +42,19 @@ def fetch(model):
 def main():
     if not ROOT.exists():
         subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "-q", "--depth", "1", "--branch", sys.argv[1], "https://github.com/Comfy-Org/ComfyUI.git", ROOT], check=True)
-        # Le torch CUDA de Colab satisfait déjà les dépendances : il n'est pas remplacé.
-        subprocess.run(["uv", "pip", "install", "-q", "--system", "-r", ROOT / "requirements.txt"], check=True)
+        # Le torch CUDA de la machine satisfait déjà les dépendances : il n'est pas remplacé.
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "-r", ROOT / "requirements.txt"], check=True)
     (ROOT / "custom_nodes" / "cusolver.py").write_text(CUSOLVER)
     models = json.loads(Path(__file__).with_name("models.json").read_text(encoding="utf-8"))["meshes"]
     with ThreadPoolExecutor() as pool:
         list(pool.map(fetch, models))
     if not ready():
-        with open("/content/comfy.log", "w") as log:
+        with LOG.open("w") as log:
             server = subprocess.Popen([sys.executable, "main.py", "--listen", "127.0.0.1", "--port", DEFAULT_SERVER.rsplit(":", 1)[1],
                                        "--disable-auto-launch", "--disable-api-nodes"], cwd=ROOT, stdout=log, stderr=log, start_new_session=True)
         while not ready():
             if server.poll() is not None:
-                raise SystemExit(Path("/content/comfy.log").read_text()[-4000:])
+                raise SystemExit(LOG.read_text()[-4000:])
             time.sleep(2)
 
 
