@@ -28,6 +28,7 @@ def save(item, file, exporter, options=None):
 options = unreal.FbxExportOption()
 options.set_editor_properties({"collision": False, "level_of_detail": False})
 slots = {}
+registry = unreal.AssetRegistryHelpers.get_asset_registry()
 for base in cars.BASES.values():
     for path in base["meshes"] + base.get("wheels", []):
         mesh = unreal.EditorAssetLibrary.load_asset(f"/Game/{path}")
@@ -42,9 +43,10 @@ for base in cars.BASES.values():
                 continue
             slots[material.get_name()] = label
             if base.get("skin") and base["skin"] in material.get_name():
-                for picture in unreal.MaterialEditingLibrary.get_used_textures(material.get_base_material()):
-                    role = next((ROLES[key] for key in ROLES if key in picture.get_name()), None)
-                    if role:
-                        save(picture, TARGET / material.get_name() / f"{role}.png", unreal.TextureExporterPNG())
+                # Sans rendu, un matériau ne sait pas dire ses textures : l'inventaire du projet les connaît.
+                for package in registry.get_dependencies(material.get_outermost().get_name(), unreal.AssetRegistryDependencyOptions()) or []:
+                    role = next((ROLES[key] for key in ROLES if key in str(package)), None)
+                    if role and str(package).startswith("/Game/"):
+                        save(unreal.EditorAssetLibrary.load_asset(str(package)), TARGET / material.get_name() / f"{role}.png", unreal.TextureExporterPNG())
 (TARGET / "slots.json").write_text(json.dumps(slots, indent="\t"))
 unreal.log("PV bases extraites")

@@ -116,6 +116,12 @@ def convert(ident, base):
     shells.open_arches(item, fit, lambda loop, _: loop.face.material_index in keep)
     if skins:
         shells.textures(ident, skins[0], {role: SOURCE / name(skins[0]) / f"{role}.png" for role in ("color", "arm", "normal")}, base["hue"])
+        # L'image accompagne le maillage, pour les vignettes.
+        look = item.data.materials[order.index("skin")]
+        look.use_nodes = True
+        picture = look.node_tree.nodes.new("ShaderNodeTexImage")
+        picture.image = bpy.data.images.load(str(prepare.SOURCES / "textures" / ident / "color.png"))
+        look.node_tree.links.new(picture.outputs["Color"], look.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
     prepare.export(item, ident, "ready_cars", keep=[key for key in order if key != "skin"])
     print("PRET", ident, fit, flush=True)
     return fit
