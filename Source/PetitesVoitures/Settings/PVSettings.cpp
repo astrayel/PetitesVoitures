@@ -2,6 +2,7 @@
 
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProcess.h"
+#include "Scalability.h"
 
 namespace
 {
@@ -68,6 +69,8 @@ void UPVSettings::ApplyNonResolutionSettings()
 		SetReflectionQuality(2);
 	}
 	Super::ApplyNonResolutionSettings();
+	// Le moteur ne le fait pas au lancement : il s'en tient aux niveaux du dernier enregistrement.
+	Scalability::SetQualityLevels(ScalabilityQuality);
 	const bool bFsr = Upscaler == EPVUpscaler::Fsr;
 	SetConsole(TEXT("r.FidelityFX.FSR.Enabled"), bFsr);
 	SetConsole(TEXT("r.FidelityFX.FI.Enabled"), bFsr && bFrameGeneration);
