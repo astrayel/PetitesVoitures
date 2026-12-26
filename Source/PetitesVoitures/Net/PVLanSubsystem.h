@@ -15,6 +15,8 @@ public:
 
 	/** Serveur : annonce la partie. Client autonome lancé avec -PVLanJoin : cherche une partie et la rejoint. */
 	void AdvertiseOrFind();
+	/** -PVBroadcast : spectateur sans pilote dont l'image est diffusée à une adresse web (Scripts/broadcast.ps1). */
+	static bool IsBroadcast();
 	/** Done est appelé à la fin de la recherche, réussie ou non. */
 	void Find(TFunction<void()> Done = nullptr);
 	bool Join(int32 Index);

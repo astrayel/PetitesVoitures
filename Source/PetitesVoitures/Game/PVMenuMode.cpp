@@ -5,6 +5,7 @@
 #include "Circuit/PVCircuit.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Net/PVLanSubsystem.h"
 #include "Settings/PVSettings.h"
 #include "UI/PVHud.h"
 #include "Vehicle/PVCar.h"
@@ -41,6 +42,7 @@ void APVMenuMode::StartPlay()
 	Lens->PostProcessSettings.DepthOfFieldFstop = 5.6f;
 	ShowCar();
 	RestartPlayer(GetWorld()->GetFirstPlayerController());
+	GetGameInstance()->GetSubsystem<UPVLanSubsystem>()->AdvertiseOrFind();
 }
 
 void APVMenuMode::RestartPlayer(AController* NewPlayer)

@@ -11,6 +11,7 @@
 		{ "Name": "OnlineSubsystemNull", "Enabled": true },
 		{ "Name": "OnlineSubsystemUtils", "Enabled": true },
 		{ "Name": "FSR", "Enabled": true, "Optional": true },
+		{ "Name": "PixelStreaming2", "Enabled": true, "PlatformAllowList": [ "Win64" ], "TargetDenyList": [ "Server" ] },
 		{ "Name": "AndroidFileServer", "Enabled": false }
 	]
 }
