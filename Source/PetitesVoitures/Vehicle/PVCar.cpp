@@ -10,6 +10,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -211,6 +212,11 @@ void APVCar::Tick(float DeltaTime)
 	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
 	{
 		Progress.Update(Circuit->GetRoute(), GetActorLocation());
+		if (FMath::Abs(Progress.Total - StuckAt) > 60.)
+		{
+			StuckAt = Progress.Total;
+			StuckSince = GetWorld()->GetTimeSeconds();
+		}
 	}
 	if (Sim)
 	{
@@ -285,8 +291,21 @@ void APVCar::Recover()
 		return;
 	}
 	NextRecover = Now + 2.;
+	StuckSince = Now;
 	const FPVRoute& Route = Circuit->GetRoute();
-	const float Here = float(Progress.Total);
+	float Here = float(Progress.Total);
+	const auto IsTaken = [&]
+	{
+		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
+		{
+			if (*It != this && FVector::Dist(It->GetActorLocation(), Route.At(Here)) < 45.) { return true; }
+		}
+		return false;
+	};
+	for (int32 Try = 0; Try < 12 && IsTaken(); ++Try)
+	{
+		Here -= 50.f;
+	}
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);

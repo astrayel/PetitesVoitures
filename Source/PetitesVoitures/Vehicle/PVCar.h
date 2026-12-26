@@ -28,6 +28,8 @@ public:
 
 	/** Serveur : voiture et réglages, avant la fin de l'apparition. */
 	void SetLoadout(const FPVLoadout& Value) { Loadout = Value; }
+	/** Durée sans avancer ni reculer sur le circuit. */
+	double GetStuckTime() const { return GetWorld()->GetTimeSeconds() - StuckSince; }
 	const FColor& GetPaint() const { return Paint; }
 	const FPVLoadout& GetLoadout() const { return Loadout; }
 	/** Applique Loadout : carrosserie, roues, peinture, physique. */
@@ -67,6 +69,8 @@ private:
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
+	double StuckAt = 0.;
+	double StuckSince = 0.;
 	bool bLookBack = false;
 	int32 CameraView = 0;
 	FColor Paint;
