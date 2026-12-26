@@ -1,0 +1,54 @@
+"""Installe et démarre ComfyUI (étape « meshes ») sur une machine Colab. Relançable. Appelé par Scripts/colab-meshes.sh.
+
+    python colab_server.py v0.50.0
+"""
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from comfy_client import DEFAULT_SERVER
+
+ROOT = Path("/content/ComfyUI")
+
+
+def ready():
+    try:
+        return urllib.request.urlopen(f"{DEFAULT_SERVER}/api/system_stats", timeout=5).status == 200
+    except OSError:
+        return False
+
+
+def fetch(model):
+    repo, path = model.split("/", 1)
+    target = ROOT / "models" / path
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = f"{target}.part"
+        subprocess.run(["curl", "-sSfL", "--retry", "5", "-o", part, f"https://huggingface.co/Comfy-Org/{repo}/resolve/main/{path}"], check=True)
+        Path(part).rename(target)
+
+
+def main():
+    if not ROOT.exists():
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", sys.argv[1], "https://github.com/Comfy-Org/ComfyUI.git", ROOT], check=True)
+        # Le torch CUDA de Colab satisfait déjà les dépendances : il n'est pas remplacé.
+        subprocess.run(["uv", "pip", "install", "-q", "--system", "-r", ROOT / "requirements.txt"], check=True)
+    models = json.loads(Path(__file__).with_name("models.json").read_text(encoding="utf-8"))["meshes"]
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(fetch, models))
+    if not ready():
+        with open("/content/comfy.log", "w") as log:
+            server = subprocess.Popen([sys.executable, "main.py", "--listen", "127.0.0.1", "--port", DEFAULT_SERVER.rsplit(":", 1)[1],
+                                       "--disable-auto-launch", "--disable-api-nodes"], cwd=ROOT, stdout=log, stderr=log, start_new_session=True)
+        while not ready():
+            if server.poll() is not None:
+                raise SystemExit(Path("/content/comfy.log").read_text()[-4000:])
+            time.sleep(2)
+
+
+if __name__ == "__main__":
+    main()
