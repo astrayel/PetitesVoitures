@@ -96,6 +96,8 @@ private:
 	float WheelSpeed[4] = {};
 	float WheelAngle[4] = {};
 	float Suspension[4] = {};
+	float SuspensionShown = 0.f;
+	float SteerShown = 0.f;
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;

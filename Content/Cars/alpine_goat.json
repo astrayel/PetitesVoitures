@@ -2,7 +2,9 @@
 	"name": "Chamois",
 	"class": "Rallye",
 	"shell": "alpine_goat",
-	"shellHeight": -1.63,
+	"shellHeight": -1.13,
+	"suspensionShown": 0,
+	"steerShown": 24,
 	"wheel": "wheel_rally",
 	"wheelWidth": 3.37,
 	"paint": {
@@ -25,6 +27,6 @@
 		"maxSteer": 30,
 		"frontDrive": 0.5,
 		"mass": 1.84,
-		"brakeForce": 2944
+		"brakeForce": 2374
 	}
 }

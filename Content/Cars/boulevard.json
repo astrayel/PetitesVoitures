@@ -2,7 +2,9 @@
 	"name": "Boulevard",
 	"class": "Rétro",
 	"shell": "boulevard",
-	"shellHeight": -1.57,
+	"shellHeight": -1.07,
+	"suspensionShown": 0,
+	"steerShown": 24,
 	"wheel": "wheel_retro",
 	"wheelWidth": 2.35,
 	"paint": {
@@ -25,6 +27,6 @@
 		"maxSteer": 32,
 		"frontDrive": 0.1,
 		"mass": 1.9,
-		"brakeForce": 3200
+		"brakeForce": 2588
 	}
 }

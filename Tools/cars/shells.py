@@ -147,6 +147,32 @@ def textures(name, material):
         picture.save(filepath=str(folder / f"{role}.png"))
 
 
+def open_arches(item, fit):
+    """Repousse la caisse hors du volume balayé par les roues, braquées et suspension comprimée : autour du pneu, ou vers l'intérieur si c'est plus court. En cm."""
+    places = np.empty(len(item.data.vertices) * 3)
+    item.data.vertices.foreach_get("co", places)
+    places = places.reshape(-1, 3) * 100
+    radius, gap, soft = fit["wheelRadius"], 0.3, 1.0
+    for front in (1, -1):
+        for side in (1, -1):
+            x, y = places[:, 0] - front * fit["halfWheelBase"], places[:, 1] * side - fit["halfTrack"]
+            low = np.clip(places[:, 2], -cars.RIDE, cars.BUMP)
+            z = places[:, 2] - low
+            reach = np.hypot(x, z)
+            half = fit["wheelWidth"] / 2 + gap + (np.minimum(np.abs(x), radius) * math.tan(math.radians(cars.LOCK)) if front > 0 else 0)
+            wall = radius + gap
+            into = (reach < wall) & (np.abs(y) < half)
+            inward = into & (y < 0) & (y + half < wall - reach)
+            places[inward, 1] = side * (fit["halfTrack"] - half - 0.1 * (y + half))[inward]
+            # Tout l'anneau se resserre vers l'extérieur : l'aile garde son épaisseur et se raccorde sans pli.
+            weight = np.clip((half + soft - np.abs(y)) / soft, 0, 1) * ~inward * (reach < wall + soft)
+            grown = 1 + weight * ((wall + soft * (reach / (wall + soft)) ** 3) / np.maximum(reach, 0.05) - 1)
+            places[:, 0] = front * fit["halfWheelBase"] + x * grown
+            places[:, 2] = low + z * grown
+    item.data.vertices.foreach_set("co", (places / 100).ravel())
+    item.data.update()
+
+
 def shell(name, length, source, nose_right, turn=0):
     item = prepare.merge(source)
     prepare.level(item)
@@ -198,6 +224,8 @@ def shell(name, length, source, nose_right, turn=0):
         fit.update(wheelRadius=round(radius * length, 2), halfWheelBase=round((wheels[0][0] - wheels[1][0]) / 2 * length, 2),
                    halfTrack=round((inner + outer) / 2 * length, 2), wheelWidth=round((outer - inner) * length, 2))
     item.data.transform(Matrix.Scale(length / 100, 4) @ Matrix.Translation((-middle, 0, -radius)))
+    if found:
+        open_arches(item, fit)
     textures(name, item.data.materials[0])
     prepare.export(item, name, "ready_cars")
     print("PRET" if found else "SANS ROUES", name, fit, flush=True)

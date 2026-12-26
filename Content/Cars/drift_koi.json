@@ -2,7 +2,9 @@
 	"name": "Koï",
 	"class": "Piste",
 	"shell": "drift_koi",
-	"shellHeight": -1.55,
+	"shellHeight": -1.05,
+	"suspensionShown": 0,
+	"steerShown": 24,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.57,
 	"paint": {
@@ -26,6 +28,6 @@
 		"maxSteer": 26,
 		"frontDrive": 0.0,
 		"mass": 1.8,
-		"brakeForce": 3200
+		"brakeForce": 2560
 	}
 }

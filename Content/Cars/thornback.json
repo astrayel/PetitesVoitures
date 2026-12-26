@@ -2,7 +2,9 @@
 	"name": "Thornback",
 	"class": "Buggy",
 	"shell": "thornback",
-	"shellHeight": -2.16,
+	"shellHeight": -1.66,
+	"suspensionShown": 0.46,
+	"steerShown": 24,
 	"wheel": "wheel_knobby",
 	"wheelWidth": 3.35,
 	"paint": {
@@ -25,6 +27,6 @@
 		"maxSteer": 29,
 		"frontDrive": 0.4,
 		"mass": 2.0,
-		"brakeForce": 3200
+		"brakeForce": 2671
 	}
 }

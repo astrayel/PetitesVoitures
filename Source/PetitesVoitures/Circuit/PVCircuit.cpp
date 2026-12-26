@@ -229,7 +229,9 @@ FTransform APVCircuit::GetGridSlot(int32 Slot, double& OutTotal) const
 	{
 		return FTransform(FVector(0., Slot * 40., 15.));
 	}
-	const FVector Forward = Route.Direction(float(OutTotal));
-	const FVector Side = FVector::UpVector ^ Forward;
-	return FTransform(Forward.Rotation(), Route.At(float(OutTotal)) + Side * (Slot % 2 ? 22. : -22.) + FVector(0., 0., 12.));
+	// Toute la grille dans l'axe de la ligne de départ ; kit.py place celle-ci au bout d'une ligne droite. La trajectoire donne la hauteur.
+	const FVector Here = Route.At(float(OutTotal));
+	const FVector Axis = Data.Arena ? Route.Direction(float(OutTotal)) : (Route.At(60.f) - Route.At(-440.f)).GetSafeNormal2D();
+	const FVector Centre = Data.Arena ? Here : FVector(FVector2D(Route.At(0.f) + Axis * OutTotal), Here.Z);
+	return FTransform(Axis.Rotation(), Centre + (FVector::UpVector ^ Axis) * (Slot % 2 ? 22. : -22.) + FVector(0., 0., 12.));
 }

@@ -12,7 +12,7 @@ namespace
 	struct FSample
 	{
 		FVector At, Ahead, Right;
-		/** Bord gauche puis droit : point au sol, distance à l'axe, et présence d'un boudin (un mur en tient lieu). */
+		/** Bord gauche puis droit : point au sol, distance à l'axe, et présence d'une bande (un mur en tient lieu). */
 		FVector Edge[2];
 		float Reach[2] = { 0.f, 0.f };
 		bool bOpen[2] = { false, false };
@@ -49,7 +49,7 @@ namespace
 					if (FMath::Abs(Gap.Z) < Storey && FMath::Abs(Gap | Here.Ahead) < Stride && Across > 40. && Across < Reach * 2. && FMath::Abs(Other.Ahead | Here.Ahead) > 0.7)
 					{
 						Reach = Across * 0.5;
-						// Un seul des deux pose le boudin mitoyen.
+						// Un seul des deux peint la bande mitoyenne.
 						bShared = &Other < &Here;
 					}
 				}
@@ -92,9 +92,11 @@ namespace
 		Piece.Solid = bSolid;
 	}
 
-	void Kerbs(TArray<FPVPiece>& Out, const TArray<FSample>& Track, float Half, bool bNight)
+	/** Bande peinte à plat, sans épaisseur sensible ni collision : on la franchit sans la sentir. */
+	void Lines(TArray<FPVPiece>& Out, const UWorld& World, const TArray<FSample>& Track, float Half, bool bNight)
 	{
-		const double Thick = Half < 100.f ? 5. : 8.;
+		const double Wide = Half < 100.f ? 9. : 14.;
+		constexpr int32 Parts = 2;
 		for (int32 i = 0; i < Track.Num(); ++i)
 		{
 			const FSample& A = Track[i];
@@ -102,17 +104,30 @@ namespace
 			for (const int32 Side : { 0, 1 })
 			{
 				const FVector Span = B.Edge[Side] - A.Edge[Side];
-				const double Length = Span.Size();
-				if (A.bOpen[Side] && B.bOpen[Side] && Length > 5. && Length < Stride * 2.5 && (Span | A.Ahead) > 0.)
+				if (!A.bOpen[Side] || !B.bOpen[Side] || Span.Size() < 5. || Span.Size() > Stride * 2.5 || (Span | A.Ahead) <= 0.)
 				{
-					Put(Out, TEXT("Cylinder"), i / 2 % 2 ? TEXT("Plastic_White") : bNight ? TEXT("Neon_Red") : TEXT("Plastic_Red"),
-						(A.Edge[Side] + B.Edge[Side]) * 0.5 + FVector(0., 0., Thick * 0.35), FRotationMatrix::MakeFromZ(Span).ToQuat(), FVector(Thick, Thick, Length + 1.), true);
+					continue;
+				}
+				// Des morceaux courts épousent le relief que la corde d'un tronçon entier traverserait.
+				FVector From = A.Edge[Side];
+				for (int32 k = 1; k <= Parts; ++k)
+				{
+					FHitResult Ground;
+					FVector To = A.Edge[Side] + Span * (double(k) / Parts);
+					if (Hit(World, To + FVector(0., 0., 15.), To - FVector(0., 0., 30.), Ground))
+					{
+						To = Ground.ImpactPoint;
+					}
+					const FVector Along = To - From;
+					Put(Out, TEXT("Box"), i / 2 % 2 ? TEXT("Plastic_White") : bNight ? TEXT("Neon_Red") : TEXT("Plastic_Red"), (From + To) * 0.5,
+						FRotationMatrix::MakeFromXZ(Along, FVector::UpVector).ToQuat(), FVector(Along.Size() + 1., Wide, 1.2), false);
+					From = To;
 				}
 			}
 		}
 	}
 
-	/** Chevrons à l'extérieur des virages marqués, face aux voitures qui arrivent. */
+	/** Chevrons à l'extérieur des virages marqués, face aux voitures qui arrivent ; hissés sur des pieds, au-dessus de celles qui sortent. */
 	void Boards(TArray<FPVPiece>& Out, const TArray<FSample>& Track)
 	{
 		const int32 Count = Track.Num(), Look = FMath::RoundToInt32(300.f / Stride);
@@ -137,8 +152,12 @@ namespace
 				}
 				const FVector Foot = Here.Edge[Side] + Here.Right * ((Side ? 1. : -1.) * (bWall ? -5. : 14.));
 				const FQuat Facing = FRotationMatrix::MakeFromX((Entry - Foot).GetSafeNormal2D()).ToQuat();
-				const FVector Middle = Foot + FVector(0., 0., 25.);
-				Put(Out, TEXT("Box"), TEXT("Plastic_Black"), Middle, Facing, FVector(3., 46., 32.), !bWall);
+				const FVector Middle = Foot + FVector(0., 0., 50.);
+				Put(Out, TEXT("Box"), TEXT("Plastic_Black"), Middle, Facing, FVector(3., 46., 32.), false);
+				for (const double Shift : { -18., 18. })
+				{
+					Put(Out, TEXT("Cylinder"), TEXT("Plastic_White"), Foot + Facing.RotateVector(FVector(-2., Shift, 25.)), Facing, FVector(1.5, 1.5, 50.), false);
+				}
 				// Le panneau regarde la voiture : sa droite est la gauche du pilote.
 				const double Point = Turn > 0. ? -1. : 1.;
 				for (const double Shift : { -10., 10. })
@@ -214,7 +233,7 @@ TArray<FPVPiece> PVTrackside::Mark(const UWorld& World, const FPVRoute& Route, c
 	const TArray<FSample> Track = Survey(World, Route, Half > 0.f ? Half : 50.f);
 	if (Half > 0.f)
 	{
-		Kerbs(Out, Track, Half, Data.NightGlow > 0.f);
+		Lines(Out, World, Track, Half, Data.NightGlow > 0.f);
 		Boards(Out, Track);
 	}
 	Gate(Out, World, Track[0]);

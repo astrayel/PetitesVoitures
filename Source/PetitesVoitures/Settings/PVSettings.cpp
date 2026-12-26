@@ -48,7 +48,7 @@ void UPVSettings::SetToDefaults()
 	MasterVolume = Defaults->MasterVolume;
 	EffectsVolume = Defaults->EffectsVolume;
 	MusicVolume = Defaults->MusicVolume;
-	SteeringGain = Defaults->SteeringGain;
+	SteeringScale = Defaults->SteeringScale;
 	Upscaler = Defaults->Upscaler;
 	RenderScale = Defaults->RenderScale;
 	bFrameGeneration = false;

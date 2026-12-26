@@ -136,6 +136,8 @@ void APVCar::Dress()
 		return;
 	}
 	Stock = Loadout.Tune(Data.Chassis);
+	SuspensionShown = Data.SuspensionShown;
+	SteerShown = Data.SteerShown;
 	UpdateChassis();
 	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
 
@@ -361,8 +363,8 @@ void APVCar::PlaceWheels(float DeltaTime)
 	for (int32 i = 0; i < Wheels.Num(); ++i)
 	{
 		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(WheelSpeed[i] / Chassis.WheelRadius) * DeltaTime, 360.f);
-		const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * Suspension[i];
-		const float Yaw = i < 2 ? Steer * Chassis.MaxSteer : 0.f;
+		const FVector Location = PVVehicleModel::WheelAnchor(Chassis, i) - FVector::UpVector * FMath::Max(Suspension[i], SuspensionShown);
+		const float Yaw = i < 2 ? FMath::Clamp(Steer * Chassis.MaxSteer, -SteerShown, SteerShown) : 0.f;
 		// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
 		const bool bTurned = bModelledWheels && (i & 1);
 		Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Yaw + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
@@ -537,7 +539,7 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 			// Zone morte, puis courbe douce au centre du stick ; une touche vaut toujours 1.
 			const float Raw = Value.Get<float>();
 			const float Push = FMath::Clamp((FMath::Abs(Raw) - 0.12f) / 0.85f, 0.f, 1.f);
-			Controls.Steer = FMath::Sign(Raw) * Push * Push * Settings->SteeringGain;
+			Controls.Steer = FMath::Sign(Raw) * Push * FMath::Sqrt(Push) * Settings->SteeringScale;
 		});
 	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
 		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });

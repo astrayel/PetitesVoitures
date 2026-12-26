@@ -2,7 +2,9 @@
 	"name": "Fusée 51",
 	"class": "Fantaisie",
 	"shell": "rocket",
-	"shellHeight": -2.04,
+	"shellHeight": -1.54,
+	"suspensionShown": 0.34,
+	"steerShown": 24,
 	"wheel": "wheel_toy",
 	"wheelWidth": 3.26,
 	"paint": {
@@ -25,6 +27,6 @@
 		"maxSteer": 31,
 		"frontDrive": 0.4,
 		"mass": 1.805,
-		"brakeForce": 3040
+		"brakeForce": 2513
 	}
 }

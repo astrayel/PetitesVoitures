@@ -2,7 +2,9 @@
 	"name": "Ridgeback",
 	"class": "Buggy",
 	"shell": "ridgeback",
-	"shellHeight": -2.16,
+	"shellHeight": -1.66,
+	"suspensionShown": 0.46,
+	"steerShown": 24,
 	"wheel": "wheel_knobby",
 	"wheelWidth": 3.15,
 	"paint": {
@@ -25,6 +27,6 @@
 		"maxSteer": 29,
 		"frontDrive": 0.4,
 		"mass": 2.16,
-		"brakeForce": 3456
+		"brakeForce": 2828
 	}
 }

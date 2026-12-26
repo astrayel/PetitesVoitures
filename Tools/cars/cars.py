@@ -28,6 +28,9 @@ CLASSES = {
 }
 MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
 
+# Passages de roue, cm et degrés : caisse relevée au repos, montée de la roue au-dessus du moyeu d'origine, braquage. PVCar.cpp borne l'affichage de même.
+RIDE, BUMP, LOCK = 0.5, 1.2, 24
+
 # Tirage à changer quand l'image par défaut ne convient pas.
 SEEDS = {"touring_s": 7, "sneaker_gt": 11, "grid_one": 7, "hearse": 43}
 # Images sorties de face au premier tirage.
@@ -110,7 +113,7 @@ def write():
         base = dict(CLASSES[kind])
         width, _, wheel = (base.pop(key) for key in ("width", "length", "wheel"))
         base.update(mass=round(MASS[kind] * (1 + mass / 100), 3), topSpeed=round(base["topSpeed"] * (1 + speed / 100)),
-                    engineForce=round(base["engineForce"] * (1 + pull / 100) * (1 + mass / 100)), brakeForce=round(3200 * (1 + mass / 100)),
+                    engineForce=round(base["engineForce"] * (1 + pull / 100) * (1 + mass / 100)), brakeForce=round(base["engineForce"] * 1.15 * (1 + pull / 100) * (1 + mass / 100)),
                     springStiffness=round(base["springStiffness"] * (1 + mass / 100), 1), springDamping=round(base["springDamping"] * (1 + mass / 100), 2),
                     gripFront=round(base["gripFront"] * (1 + grip / 100), 3), gripRear=round(base["gripRear"] * (1 + grip / 100), 3))
         # Mesures du modèle, écrites par shells.py : les roues tombent dans leurs passages.
@@ -118,7 +121,8 @@ def write():
         base.update({key: fit[key] for key in ("wheelRadius", "halfWheelBase", "halfTrack") if key in fit})
         sag = base["mass"] * 980 / (4 * base["springStiffness"])
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
-        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"], 2), "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
+        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + RIDE, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - RIDE - BUMP), 2), "steerShown": LOCK,
+                "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         sources[ident] = {"prompt": VIEW.get(ident, "") + BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}
     (ROOT / "Tools" / "assets" / "cars.json").write_text(json.dumps(sources, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
