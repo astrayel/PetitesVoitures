@@ -4,7 +4,7 @@ import random
 from kit import Circuit, rounded
 
 W, D, H = 5000, 3400, 900
-c = Circuit("L'entrepôt", laps=3, sun=(-32, 100), sun_lux=9000, max_offset=300, ambience="amb_site")
+c = Circuit("L'entrepôt", laps=3, sun=(-32, 100), sun_lux=9000, max_offset=420, ambience="amb_site")
 c.room(0, 0, W, D, H, "Corrugated", "Hangar_Floor", ceiling="Steel_Dark", openings={"S": [(at, 380, 0, 400) for at in (900, 1900, 2900, 3900)]}, skirting="Rubber")
 c.box(-2000, -3000, W + 2000, -14, -14, -4, "Asphalt")
 pick = random.Random(4)
