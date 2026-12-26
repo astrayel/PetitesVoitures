@@ -159,7 +159,7 @@ void APVCar::Dress()
 	{
 		bModelledWheels &= Fit(Component, Wheel, [&](const FVector& Size) { return FVector(2.f * Chassis.WheelRadius, Data.WheelWidth, 2.f * Chassis.WheelRadius) / Size; });
 	}
-	if (Fit(Shell, Data.Shell, [&](const FVector& Size) { return FVector(Data.Length / Size.X); }))
+	if (Fit(Shell, Data.Shell, [](const FVector&) { return FVector::OneVector; }))
 	{
 		Shell->SetRelativeLocation(FVector(0.f, 0.f, Data.ShellHeight));
 	}
@@ -453,7 +453,7 @@ void APVCar::Recover()
 	const APVRace* Race = GetWorld()->GetGameState<APVRace>();
 	// En arène la progression n'est pas suivie : point de la boucle le plus proche.
 	float Here = Race && IsArenaMode(Race->Mode) ? Route.Locate(GetActorLocation(), 0.f, Route.GetLength() * 0.5f) : float(Progress.Total);
-	UE_LOG(LogPV, Display, TEXT("PVSAUVE ici=%.0f %s ecart=%.0f immobile=%.0f"), FMath::Wrap(Here, 0.f, Route.GetLength()), *GetActorLocation().ToCompactString(), Progress.Offset, GetStuckTime());
+	UE_LOG(LogPV, Display, TEXT("PVSAUVE ici=%.0f %s ecart=%.0f immobile=%.0f %s"), FMath::Wrap(Here, 0.f, Route.GetLength()), *GetActorLocation().ToCompactString(), Progress.Offset, GetStuckTime(), GetPlayerState() ? *GetPlayerState()->GetPlayerName() : TEXT("?"));
 	const auto IsTaken = [&]
 	{
 		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)

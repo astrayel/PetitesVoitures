@@ -21,8 +21,30 @@ import prepare
 FIT = HERE / "fit.json"
 
 
+def painted(colors):
+    """Le vert des panneaux, que M_Car remplace par la peinture du joueur ; pas son reflet sur les pneus."""
+    return (colors[..., 1] > 1.3 * np.maximum(colors[..., 0], colors[..., 2])) & (colors[..., 1] > 0.2)
+
+
+def base_color(item):
+    """Couleur de la carrosserie en tout (u, v), réduite à une image de 512 points de côté environ."""
+    picture = picture_of(item.data.materials[0], "Base Color")
+    pixels = np.empty(len(picture.pixels), np.float32)
+    picture.pixels.foreach_get(pixels)
+    step = max(1, picture.size[0] // 512)
+    pixels = pixels.reshape(picture.size[1], picture.size[0], -1)[::step, ::step, :3]
+    height, width = pixels.shape[:2]
+    return lambda uv: pixels[(uv[..., 1] % 1 * height).astype(int) % height, (uv[..., 0] % 1 * width).astype(int) % width]
+
+
+def coordinates(item):
+    uvs = np.empty(len(item.data.loops) * 2, np.float32)
+    item.data.uv_layers.active.uv.foreach_get("vector", uvs)
+    return uvs.reshape(-1, 2)
+
+
 def samples(item, count=60000):
-    """Points de surface et normales, tirés au prorata des aires."""
+    """Points de surface, normales et (u, v), tirés au prorata des aires."""
     mesh = item.data
     mesh.calc_loop_triangles()
     vertices, corners = np.empty(len(mesh.vertices) * 3), np.empty(len(mesh.loop_triangles) * 3, int)
@@ -31,11 +53,15 @@ def samples(item, count=60000):
     faces = vertices.reshape(-1, 3)[corners.reshape(-1, 3)]
     normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
     areas = np.linalg.norm(normals, axis=1)
+    loops = np.empty(len(mesh.loop_triangles) * 3, int)
+    mesh.loop_triangles.foreach_get("loops", loops)
+    uvs = coordinates(item)[loops.reshape(-1, 3)]
     random = np.random.default_rng(1)
     pick = random.choice(len(faces), count, p=areas / areas.sum())
     u, v = random.random((2, count, 1))
     u, v = np.where(u + v > 1, 1 - u, u), np.where(u + v > 1, 1 - v, v)
-    return faces[pick, 0] + u * (faces[pick, 1] - faces[pick, 0]) + v * (faces[pick, 2] - faces[pick, 0]), normals[pick] / areas[pick, None]
+    at = lambda corners: corners[pick, 0] + u * (corners[pick, 1] - corners[pick, 0]) + v * (corners[pick, 2] - corners[pick, 0])
+    return at(faces), normals[pick] / areas[pick, None], at(uvs)
 
 
 def axle(points, normals, front, side=0):
@@ -57,14 +83,15 @@ def hub(points, normals, wheel, front, side):
     x, r, votes, tread = axle(points, normals, front, side)
     if votes < 120 or abs(x - wheel[0]) > 0.08 or not 0.75 < r / wheel[1] < 1.33:
         x, r = wheel[:2]
-    # Le flanc intérieur : on avance vers la caisse tant que des points font le tour du pneu.
+    # Le flanc intérieur : on avance vers la caisse tant que des points font le demi-tour du bas du pneu, que rien d'autre n'occupe.
     dx, dz, y = points[:, 0] - x, points[:, 2] - r, points[:, 1] * side
     reach = np.hypot(dx, dz)
-    ring = (reach > r * 0.72) & (reach < r * 1.12)
-    around = lambda low: len(np.unique((np.arctan2(dz, dx)[ring & (y > low) & (y < low + 0.016)] * 12 / np.pi).astype(int))) / 23
-    steps = np.arange(np.percentile(y[ring], 99) - 0.016, 0.05, -0.004)
+    ring = (dz < 0) & (reach > r * 0.72) & (reach < r * 1.12)
+    around = lambda low: len(np.unique((np.arctan2(dz, dx)[ring & (y > low) & (y < low + 0.016)] * 12 / np.pi).astype(int))) / 12
+    edge = np.percentile(y[ring], 99)
+    steps = np.arange(edge - 0.016, 0.55 * edge, -0.004)
     full = [low for low in steps if around(low) > 0.7]
-    return x, r, float(min(full, default=np.percentile(wheel[3][:, 1] * side, 60))), side
+    return x, r, float(min(full, default=0.7 * edge)), side
 
 
 def islands(mesh):
@@ -84,53 +111,70 @@ def islands(mesh):
         yield part
 
 
+def picture_of(material, pin):
+    """Image branchée sur une entrée du matériau, au travers des nœuds intermédiaires."""
+    pin = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs[pin]
+    while pin.links:
+        node = pin.links[0].from_node
+        if node.type == "TEX_IMAGE":
+            return node.image
+        pin = next((i for i in node.inputs if i.is_linked), node.inputs[0])
+
+
 def textures(name, material):
     """Images de la carrosserie vers textures/<id>, où import_unreal.py les prend ; relief converti au sens d'Unreal (vert inversé)."""
     folder = prepare.SOURCES / "textures" / name
     folder.mkdir(parents=True, exist_ok=True)
-    shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-
-    def image(pin):
-        while pin.links:
-            node = pin.links[0].from_node
-            if node.type == "TEX_IMAGE":
-                return node.image
-            pin = next((i for i in node.inputs if i.is_linked), node.inputs[0])
-
     for role, pin in (("color", "Base Color"), ("arm", "Roughness"), ("normal", "Normal")):
-        picture = image(shader.inputs[pin])
+        picture = picture_of(material, pin)
         if not picture:
             print("SANS TEXTURE", name, role, flush=True)
             continue
-        if role == "normal":
+        if role != "arm":
             pixels = np.empty(len(picture.pixels), np.float32)
             picture.pixels.foreach_get(pixels)
-            pixels[1::4] = 1 - pixels[1::4]
-            picture.pixels.foreach_set(pixels)
+            pixels = pixels.reshape(-1, 4)
+            if role == "normal":
+                pixels[:, 1] = 1 - pixels[:, 1]
+            else:
+                # Même clarté de vert pour toutes, celle que M_Car prend pour la teinte exacte de la peinture.
+                panels = painted(pixels[:, :3])
+                share = np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
+                gain = 0.665 / np.median(pixels[panels, 1]) if panels.any() else 1
+                pixels[:, :3] = np.clip(pixels[:, :3] * (1 + share * (gain - 1))[:, None], 0, 1)
+            picture.pixels.foreach_set(pixels.ravel())
         picture.file_format = "PNG"
         picture.save(filepath=str(folder / f"{role}.png"))
 
 
-def shell(name, length, source, nose_right):
+def shell(name, length, source, nose_right, turn=0):
     item = prepare.merge(source)
     prepare.level(item)
     points = [v.co for v in item.data.vertices]
     yaw = prepare.square_up(points[::max(1, len(points) // 2000)])
     item.data.transform(Matrix.Rotation(yaw, 4, "Z"))
-    points, _ = samples(item, 20000)
+    points = samples(item, 20000)[0]
     span = points.max(0) - points.min(0)
     # La longueur sur X, le nez vers +X : dans l'image il est tourné vers l'observateur, -Y de Blender.
-    item.data.transform(Matrix.Rotation(math.radians(90 if span[1] > span[0] else 0 if nose_right else 180), 4, "Z"))
-    points, normals = samples(item)
+    item.data.transform(Matrix.Rotation(math.radians(90 if span[1] > span[0] else 0 if nose_right else 180) + math.radians(turn), 4, "Z"))
+    points, normals, uvs = samples(item)
+    color = base_color(item)
     low, high = points.min(0), points.max(0)
     scale = 1 / (high[0] - low[0])
     move = Matrix.Scale(scale, 4) @ Matrix.Translation((-(low[0] + high[0]) / 2, -(low[1] + high[1]) / 2, -np.percentile(points[:, 2], 0.2)))
     item.data.transform(move)
     points = (points - [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, np.percentile(points[:, 2], 0.2)]) * scale
 
+    # Seul le noir des pneus vote : un pare-chocs arrondi ne passe plus pour une roue.
+    tint = color(uvs)
+    black = (tint.max(1) < 0.3) & ~painted(tint)
+    points, normals = points[black], normals[black]
     wheels = [axle(points, normals, front) for front in (True, False)]
     fit = {"votes": [w[2] for w in wheels]}
-    found = min(fit["votes"]) > 250 and 0.35 < wheels[0][0] - wheels[1][0] < 0.85 and 0.6 < wheels[0][1] / wheels[1][1] < 1.6
+    # Gabarit voisin d'une voiture à l'autre : une bulle aussi large que longue est réduite, une étroite allongée.
+    width, height = (high[1] - low[1]) * scale, (high[2] - low[2]) * scale
+    length = fit["length"] = round(float(length * (0.48 / max(width, height * 0.8)) ** (1 / 3)), 1)
+    found = min(fit["votes"]) > 160 and 0.35 < wheels[0][0] - wheels[1][0] < 0.85 and 0.6 < wheels[0][1] / wheels[1][1] < 1.6
     radius = float(np.mean([w[1] for w in wheels])) if found else 0.1
     middle = (wheels[0][0] + wheels[1][0]) / 2 if found else 0.0
     if found:
@@ -143,7 +187,9 @@ def shell(name, length, source, nose_right):
             x, y, z = vertex.co
             return any(y * side > near - 0.012 and math.hypot(x - at, z - r) < r * margin for at, r, near, side in hubs)
 
-        gone = {v for v in mesh.verts if inside(v, 1.1)}
+        layer = mesh.loops.layers.uv.active
+        margin = lambda tint: 0.8 if painted(tint) else 1.2 if tint.max() < 0.3 else 1.1
+        gone = {v for v in mesh.verts if v.link_loops and inside(v, margin(color(np.array(v.link_loops[0][layer].uv))))}
         bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if all(v in gone for v in f.verts)], context="FACES")
         # Lambeaux de pneu détachés de la caisse.
         bmesh.ops.delete(mesh, geom=[v for part in list(islands(mesh)) if all(inside(v, 1.4) for v in part) for v in part], context="VERTS")
@@ -164,6 +210,6 @@ if __name__ == "__main__":
     for ident, (_, kind, *_) in cars.CARS.items():
         origin = prepare.SOURCES / "props" / ident / "scene.glb"
         if origin.exists() and (ident in names or not names and not (prepare.SOURCES / "ready_cars" / f"{ident}.glb").exists()):
-            fits[ident] = shell(ident, cars.CLASSES[kind]["length"], origin, ident in cars.NOSE_RIGHT)
+            fits[ident] = shell(ident, cars.CLASSES[kind]["length"], origin, ident in cars.NOSE_RIGHT, cars.TURN.get(ident, 0))
     FIT.write_text(json.dumps(dict(sorted(fits.items())), indent="\t") + "\n")
     cars.write()

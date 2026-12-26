@@ -12,9 +12,8 @@ struct FPVCarData
 	UPROPERTY() FString Name;
 	/** Buggy, Rallye, Piste, Monster, Rétro, Fantaisie. */
 	UPROPERTY() FString Class;
-	/** Carrosserie /Game/Cars/<Shell> et sa longueur, cm. */
+	/** Carrosserie /Game/Cars/<Shell>, modélisée à sa taille. */
 	UPROPERTY() FName Shell;
-	UPROPERTY() float Length = 40.f;
 	/** Hauteur du bas de la carrosserie par rapport au centre du châssis, cm. */
 	UPROPERTY() float ShellHeight = -4.f;
 	/** Roue d'origine /Game/Cars/<Wheel>. */

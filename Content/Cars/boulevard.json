@@ -2,10 +2,9 @@
 	"name": "Boulevard",
 	"class": "Rétro",
 	"shell": "boulevard",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
-	"wheelWidth": 3.0,
+	"wheelWidth": 2.35,
 	"paint": {
 		"r": 63,
 		"g": 167,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.0,
+		"wheelRadius": 2.91,
+		"halfWheelBase": 11.63,
+		"halfTrack": 6.39,
 		"suspensionTravel": 2.8,
 		"springStiffness": 380.0,
 		"springDamping": 16.0,

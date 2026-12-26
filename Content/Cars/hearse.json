@@ -2,10 +2,9 @@
 	"name": "Corbillard",
 	"class": "Monster",
 	"shell": "hearse",
-	"length": 42,
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 4.46,
 	"paint": {
 		"r": 42,
 		"g": 42,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 5.66,
+		"halfWheelBase": 11.47,
+		"halfTrack": 8.8,
 		"suspensionTravel": 5.0,
 		"springStiffness": 315.0,
 		"springDamping": 17.85,

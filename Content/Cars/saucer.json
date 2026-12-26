@@ -2,10 +2,9 @@
 	"name": "Soucoupe",
 	"class": "Fantaisie",
 	"shell": "saucer",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 2.39,
 	"paint": {
 		"r": 154,
 		"g": 165,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 3.06,
+		"halfWheelBase": 8.83,
+		"halfTrack": 7.41,
 		"suspensionTravel": 3.2,
 		"springStiffness": 380.0,
 		"springDamping": 16.15,

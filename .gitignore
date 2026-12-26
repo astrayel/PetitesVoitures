@@ -11,12 +11,13 @@ Saved/
 __pycache__/
 
 # Produits par Scripts/import-assets.ps1 à partir de Tools/assets/*.json : trop lourds pour le dépôt.
-/Content/Props/
+# Les packs Fab s'installent chacun dans son dossier : tout Content/ est ignoré, sauf nos données.
+/Content/*/
+!/Content/Cars/
+!/Content/Circuits/
+!/Content/Fonts/
 /Content/Cars/*.uasset
 /Content/Cars/Parts/
-/Content/Materials/
-/Content/Sounds/
-/Content/Surfaces/
 
 # Installé par Scripts/setup-fsr.ps1.
 /Plugins/FSR/

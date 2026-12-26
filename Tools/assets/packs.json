@@ -1,0 +1,549 @@
+{
+	"Aircon_1": "ModernCityEnvironment01/Meshes/SM_airConditioner01",
+	"Aircon_2": "ModernCityEnvironment01/Meshes/SM_airConditioner02",
+	"Aircon_3": "ModernCityEnvironment01/Meshes/SM_airConditioner03",
+	"Aircon_4": "ModernCityEnvironment01/Meshes/SM_airConditioner04",
+	"Cash_Dispenser": "ModernCityEnvironment01/Meshes/SM_Bankomat01",
+	"Barricade": "ModernCityEnvironment01/Meshes/SM_Barricade01",
+	"Fence_1": "ModernCityEnvironment01/Meshes/SM_Barrier01",
+	"Fence_2": "ModernCityEnvironment01/Meshes/SM_Barrier04",
+	"Fence_3": "ModernCityEnvironment01/Meshes/SM_Barrier08",
+	"Fence_4": "ModernCityEnvironment01/Meshes/SM_Barrier12",
+	"Fence_5": "ModernCityEnvironment01/Meshes/SM_Barrier16",
+	"City_Bench_1": "ModernCityEnvironment01/Meshes/SM_Bench01",
+	"City_Bench_2": "ModernCityEnvironment01/Meshes/SM_Bench02",
+	"City_Bench_3": "ModernCityEnvironment01/Meshes/SM_Bench03",
+	"City_Bin_1": "ModernCityEnvironment01/Meshes/SM_Bin_001",
+	"City_Bin_2": "ModernCityEnvironment01/Meshes/SM_Bin_002",
+	"City_Bin_3": "ModernCityEnvironment01/Meshes/SM_Bin_003",
+	"City_Bin_4": "ModernCityEnvironment01/Meshes/SM_Bin_004",
+	"City_Bin_6": "ModernCityEnvironment01/Meshes/SM_Bin_006",
+	"Burger": "ModernCityEnvironment01/Meshes/SM_Burger",
+	"Fries": "ModernCityEnvironment01/Meshes/SM_Fries",
+	"Drink_Cup": "ModernCityEnvironment01/Meshes/SM_DrinkCup",
+	"Food_Tray": "ModernCityEnvironment01/Meshes/SM_MTray",
+	"Hedge_1": "ModernCityEnvironment01/Meshes/SM_Bush_1",
+	"Hedge_2": "ModernCityEnvironment01/Meshes/SM_Bush_2",
+	"Cafe_Table_1": "ModernCityEnvironment01/Meshes/SM_CafeTable01",
+	"Cafe_Table_2": "ModernCityEnvironment01/Meshes/SM_CafeTableMesh02",
+	"Cafe_Table_3": "ModernCityEnvironment01/Meshes/SM_CafeTableMesh03",
+	"City_Barrel_1": "ModernCityEnvironment01/Meshes/SM_cityBarrels_01",
+	"City_Barrel_3": "ModernCityEnvironment01/Meshes/SM_cityBarrels_03",
+	"Dump_Truck": "ModernCityEnvironment01/Meshes/SM_ConstructionTruck01_Body",
+	"Litter_1": "ModernCityEnvironment01/Meshes/SM_Garbages_Mesh04",
+	"Litter_2": "ModernCityEnvironment01/Meshes/SM_Garbages_Mesh06",
+	"Litter_3": "ModernCityEnvironment01/Meshes/SM_Garbages_Mesh08",
+	"Litter_4": "ModernCityEnvironment01/Meshes/SM_Garbages_Mesh10",
+	"City_Lamp_1": "ModernCityEnvironment01/Meshes/SM_Lamp_001",
+	"City_Lamp_2": "ModernCityEnvironment01/Meshes/SM_Lamp_002",
+	"City_Lamp_3": "ModernCityEnvironment01/Meshes/SM_Lamp_003",
+	"City_Lamp_4": "ModernCityEnvironment01/Meshes/SM_Lamp_004",
+	"City_Lamp_5": "ModernCityEnvironment01/Meshes/SM_Lamp_005",
+	"Awning": "ModernCityEnvironment01/Meshes/SM_MAwning",
+	"Booth_Seat": "ModernCityEnvironment01/Meshes/SM_MBoothSeat",
+	"Info_Desk_1": "ModernCityEnvironment01/Meshes/SM_MBuilding04_InfoDesk_A",
+	"Info_Desk_2": "ModernCityEnvironment01/Meshes/SM_MBuilding04_InfoDesk_B",
+	"Hall_Chandelier": "ModernCityEnvironment01/Meshes/SM_MBuilding04_Chandelier",
+	"Till": "ModernCityEnvironment01/Meshes/SM_MCashierMachine",
+	"Checkout": "ModernCityEnvironment01/Meshes/SM_MCheckoutCounter",
+	"Hall_Chair_1": "ModernCityEnvironment01/Meshes/SM_MChair_A",
+	"Hall_Chair_2": "ModernCityEnvironment01/Meshes/SM_MChair_B",
+	"Hall_Desk": "ModernCityEnvironment01/Meshes/SM_MDesk_A",
+	"Drinks_Fountain": "ModernCityEnvironment01/Meshes/SM_MFountainDrinks",
+	"Cabinet_1": "ModernCityEnvironment01/Meshes/SM_MFurniture_A",
+	"Cabinet_2": "ModernCityEnvironment01/Meshes/SM_MFurniture_B",
+	"Litter_Bin": "ModernCityEnvironment01/Meshes/SM_MLitterBin",
+	"Obelisk_1": "ModernCityEnvironment01/Meshes/SM_MCObelisk01",
+	"Obelisk_2": "ModernCityEnvironment01/Meshes/SM_MCObelisk02",
+	"Metro_Entrance": "ModernCityEnvironment01/Meshes/SM_MMetro_Entrance",
+	"Metro_Stairs": "ModernCityEnvironment01/Meshes/SM_MMetro_Stairs",
+	"Metro_Column_1": "ModernCityEnvironment01/Meshes/SM_MMetro_Column_A",
+	"Metro_Column_2": "ModernCityEnvironment01/Meshes/SM_MMetro_Column_B",
+	"Metro_Sign_1": "ModernCityEnvironment01/Meshes/SM_MMetro_Sign_A",
+	"Metro_Sign_2": "ModernCityEnvironment01/Meshes/SM_MMetro_Sign_B",
+	"Metro_Lift": "ModernCityEnvironment01/Meshes/SM_MMetro_Lift",
+	"Ticket_Machine": "ModernCityEnvironment01/Meshes/SM_MMetro_TicketMachine",
+	"Turnstile_1": "ModernCityEnvironment01/Meshes/SM_MMetro_Turnstile_A",
+	"Turnstile_2": "ModernCityEnvironment01/Meshes/SM_MMetro_Turnstile_B",
+	"Queue_Barrier": "ModernCityEnvironment01/Meshes/SM_MQueueBarrier",
+	"Kiosk": "ModernCityEnvironment01/Meshes/SM_MSelfOrderKiosk",
+	"Hall_Table_1": "ModernCityEnvironment01/Meshes/SM_MTable_A",
+	"Hall_Table_2": "ModernCityEnvironment01/Meshes/SM_MTable_B",
+	"Waiting_Chairs": "ModernCityEnvironment01/Meshes/SM_MWaitingChair",
+	"Phone_Box_1": "ModernCityEnvironment01/Meshes/SM_PhoneBox01",
+	"Phone_Box_2": "ModernCityEnvironment01/Meshes/SM_PhoneBox02",
+	"Phone_Box_3": "ModernCityEnvironment01/Meshes/SM_PhoneBox03",
+	"Traffic_Sign_1": "ModernCityEnvironment01/Meshes/SM_TrafficSign01",
+	"Traffic_Sign_2": "ModernCityEnvironment01/Meshes/SM_TrafficSign02",
+	"Traffic_Sign_3": "ModernCityEnvironment01/Meshes/SM_TrafficSign03",
+	"Traffic_Light_1": "ModernCityEnvironment01/Meshes/SM_Traffic_Lamp_001",
+	"Traffic_Light_2": "ModernCityEnvironment01/Meshes/SM_Traffic_Lamp_002",
+	"City_Tree_1": "ModernCityEnvironment01/Meshes/SM_Tree1",
+	"City_Tree_2": "ModernCityEnvironment01/Meshes/SM_Tree2",
+	"City_Tree_3": "ModernCityEnvironment01/Meshes/SM_Tree3",
+	"Shop_Sign_1": "ModernCityEnvironment01/Meshes/SM_ShopSign01",
+	"Shop_Sign_2": "ModernCityEnvironment01/Meshes/SM_ShopSign02",
+	"Shop_Sign_3": "ModernCityEnvironment01/Meshes/SM_ShopSign03",
+	"Shop_Sign_4": "ModernCityEnvironment01/Meshes/SM_ShopSign04",
+	"Shop_Sign_5": "ModernCityEnvironment01/Meshes/SM_ShopSign05",
+	"Shop_Sign_6": "ModernCityEnvironment01/Meshes/SM_ShopSign06",
+	"Shop_Sign_7": "ModernCityEnvironment01/Meshes/SM_ShopSign07",
+	"Shop_Sign_8": "ModernCityEnvironment01/Meshes/SM_ShopSign08",
+	"Shop_Sign_9": "ModernCityEnvironment01/Meshes/SM_ShopSign09",
+	"Shop_Sign_10": "ModernCityEnvironment01/Meshes/SM_ShopSign10",
+	"Shop_Sign_11": "ModernCityEnvironment01/Meshes/SM_ShopSign11",
+	"Shop_Sign_12": "ModernCityEnvironment01/Meshes/SM_ShopSign12",
+	"Shop_Sign_13": "ModernCityEnvironment01/Meshes/SM_ShopSign13",
+	"Shop_Sign_14": "ModernCityEnvironment01/Meshes/SM_ShopSign14",
+	"B1_Corner_A": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Corner_A",
+	"B1_Corner_B": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Corner_B",
+	"B1_Corner_C": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Corner_C",
+	"B1_Corner_D": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Corner_D",
+	"B1_Facade_A": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Facade_A",
+	"B1_Facade_B": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Facade_B",
+	"B1_Facade_C": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Facade_C",
+	"B1_Facade_D": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Facade_D",
+	"B1_FirstFloor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding01_FirstFloor_A",
+	"B1_FirstFloor_B": "ModernCityEnvironment01/Meshes/SM_MBuilding01_FirstFloor_B",
+	"B1_FirstFloor_C": "ModernCityEnvironment01/Meshes/SM_MBuilding01_FirstFloor_C",
+	"B1_FirstFloor_D": "ModernCityEnvironment01/Meshes/SM_MBuilding01_FirstFloor_D",
+	"B1_FirstFloor_E": "ModernCityEnvironment01/Meshes/SM_MBuilding01_FirstFloor_E",
+	"B1_Roof": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Roof",
+	"B1_Rooftop": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Rooftop",
+	"B1_Wall": "ModernCityEnvironment01/Meshes/SM_MBuilding01_Wall",
+	"B2_Balcony_A": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Balcony_A",
+	"B2_Balcony_B": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Balcony_B",
+	"B2_Column_A": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Column_A",
+	"B2_Facade_A": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_A",
+	"B2_Facade_B": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_B",
+	"B2_Facade_C": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_C",
+	"B2_Facade_D": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_D",
+	"B2_Facade_E": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_E",
+	"B2_Facade_F": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_F",
+	"B2_Facade_G": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Facade_G",
+	"B2_FirstFloor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding02_FirstFloor_A",
+	"B2_FirstFloor_B": "ModernCityEnvironment01/Meshes/SM_MBuilding02_FirstFloor_B",
+	"B2_FirstFloor_C": "ModernCityEnvironment01/Meshes/SM_MBuilding02_FirstFloor_C",
+	"B2_FirstFloor_D": "ModernCityEnvironment01/Meshes/SM_MBuilding02_FirstFloor_D",
+	"B2_RoofLedge_A": "ModernCityEnvironment01/Meshes/SM_MBuilding02_RoofLedge_A",
+	"B2_RoofLedge_B": "ModernCityEnvironment01/Meshes/SM_MBuilding02_RoofLedge_B",
+	"B2_RoofLedge_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding02_RoofLedge_Corner",
+	"B2_Railing": "ModernCityEnvironment01/Meshes/SM_MBuilding02_Railing",
+	"B3_Facade_A": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_A",
+	"B3_Facade_AB_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_AB_Corner",
+	"B3_Facade_B_Bottom": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_B_Bottom",
+	"B3_Facade_B_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_B_Corner",
+	"B3_Facade_B_Middle": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_B_Middle",
+	"B3_Facade_B_Upper": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_B_Upper",
+	"B3_Facade_C": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Facade_C",
+	"B3_FirstFloor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding03_FirstFloor_A",
+	"B3_FirstFloor_B": "ModernCityEnvironment01/Meshes/SM_MBuilding03_FirstFloor_B",
+	"B3_FirstFloor_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding03_FirstFloor_Corner",
+	"B3_RoofLedge": "ModernCityEnvironment01/Meshes/SM_MBuilding03_RoofLedge",
+	"B3_RoofLedge_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding03_RoofLedge_Corner",
+	"B3_Roof_A": "ModernCityEnvironment01/Meshes/SM_MBuilding03_Roof_A",
+	"B4_Facade_A": "ModernCityEnvironment01/Meshes/SM_MBuilding04_Facade_A",
+	"B4_Facade_B": "ModernCityEnvironment01/Meshes/SM_MBuilding04_Facade_B",
+	"B4_Facade_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding04_Facade_Corner",
+	"B4_FirstFloor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding04_FirstFloor_A",
+	"B4_FirstFloor_B": "ModernCityEnvironment01/Meshes/SM_MBuilding04_FirstFloor_B",
+	"B4_FirstFloor_C": "ModernCityEnvironment01/Meshes/SM_MBuilding04_FirstFloor_C",
+	"B4_FirstFloor_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding04_FirstFloor_Corner",
+	"B4_TopFloor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding04_TopFloor_A",
+	"B4_TopFloor_B": "ModernCityEnvironment01/Meshes/SM_MBuilding04_TopFloor_B",
+	"B4_TopFloor_Corner": "ModernCityEnvironment01/Meshes/SM_MBuilding04_TopFloor_Corner",
+	"B4_MainDoor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding04_MainDoor_A",
+	"B4_Stairs": "ModernCityEnvironment01/Meshes/SM_MBuilding04_Stairs",
+	"B5_Facade_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_Facade_A",
+	"B5_Facade_B": "ModernCityEnvironment01/Meshes/SM_MBuilding05_Facade_B",
+	"B5_FacadeCorner_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_FacadeCorner_A",
+	"B5_FacadeCorner_B": "ModernCityEnvironment01/Meshes/SM_MBuilding05_FacadeCorner_B",
+	"B5_FirstFloor_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_FirstFloor_A",
+	"B5_FirstFloor_B": "ModernCityEnvironment01/Meshes/SM_MBuilding05_FirstFloor_B",
+	"B5_FirstFloor_C": "ModernCityEnvironment01/Meshes/SM_MBuilding05_FirstFloor_C",
+	"B5_FirstFloorCorner_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_FirstFloorCorner_A",
+	"B5_RoofTop_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_RoofTop_A",
+	"B5_RoofTopCorner_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_RoofTopCorner_A",
+	"B5_SkyscraperFacade_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_SkyscraperFacade_A",
+	"B5_SkyscraperFacade_B": "ModernCityEnvironment01/Meshes/SM_MBuilding05_SkyscraperFacade_B",
+	"B5_SkyscraperCorner_A": "ModernCityEnvironment01/Meshes/SM_MBuilding05_SkyscraperCorner_A",
+	"B5_SkyscraperRoof": "ModernCityEnvironment01/Meshes/SM_MBuilding05_SkyscraperRoof",
+	"B5_SkyscraperRoofTopFacade": "ModernCityEnvironment01/Meshes/SM_MBuilding05_SkyscraperRoofTopFacade",
+	"B5_SkyscraperRoofTopCorner": "ModernCityEnvironment01/Meshes/SM_MBuilding05_SkyscraperRoofTopCorner",
+	"Rubble_Skip": "AbandonedFactory/Environment/RubbleContainer_01/sm_RubbleContainer_01",
+	"Trash_Skip": "AbandonedFactory/Environment/TrashContainer_01/sm_TrashContainer_01",
+	"Wood_Spool": "AbandonedFactory/Environment/WoodSpool_01/sm_WoodSpool_01_01",
+	"Pallet_1": "AbandonedFactory/Environment/WoodPallet_01/sm_WoodPallet_01_01",
+	"Pallet_2": "AbandonedFactory/Environment/WoodPallet_01/sm_WoodPallet_01_05",
+	"Pallet_3": "AbandonedFactory/Environment/WoodPallet_01/sm_WoodPallet_01_09",
+	"Loading_Ramp": "AbandonedFactory/Environment/LoadingRamp_01/sm_LoadingRamp_01_01",
+	"Gas_Cylinder": "AbandonedFactory/Environment/GasCylinder_01/sm_GasCylinder_01_01",
+	"Concrete_Plates": "AbandonedFactory/Environment/ConcretePlates_01/sm_ConcretePlates_01",
+	"Factory_Chimney": "AbandonedFactory/Environment/Chimney_01/sm_Chimney_01_01",
+	"Wall_Ladder": "AbandonedFactory/Environment/MetalConstruction_01/sm_Ladder_01_01",
+	"Kerb": "AbandonedFactory/Environment/Curb_01/sm_Curb_01_01",
+	"Old_Factory": "AbandonedFactory/Environment/PreBuildings_01/sm_Factory_04_02_closed",
+	"Forklift": "OvergrownFactoryENV/Meshes/Props/SM_Forklift_Diesel_01",
+	"Container_1": "OvergrownFactoryENV/Meshes/Props/SM_ShippingContainer_01",
+	"Container_2": "OvergrownFactoryENV/Meshes/Props/SM_ShippingContainer_02",
+	"Container_3": "OvergrownFactoryENV/Meshes/Props/SM_ShippingContainer_03",
+	"Storage_Box_1": "OvergrownFactoryENV/Meshes/Props/SM_Containers_01",
+	"Storage_Box_2": "OvergrownFactoryENV/Meshes/Props/SM_Containers_02",
+	"Tower_Crane": "OvergrownFactoryENV/Meshes/Props/SM_CraneTower_01",
+	"Diesel_Generator": "OvergrownFactoryENV/Meshes/Props/SM_DieselGenerator_01",
+	"Hydraulic_Press": "OvergrownFactoryENV/Meshes/Props/SM_Industrial_HydraulicPress_01",
+	"Pump_Skid": "OvergrownFactoryENV/Meshes/Props/SM_Industrial_PumpMotorSkid_01",
+	"Light_Truck": "OvergrownFactoryENV/Meshes/Props/SM_LightTruck_01",
+	"Metal_Lathe": "OvergrownFactoryENV/Meshes/Props/SM_MetalLathe_Machinery_01",
+	"Network_Tower": "OvergrownFactoryENV/Meshes/Props/SM_NetworkTower_01",
+	"Crate_Blue": "OvergrownFactoryENV/Meshes/Props/SM_Plastic_Crate02",
+	"Steel_Pipes": "OvergrownFactoryENV/Meshes/Props/SM_SteelPipe_01",
+	"Trolley_Cart": "OvergrownFactoryENV/Meshes/Props/SM_TrolleyCart_01",
+	"Tyres_1": "OvergrownFactoryENV/Meshes/Props/SM_Tyres_01",
+	"Tyres_2": "OvergrownFactoryENV/Meshes/Props/SM_Tyres_02",
+	"Water_Tank": "OvergrownFactoryENV/Meshes/Props/SM_WaterTank",
+	"Rack_1": "OvergrownFactoryENV/Meshes/Props/SM_Wearhouse_Shelf_01",
+	"Rack_2": "OvergrownFactoryENV/Meshes/Props/SM_Wearhouse_Shelf_02",
+	"Wood_Crate_1": "OvergrownFactoryENV/Meshes/Props/SM_WoodCrate_01",
+	"Wood_Crate_2": "OvergrownFactoryENV/Meshes/Props/SM_WoodCrate_02",
+	"Cable_Drum_1": "OvergrownFactoryENV/Meshes/Props/SM_WoodenCableDrum_01",
+	"Cable_Drum_2": "OvergrownFactoryENV/Meshes/Props/SM_WoodenCableDrum_02",
+	"Roof_Vent_1": "OvergrownFactoryENV/Meshes/Props/SM_ACVent_01",
+	"Roof_Vent_2": "OvergrownFactoryENV/Meshes/Props/SM_AC_Unit_A_01",
+	"Air_Duct_1": "OvergrownFactoryENV/Meshes/Props/SM_Air_Vents_02",
+	"Air_Duct_2": "OvergrownFactoryENV/Meshes/Props/SM_Air_Vents_04",
+	"Electric_Box": "OvergrownFactoryENV/Meshes/Props/SM_ElectricBox_02",
+	"Industrial_Lamp": "OvergrownFactoryENV/Meshes/Props/SM_StreetLight",
+	"Oak": "OvergrownFactoryENV/Meshes/Foliage/SM_OakTrees_01",
+	"Wild_Plant_1": "OvergrownFactoryENV/Meshes/Foliage/SM_Plant_A_01",
+	"Wild_Plant_2": "OvergrownFactoryENV/Meshes/Foliage/SM_Plant_A_02",
+	"Ivy": "OvergrownFactoryENV/Meshes/Foliage/SM_Ivy_01",
+	"Parked_Hatchback": "VehicleVarietyPack/Meshes/SM_Hatchback",
+	"Parked_Pickup": "VehicleVarietyPack/Meshes/SM_Pickup",
+	"Parked_Sports": "VehicleVarietyPack/Meshes/SM_SportsCar",
+	"Parked_Suv": "VehicleVarietyPack/Meshes/SM_SUV",
+	"Parked_Box_Truck": "VehicleVarietyPack/Meshes/SM_Truck_Box",
+	"Parked_Van": "CitySampleVehicles/vehicle01_Van/Mesh/SM_vehVan_vehicle01_LOD",
+	"Parked_Car_2": "CitySampleVehicles/vehicle02_Car/Mesh/SM_vehCar_vehicle02_LOD",
+	"Parked_Car_3": "CitySampleVehicles/vehicle03_Car/Mesh/SM_vehCar_vehicle03_LOD",
+	"Parked_Car_5": "CitySampleVehicles/vehicle05_Car/Mesh/SM_vehCar_vehicle05_LOD",
+	"Parked_Truck": "CitySampleVehicles/vehicle04_Truck/Mesh/SM_vehTruck_vehicle04_LOD",
+	"Parked_Bus": "CitySampleVehicles/vehicle10_Bus/Mesh/SM_vehBus_vehicle10_LOD",
+	"Parked_Car_12": "CitySampleVehicles/vehicle12_Car/Mesh/SM_vehCar_vehicle12_LOD",
+	"Rusty_Car_0": "RustyCarsFree/Geometries/SM_asset_00",
+	"Rusty_Car_1": "RustyCarsFree/Geometries/SM_asset_01",
+	"Rusty_Car_2": "RustyCarsFree/Geometries/SM_asset_02",
+	"Rusty_Car_3": "RustyCarsFree/Geometries/SM_asset_03",
+	"Rusty_Car_4": "RustyCarsFree/Geometries/SM_asset_04",
+	"Road_Block_Red": "weathered_concrete_barriers/Meshes/SM_concrete_barriers_barrier_red",
+	"StorePropsCollection/StaticMeshes/GroceryPack/StaticMeshes/": {
+		"prefix": "Food_",
+		"take": "Apple1 Apple2 Apple3 Avocado Baguette BaguettePackage Banana1 Banana2 Beer Bread1 Bread2 Butter Can1 Can2 Can3 Can4 CanadyBar Carrot1 Carrot2 Cheese1 Cheese2 Cheese3 Cheese4 Chips ChocolateBar Coffee Corn1 Corn2 Corndogs CornFlakes Cracker Cucumber1 Cucumber2 Curd Eggs EnergyDrink Fish1 Fish2 Flour Garlic Icecream Jam1 Jam2 Juice Ketchup Lemon Lime Meat1 Meat2 Meat3 Milk1 Milk2 Noodle Oil Onion Orange Pasta PeanutButter Pear Pepper1 Pepper2 PotatoPackage Pudding Pudding2 Pumkin1 Rice Salt SmallJar Soda Spice Sugar Tea1 Tea2 Tomato1 Tomato2 Vegetables Water Wine Yogurt",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/StoreShelvings2/": {
+		"prefix": "Store_",
+		"take": "Counter_2 Counter_3 Counter_4 Shelving1 Shelving2 Shelving3 Shelving4 Shelving5 Shelving6 Shelving7 Shelving8",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/StoreShelvings1/": {
+		"prefix": "Store_",
+		"take": "Cupboard_1 WoodenShelvings1 WoodenShelvings2",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/StoreFurniture/": {
+		"prefix": "Store_",
+		"take": "CounterFreezer MetalTable",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/StoreFreezers1/": {
+		"prefix": "Store_",
+		"take": "StoreFreezer1 StoreFreezer2",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/StoreFreezers2/": {
+		"prefix": "Store_",
+		"take": "Freezer3 Freezer4 Freezer_3",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/Refrigerators/": {
+		"prefix": "Store_",
+		"take": "Refrigerator1 Refrigerator2 Refrigerator3",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/BaggageCarts/": {
+		"prefix": "Store_",
+		"take": "Basket Cart1 Cart2 Cart3",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/Baggage/": {
+		"prefix": "Store_",
+		"take": "Backpack Bag1 Bag2 CaseBag Container Suitcase1 Suitcase2",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/CleaningAssets/": {
+		"prefix": "Store_",
+		"take": "Bleach1 Bleach2 Bleach3 Bucket Mop WetFloorSign",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/MarketAssets/": {
+		"prefix": "Store_",
+		"take": "CashRegister CCTV Clock Clock2 Display1 Keyboard Lamp PC PendantDisplay2 Phone",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/OfficeFurniture/": {
+		"prefix": "Office_",
+		"take": "Locker Locker2 OfficeBox OfficeChair OfficeTable",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/OfficeWoodenFurniture/": {
+		"prefix": "Office_",
+		"take": "BenchChair Chair1 Stool1 Stool2 Table1",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/OfficeKitchen/": {
+		"prefix": "Office_",
+		"take": "DishesRack Drawer1 KitchenWallShelf",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/OfficeMediumProps/": {
+		"prefix": "Office_",
+		"take": "BigTrashCan CoffeeMachine CoffeKettle Cooler Kettle KitchenLamp Microwave TrashBin",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/OfficeSmallProps/": {
+		"prefix": "Office_",
+		"take": "Cup1 Cup2 PenCup Plate1 Plate2 Ruler Scissors Soap Tray",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/OfficePapers/": {
+		"prefix": "Office_",
+		"take": "Book1 Book2 Book3 Book4 Book5 Cards1 Cards2 Deck Papers1 PictureFrame1 PictureFrame2",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/Plants/": {
+		"prefix": "Green_",
+		"take": "Planter1 Planter10 Planter2 Planter3 Planter5 Planter6 Planter7 Planter9 Pot1 Pot10 Pot11 Pot12 Pot13 Pot14 Pot15 Pot2 Pot3 Pot4 Pot5 Pot6 Pot7 Pot8 Pot9 Tree1 Tree2 Tree3 Tree4",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/Doors2/": {
+		"prefix": "Door_",
+		"take": "DoorSingleLeft_1 ExitSign1 ExitSign2 WCSign1 WCSign2 WCSign3",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/EengineeringCommunications1/": {
+		"prefix": "Wall_",
+		"take": "FireAlarm1 HeaterTubes1 Lamp1 Lamp2 Lamp3 Lamp4 Lamp5 Lamp6 Lamp7 PendantLamp Vent1 Vent2 Vent3",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/EengineeringCommunications2/": {
+		"prefix": "Wall_",
+		"take": "Cooler Panel1 Panel2 Radiator",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/GasCylinders/": {
+		"prefix": "Store_",
+		"take": "Extinguisher1 Extinguisher2 FireLocker GasCart GasCylinder1 GasCylinder2 GasCylinder3",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/RestroomAssets/": {
+		"prefix": "Bath_",
+		"take": "HandDryer Mirror RestroomSinks Toilet",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/Tools/": {
+		"prefix": "Tool_",
+		"take": "BlueTape Hammer Skrewdriver StepLadder Toolbox Wrench",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/WarehouseAssets/": {
+		"prefix": "Ware_",
+		"take": "WarehouseShelfDouble WarehouseShelfSingle",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/WarehouseEquipment/": {
+		"prefix": "Ware_",
+		"take": "Forklift ManualForklift Tire1 Tire2",
+		"turn": -90
+	},
+	"StorePropsCollection/StaticMeshes/GarbagePackage/StaticMeshes/": {
+		"prefix": "Junk_",
+		"take": "Barrel Bottle1 Bottle2 Bottle3 Bottle4 Bottle5 Bottle6 Box1 Bushing Bushings Can1 Can2 Can3 Can4 Can5 Cardboard1 Cardboard2 Cardboard3 Cardboard4 Cardboard5 Chips1 Chips2 CoffeCup Milk PaperBag PlasticBasket SmallBox1 SmallBox2 SmallBox3 SmallBox4 Trashbag1 Trashbag2 Trashbag3 WoodenPallet",
+		"turn": -90
+	},
+	"ClothingStore/Meshes/Clothes/": {
+		"prefix": "Shop_",
+		"take": "Armchair_03 Bag_01 Boot_01 Boot_02 Boot_03 Boot_04 Boot_05 Boot_06 Boot_07 Boot_08 Boot_09 Boot_10 Fitting_Room_01 Hat_01 Hat_02 Hat_03 Hat_04 Mannequin_01 Mannequin_02 Mannequin_03 Mannequin_04 Mannequin_05 Mannequin_Head Merged_Clothes01 Merged_Clothes02 Merged_Clothes03 Merged_Clothes04 Merged_Clothes05 Merged_Clothes06 Merged_Clothes07 Merged_Clothes08 Merged_Clothes09 Merged_Clothes10 Merged_Clothes11 Merged_Clothes12 Merged_Clothes13 Merged_Clothes14 Merged_Clothes15 Merged_Clothes16 Merged_Clothes17 Merged_Clothes18 Merged_Clothes19 Merged_Clothes20 Merged_Clothes21 Merged_Clothes22 Merged_RackBag Merged_RackBoot01 Merged_RackBoot02 Merged_RackBoot03 Merged_RackBoot04 Merged_RackBoot05 Merged_RackBoot06 Merged_RackBoot07 Merged_RackBoot08 Merged_RackBoot09 Merged_RackBoot10 Merged_RackBoot11 Merged_RackBoot12 Mirror_01 Ottoman_01 Ottoman_02 Rack_01 Rack_02 Rack_03 Rack_04 Rack_05 Shoe_Box_01 Shoe_Box_02 Small_Table_01 Theft_Protection01 Theft_Protection02",
+		"turn": -90
+	},
+	"ClothingStore/Meshes/Interior/": {
+		"prefix": "Mall_",
+		"take": "Bench_01 Bench_02 Bench_03 Bench_04 Carpet Cash_Register_01 Cash_Register_02 Cash_Register_04 Cash_Register_06 Flowerpot_05 Flowerpot_06 Flowerpot_08 Flowerpot_09 Lamp_01 Lamp_02 Lamp_03 Lamp_04 Lamp_06 Lamp_07 Merged_Bench_03 Pedestal_04 Signboard_03 Signboard_04 Signboard_05 Signboard_10 Signboard_11 Signboard_13 Signboard_18 Trash_Can_01 Urn_01",
+		"turn": -90
+	},
+	"ClothingStore/Meshes/Fountain/": {
+		"prefix": "Mall_",
+		"take": "Fountain_01 Water_Sphere"
+	},
+	"ClothingStore/Meshes/Building/": {
+		"prefix": "Mall_",
+		"take": "Elevator External_Column_01 External_Column_05 Roof_Lantern_01 Roof_Lantern_02 Showcase_01 Showcase_02 Showcase_03 Showcase_04 Showcase_05 Showcase_06 Showcase_07 Showcase_08"
+	},
+	"ClothingStore/Meshes/Plants/": {
+		"prefix": "Mall_",
+		"take": "Plant_01 Plant_02 Potted_Plant"
+	},
+	"ToyWorkshop/Meshes/": {
+		"prefix": "Craft_",
+		"take": "Bin Book_01 Book_02 Book_03 Book_04 Book_05 Book_06 Car_01 CardboardBox_01 CardboardBox_02 CardboardBox_03 CarPEg Carpet_01 Carpet_02 Chair ChildsDrawer Clamp Clamp_Closed Clamp_Open Cloth CubbyDraw Desk Doll_01 DollHouse Drill Duck_Toy File_01 File_02 File_03 File_04 File_05 File_06 File_07 File_08 File_09 File_10 File_11 File_12 GardenBrush HackSaw HandPlane Hornbeam_Tree_01 Hornbeam_Tree_03 Hornbeam_Tree_04 Hornbeam_Tree_05 Hornbeam_Tree_08 Horse HotAirBalloon_01 HotAirBalloon_02 Ladder Lathe Light_01 Mallet MetalTable Nut_01 Nut_02 Nut_03 Nut_04 Nut_05 Nut_06 OilCan_01 PaintBursh_01 PaintBursh_02 PaintBursh_03 PaintBursh_04 PaintBursh_05 PaintBursh_06 PaintCan_01 PaintCan_02 PaintCan_03 PaintHolder Peg_01 Peg_02 Peg_03 Peg_04 Peg_05 Peg_06 Peg_07 Peg_08 Peg_09 PictureFrame Plane_04 Plane_Toy_01 Plane_Toy_02 Plane_Toy_03 plasticContainer_01 plasticContainer_02 PlasticSquares PlugSocket PlugSocket_02 Rake RopeRoll Saw_01 Saw_02 Saw_03 Saw_04 SmallBoat SmallDrawer SmallShip Spanner ToolBoard ToolBoard_02 ToolHolder Train_01 WoodenStorageHanger WoodenStorageHanger_02 WoodPlank_01 WoodPlankLong",
+		"turn": -90
+	},
+	"StorageHouse/Meshes/Props/": {
+		"prefix": "Depot_",
+		"take": "BarelPlastic_A_01 BarelPlastic_A_02 BarelPlastic_A_03 BarelPlastic_B_01 BarelPlastic_B_02 BarelPlastic_B_03 BarelPlastic_C_01 BarelPlastic_C_02 BarelPlastic_D_01 BarelPlastic_D_02 BottlePlasticA_01 BottlePlasticA_02 BottlePlasticB_01 BottlePlasticB_02 BottlePlasticC_01 BottlePlasticC_02 BottlePlasticD_01 BottlePlasticD_02 BottlePlasticE_01 BottlePlasticE_02 BucketPlastic_A BucketPlastic_B BucketPlastic_C CardBoxA_01 CardBoxA_02 CardBoxB_01 CardBoxB_02 CardBoxC_01 CardBoxC_02 CardBoxD_01 CardBoxD_02 CardBoxD_03 CardBoxD_04 CardBoxD_05 CratePlastic_A_01 CratePlastic_A_02 CratePlastic_A_03 CratePlastic_A_04 CratePlastic_B_01 CratePlastic_B_02 CratePlastic_B_03 CratePlastic_B_04 CratePlastic_B_05 CratePlastic_C_01 CratePlastic_C_02 CratePlastic_C_03 CratePlastic_D_01 CratePlastic_D_02 CratePlastic_D_03 CratePlastic_E_01 CratePlastic_E_02 CratePlastic_E_03 ElectricBox EmergencyBoardFull_01 Exit_01 Fence_A_01 Fence_A_02 Fence_A_03 Fence_A_04 Fence_A_05 Fence_A_06 FireExtinguisher_01 FireExtinguisher_02 FirstAidKit FuseBox_01 FuseBox_02 FuseBox_03 FuseBox_04 LampCeilingA_01 LampCeilingA_02 LampCeilingA_03 LampCeilingA_04 LampCeilingA_05 LampCeilingA_06 LampCeilingB_01 PaletteA_01 PaletteA_02 PaletteA_03 PushcartA_01 PushcartA_02 RackPile_01 RackPile_02 RackPile_03 RackPile_04 RackPile_05 RackPile_06 Rackshield_01 Rackshield_02 Rackshield_03 SignA_01 SignA_02 SignA_03 SignA_04 SignA_05 SignA_06 SignA_07 SignA_08 SignA_09 SignA_10 SignA_11 SignA_12 SignA_13 SignB_01 SignB_02 SignB_03 SignB_04 SignB_05 SignB_06 SignB_07 SignB_08 SignB_09 SignB_10 SignB_11 SignB_12 SignB_13 SignB_14"
+	},
+	"IndustryPropsPack6/Meshes/": {
+		"prefix": "Depot_",
+		"take": "Barrel01 Barrel02 Barrel03 Barrel04 Box01 Box02 Box03 CartonBox01 CartonBox02 CartonBox03 CartonGarbage01 CartonGarbage02 CartonGarbage03 CartonGarbage04 CartonGarbage05 CartonGarbage06 CartonGarbage07 CartonGarbage08 CartonGarbage09 Hose01 Newspaper01 Newspaper02 Newspaper03 Pallet01 Tarp01 Tarp02 TrafficBarrel01 WaterTank01"
+	},
+	"TMStoragesPack1/Storages/meshes/Storage/*/": {
+		"prefix": "Home_",
+		"take": "Cabinet01 Cabinet02 Cabinet03 DishCabinet01 DishCabinet02 KitchenTrolley01 KitchenTrolley02 Library01 Library02 Library03 Library04 Library05 Library06 Library07 Library08 Library09 Library10 Library11 Library12 Library13 Library14 Library15 Library16 Library17 Library18 Library19 Library20 Shelves02 Storage01 Storage02 Storage03 Storage06 Storage07 Storage11 Storage12 Storage13 Storage16 Storage20 Storage21 Storage22 Storage23 Storage24 Storage25 Storage26 Storage28 Storage29 Storage30 Storage31 Storage32 Storage33 Storage34 Storage36 Storage37 Storage38 Storage39/Storage39Base Storage40 Storage41 Storage42 StorageBox01 ToiletStorage01 ToiletStorage02 ToiletStorage03 ToiletStorage04 ToiletStorage05 ToiletStorage06 WorkBench01 WorkBench02 WorkBench03 WorkBench04 WorkBench05",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/Books/*/": {
+		"prefix": "Home_",
+		"take": "Book01 Book02 Book04 Book09 Book13 BookGroup02 BookGroup03 BookGroup04 BookGroup05 BookGroup06 BookGroup07 BookGroup08",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/Decorations/*/": {
+		"prefix": "Home_",
+		"take": "AppleSculpture01 CactusSculpture01 CactusSculpture02 CactusSculpture03 Candle01 Candle03 CandleCage01 CandleStick01 CandleStick02 CandleStick03 CandleStick04 CandleStick05 Clock06 DecoLetters01 DecoLetters02 DecoSphere01 FlipCalendar01 NewtonCradle01 PictureFrame01 PineappleSculpture01 PineappleSculpture01/PineappleSculpture01Top Vase02 Vase03 Vase04 Vase08",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/ToysGames/*/": {
+		"prefix": "Home_",
+		"take": "Toy19 Toy21 Toy24 Toy25",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/HighTech/*/": {
+		"prefix": "Home_",
+		"take": "PCSpeaker02/PCSpeaker0201 PCSpeaker02/PCSpeaker0203 PCSpeaker02/PCSpeaker02Ampli",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/KitchenAppliances/*/": {
+		"prefix": "Home_",
+		"take": "KitchenScale02 KitchenScale03 PastryRobot03",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/KitchenWare/*/": {
+		"prefix": "Home_",
+		"take": "CuttingBoard03 CuttingBoard04 KnifeBlock02/KnifeBlock02Set ServingTray02 ServingTray03 ServingTray04 WashBin01 WashBin03 WashBin04 WashBin05/WashBin05Cutlery WashBin06/WashBin06Plates01 WashBin06/WashBin06Plates02",
+		"turn": -90
+	},
+	"TMStoragesPack1/Storages/meshes/Bathroom/*/": {
+		"prefix": "Bath_",
+		"take": "Toilet01 Toilet02 Toilet04 Towel04/Towel04Medium Towel04/Towel04Small Towel05",
+		"turn": -90
+	},
+	"StorageHouse/Meshes/*/": {
+		"prefix": "Depot_",
+		"take": "Props/Rack_01 Props/Rack_02 Props/Rack_03 Props/Rack_04 Props/Rack_05 Props/RackSmall_01 Props/RackSmall_02 Props/RackSmall_03 Props/RackTable_01 Props/RackTable_02",
+		"turn": -90
+	},
+	"ConstructionVehiclesPack1/Assets/*/": {
+		"prefix": "Site_",
+		"take": "AmericanTruck AsphaltPaver Backhoe Bobcat ConcretePump ConcretePump/ConcretePump_Folded Crane CrawlerCrane/CrawlerCrane_Tracks DumpTruck/AmericanDumpTruck DumpTruck/AmericanDumpTruck_Loaded DumpTruck/EuropeanDumpTruck DumpTruck/EuropeanDumpTruck_Loaded EuropeanTruck Excavator/ExcavatorTracks Excavator/ExcavatorWheels Forklift Forklift/Forklift_Extended LuffingBoomCrane MixerTruck/AmericanMixerTruck MixerTruck/EuropeanMixerTruck MobileCrane MobileCrane/MobileCrane_ArmExtended MotorGrader RotaryDrill Rubble/Rubble01 Rubble/Rubble02 SteamRoller TandemVibratoryRoller Telehandler Telehandler/Telehandler_ArmExtended TrackLoader TrackLoader/TrackLoaderRubble WheelLoader",
+		"turn": -90
+	},
+	"BackyardPack1/Assets/meshes/Chairs/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardChair01 BackyardChair02 BackyardChair03 BackyardChair04 BackyardChair05 BackyardChair06 BackyardChair07 BackyardChair08 BackyardChair09 BackyardChair10 BackyardChair12 BackyardChair13 BackyardChair14 BackyardChair15 BackyardChair16 BackyardChair17 BackyardChair18 BackyardChair19 BackyardChair20 BackyardChair21 BackyardChair22 BackyardChair23 BackyardChair24",
+		"turn": -90
+	},
+	"BackyardPack1/Assets/meshes/Sofas/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardSofa01 BackyardSofa08 BackyardSofa09 BackyardSofa10 BackyardSofa11/BackyardSofa11Corner BackyardSofa11/BackyardSofa11Single BackyardSofa12/BackyardSofa12Double BackyardSofa12/BackyardSofa12Triple BackyardSofa13 BackyardSofa14 BackyardSofa15 BackyardSofa20",
+		"turn": -90
+	},
+	"BackyardPack1/Assets/meshes/Tables/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardTable01 BackyardTable02 BackyardTable03 BackyardTable04 BackyardTable05 BackyardTable06 BackyardTable06/BackyardTable06Bench BackyardTable07 BackyardTable09 BackyardTable10 BackyardTable11 BackyardTable12 BackyardTable12/BackyardTable12_Bench BackyardTable13 BackyardTable14 BackyardTable15/BackyardTable15Crate BackyardTable15/BackyardTable15CrateClosed BackyardTable16 BackyardTable17 BackyardTable18 BackyardTable19 BackyardTable20 BackyardTable21 BackyardTable21/BackyardTable21Bench BackyardTable23 BackyardTable24",
+		"turn": -90
+	},
+	"BackyardPack2/Assets/meshes/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardCampfire01 BackyardCampfire02 BackyardCampfire03 BackyardCampfire04 BackyardFirewood01/BackyardFirewood01Woodlog1 BackyardFirewood01/BackyardFirewood01Woodlog2 BackyardFirewood01/BackyardFirewood01Woodlog3 BackyardFirewood01/BackyardFirewood01Woodlog4 BackyardFirewood01/BackyardFirewood01Woodlog5 BackyardFirewood01/BackyardFirewood01WoodlogCenter BackyardFirewood01/BackyardFirewood01WoodlogCorner BackyardPizzaOven01 Barbecue01 Buoy01 Buoy02 Buoy03 Buoy04 Carport01 Carport02 Composter01 DeckChair02 Divingboard01 GardenHose01 GardenHose02 GardenHose03 GardenShed01 GardenShed01/GardenShed01Roof GardenShed02 GardenShed03 GardenStorage02 GasTank01 Jacuzzi01 Jacuzzi01/Jacuzzi01CoverClose Kennel01 KidsGame49 Ladder01 Ladder02 Lawnmower01 Lawnmower01/Lawnmower01Handle Lawnmower02 Planter01 Planter02 Planter03 Pool01 Pool01/Pool01Water Pool02 Pool02/Pool02Ladder01 Pool02/Pool02Ladder02 Pool02/Pool02Water Pool03 Pool03/Pool03Ladder Pool03/Pool03Pump Pool03/Pool03Water Pool04 Pool04/Pool04Water Pool05 Pool05/Pool05Water Pool06/Pool06Base PoolGoal01 SolarShower01 Sunshade01 Sunshade01/Sunshade01_Base Sunshade02 Sunshade02/Sunshade02_Base Sunshade03 Sunshade03/Sunshade03_Base Sunshade04 Sunshade05 Sunshade06 Sunshade07 Sunshade08 Sunshade09 Sunshade14 Sunshade15 Sunshade16 WateringCan01 WateringCan02 Wheelbarrow01",
+		"turn": -90
+	},
+	"Museum/Meshes/": {
+		"prefix": "Museum_",
+		"take": "Banner01 Bench BlackBox01 BlackBox02 Ceiling01 Ceiling02 CeilingArc01 Column01 Exit Hebe Philosopher PillarStand01 PillarStand02 Railing01 SpotlightBig StairDetail08 StairDetail09 Stand02_withRope02 Stand03 Stand_corner Stand_front Stand_square WallTrim02 WallTrim03 window_01 window_02 window_03 window_04 window_05",
+		"turn": -90
+	},
+	"EntertainmentPack1/Assets/meshes/Entertainment/*/": {
+		"prefix": "Play_",
+		"take": "AirHockey01 AirHockey02 ArcadeGame01 Console02 Controller01 Controller02 FoosballTable01 Hoverboard01 Jukebox01 PingPongTable01 PoolTable01 PoolTable02",
+		"turn": -90
+	},
+	"EntertainmentPack1/Assets/meshes/ToysGames/*/": {
+		"prefix": "Play_",
+		"take": "KidsGame01 KidsGame02 KidsGame03 KidsGame04 KidsGame05 KidsGame06 KidsGame07 KidsGame08 KidsGame08/KidsGame08Bench KidsGame09/KidsGame09Table KidsGame10/KidsGame10Chair00 KidsGame10/KidsGame10Chair01 KidsGame10/KidsGame10Chair02 KidsGame10/KidsGame10Chair03 KidsGame10/KidsGame10Table KidsGame11 KidsGame13 KidsGame14 KidsGame15 KidsGame16 KidsGame17 KidsGame18 KidsGame19 KidsGame20 KidsGame21 KidsGame22/KidsGame22Cube KidsGame22/KidsGame22Pyramid KidsGame23 KidsGame24 KidsGame27 KidsGame28/KidsGame28Bucket KidsGame29 KidsGame31 KidsGame32 KidsGame33 KidsGame35 KidsGame38 Toy02 Toy06 Toy08 Toy09 Toy11 Toy12 Toy13 Toy14 Toy15 Toy16 Toy17 Toy18/Toy18Cube01 Toy18/Toy18Cube02 Toy18/Toy18Cube03 Toy18/Toy18Cube04 Toy18/Toy18Cube05 Toy18/Toy18Cube06 Toy18/Toy18Plate Toy19 Toy20 Toy21 Toy22 Toy23 Toy24 Toy25 Toy26 Toy27 Toy28 Toy29",
+		"turn": -90
+	},
+	"ChairsAndTablesPack1/Assets/Chairs/*/": {
+		"prefix": "Seat_",
+		"take": "Chair01 Chair02 Chair03 Chair04 Chair05 Chair06 Chair07 Chair08 Chair09 Chair10 Chair11 Chair12 Chair13 Chair14 Chair15 Chair16 Chair17 Chair18 Chair19 Chair20 Chair21 Chair22 Chair23 Chair24 Chair25 Chair26 Chair27 Chair28 Chair29 Chair30 Chair31 Chair32 Chair33 Chair34 Chair35 Chair36 Chair37 Chair38 Chair39 Chair40 Chair41 Chair42 Chair43 Chair44 Chair45 Chair46 Chair47 Chair48 Chair49 Chair50 Stool01 Stool02 Stool03 Stool04 Stool05 Stool06 Stool07 Stool08",
+		"turn": -90
+	},
+	"ChairsAndTablesPack1/Assets/Tables/*/": {
+		"prefix": "Seat_",
+		"take": "TableDining01 TableDining02 Tabledining03/TableDining03 TableDining04 Tabledining05/TableDining05 TableDining06 TableDining07 TableDining08 TableDining09 TableDining10 TableDining11 TableDining12 TableDining13 TableDining14 Tabledining15/TableDining15 TableDining16 TableDining17 TableDining18 TableDining19 TableDining20 TableDining21 TableDining22 TableDining23 TableDining24 TableDining25 Tabledining26/TableDining26 TableDining27 TableDining28 TableDining29 TableDining31 TableDining32 TableDining33 TableDining34 TableDining35 TableDining36 TableDining37 TableHigh01 TableHigh02 TableHigh03 TableHigh04 TableHigh05 TableHigh06 TableHigh07 TableHigh08 TableHigh09 TableHigh10 TableHigh11 TableHigh12 TableHigh13 TableHigh14 TableHigh15 TableLow01 TableLow02 TableLow03 TableLow04 TableLow05 TableLow06 TableLow07 TableLow08 TableLow09 TableLow10 TableLow11 TableLow12 TableLow13 TableLow14 TableLow15 TableLow16 TableLow17 TableLow18 TableLow19 TableLow20 TableLow21 TableLow22 TableLow23 TableLow24 TableLow26 TableLow27 TableLow28 TableLow29 TableLow30 TableLow31 TableLow32 TableLow33",
+		"turn": -90
+	},
+	"DecorationsPack1/Assets/meshes/Decorations/*/": {
+		"prefix": "Deco_",
+		"take": "DecoLetters01 DecoLetters02 FlipCalendar01 Hourglass01 PineappleSculpture01 TieredTray01 UmbrellaStand01 Vase01 Vase02 Vase03 Vase04 Vase05 Vase06 Vase07 Vase08 Vase09",
+		"turn": -90
+	},
+	"DecorationsPack1/Assets/meshes/KitchenWare/*/": {
+		"prefix": "Deco_",
+		"take": "BeerMug01 GlassRedWine01 Plate01 Plate02 Plate03 Plate04 Plate05 Plate06 PlateBowl01",
+		"turn": -90
+	},
+	"DecorationsPack1/Assets/meshes/Books/*/": {
+		"prefix": "Deco_",
+		"take": "Book05 Newspaper01",
+		"turn": -90
+	},
+	"FreeFurniturePack/Meshes/": {
+		"prefix": "Furn_",
+		"take": "Bathtub Bed_Drawer Bed_lamp_3 Classic_chair Classic_Leather_Armchair Classic_Leather_Sofa Classic_Leather_sofa_2 Classic_Round_Table Coffee_Table Commode Elegant_chair Elegant_chair_ottoman Modern_Bed_1 Modern_Bed_2 Modern_Office_chair Old_Chair Picture Table_Lamp Toilet TV",
+		"turn": -90
+	},
+	"HighTechPack1/Assets/meshes/*/": {
+		"prefix": "Tech_",
+		"take": "3DPrinter01 Computer01 Computer02 Computer03 Drone01 Laptop01 Laptop02 Laptop03 PCKeyboard01 PCKeyboard02 PCKeyboard03 PCMouse01 PCMouse02 PCMouse03 Printer01 Screen01 Screen02 Screen03 Screen04 Screen05 Screen06 Speaker01/Speaker01Amplifier Speaker01/Speaker01Blower Speaker01/Speaker01Woofer Speaker03 Turntable01 TV01 TV02 TV03 TV04",
+		"turn": -90
+	},
+	"MusicalPack1/Assets/meshes/*/": {
+		"prefix": "Music_",
+		"take": "AcousticGuitar01 BassGuitar01 BassGuitar01/BassGuitar01Stand01 Cajon01 Contrabass01 DrumKit03 DrumKit05 DrumKit06 DrumKit07 DrumKit08 Violin01",
+		"turn": -90
+	},
+	"TMSportPack/sport/meshes/": {
+		"prefix": "Gym_",
+		"take": "AdjustableBench01 BagGym01 BarbellRack01 Dumbbell01 Dumbbell02 Dumbbell03 Dumbbell04 DumbbellRack01 EllipticalTrainer01 EnergyDrinkVendingMachine01 Espalier01 ExerciseBall01 FitnessballStorage01 FoamBox01 KettleBell01 MedicineBall01 MedicineBallsRack01 PlyoBox01 PlyoBox02 PlyoBox03 PowerRack01 PunchingBag01 RockClimbing01 Rower01 SportsBagMen01 SportsBagWomen01 SportsWaterBottles01 SportsWaterBottles02 Trampoline01 Treadmill01 WoodenBalanceBeamTrail01 WoodenBench01 WoodenMonkeyBars01 YogaMat01",
+		"turn": -90
+	},
+	"ScienceLab/Meshes/OfficeProps/": {
+		"prefix": "Lab_",
+		"take": "BulletinBoard1 BulletinBoard2 Chair1 Chair2 Chair3 CopierMFP FilingCabinets1 FilingCabinets2 FilingCabinetsBox Monitor1 Monitor2 PaperBox PC Phone SM_WaterCooler TableFan Trashcan WallClock",
+		"turn": -90
+	},
+	"Low_Poly_Town/Models/*/": {
+		"prefix": "Town_",
+		"take": "House/Garrage_1 House/Garrage_2 House/Gas_Station House/House_1 House/House_10 House/House_11 House/House_12 House/House_13 House/House_14 House/House_15 House/House_16 House/House_17 House/House_18 House/House_19 House/House_2 House/House_20 House/House_21 House/House_3 House/House_4 House/House_5 House/House_6 House/House_7 House/House_8 House/House_9 Props/Barrel_1A Props/Barrel_2A Props/Barrel_2C Props/Bench Props/Bus_Stop Props/Container_1 Props/Container_2 Props/Crate_1 Props/DustBin_1 Props/DustBin_2 Props/Electric_Pole_1 Props/Fence_1 Props/Gas_Tank Props/Hoarding_03 Props/Hoarding_04 Props/Hoarding_07 Props/MailBox Props/Table Props/Umbrella_1 Road/Hydrant Road/Road_Barrier Road/SignBoard_1 Road/SignBoard_3 Road/Street_Board_3 Road/Street_Light_2 Road/Traffic_Light_2 Vegetation/Bush_1 Vegetation/Bush_3 Vegetation/Bush_4 Vegetation/Lumber Vegetation/Mushrooms_1 Vegetation/Tree_1 Vegetation/Tree_2 Vegetation/Tree_3 Vegetation/Tree_4",
+		"turn": -90
+	}
+}

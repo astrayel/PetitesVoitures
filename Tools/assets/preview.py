@@ -1,4 +1,7 @@
-"""Planche de contrôle des objets prêts, façade vers la caméra : blender -b -P Tools/assets/preview.py -- planche.png [Nom ...]"""
+"""Planche de contrôle des objets prêts, façade vers la caméra : blender -b -P Tools/assets/preview.py -- planche.png [Nom ...]
+
+« cars » pour seul nom : les carrosseries, avec des roues témoins aux cotes de leur fiche."""
+import json
 import math
 import sys
 from pathlib import Path
@@ -6,15 +9,23 @@ from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
 
-READY = Path(__file__).resolve().parents[2] / "Saved" / "Assets" / "ready"
+ROOT = Path(__file__).resolve().parents[2]
 target, *names = sys.argv[sys.argv.index("--") + 1:]
+CARS = names == ["cars"]
+READY = ROOT / "Saved" / "Assets" / ("ready_cars" if CARS else "ready")
 COLUMNS = 8
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-files = [READY / f"{name}.glb" for name in names] or sorted(READY.glob("*.glb"))
+files = [READY / f"{name}.glb" for name in names if not CARS] or sorted(f for f in READY.glob("*.glb") if not f.stem.startswith("wheel_"))
 for index, file in enumerate(files):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(file))
+    if CARS:
+        car = json.loads((ROOT / "Content" / "Cars" / f"{file.stem}.json").read_text(encoding="utf-8"))
+        chassis = car["chassis"]
+        for x, y in ((x, y) for x in (-1, 1) for y in (-1, 1)):
+            bpy.ops.mesh.primitive_cylinder_add(radius=chassis["wheelRadius"] / 100, depth=car["wheelWidth"] / 100, rotation=(math.radians(90), 0, 0),
+                                                location=(x * chassis["halfWheelBase"] / 100, y * chassis["halfTrack"] / 100, 0))
     column, row = index % COLUMNS, index // COLUMNS
     text = bpy.data.objects.new("Label", bpy.data.curves.new("Label", "FONT"))
     text.data.body, text.data.size, text.data.align_x = file.stem, 0.13, "CENTER"
@@ -22,7 +33,7 @@ for index, file in enumerate(files):
     bpy.context.collection.objects.link(text)
     for item in set(bpy.data.objects) - before - {text}:
         if item.type == "MESH":
-            size = max(item.dimensions)
+            size = 0.42 if CARS else max(item.dimensions)
             # Façade (+X) tournée vers la caméra (-Y), avec un léger trois-quarts.
             item.matrix_world = (Matrix.Translation((column * 1.3, 0, -row * 1.55)) @ Matrix.Rotation(0.3, 4, "X") @ Matrix.Rotation(math.radians(-60), 4, "Z")
                                  @ Matrix.Scale(1 / size, 4) @ item.matrix_world)

@@ -2,10 +2,9 @@
 	"name": "Brise-glace",
 	"class": "Monster",
 	"shell": "icebreaker",
-	"length": 42,
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 3.2,
 	"paint": {
 		"r": 127,
 		"g": 200,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 4.14,
+		"halfWheelBase": 10.19,
+		"halfTrack": 7.21,
 		"suspensionTravel": 5.0,
 		"springStiffness": 330.0,
 		"springDamping": 18.7,

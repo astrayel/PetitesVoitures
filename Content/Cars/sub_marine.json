@@ -2,10 +2,9 @@
 	"name": "Bathyscaphe",
 	"class": "Fantaisie",
 	"shell": "sub_marine",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.02,
 	"paint": {
 		"r": 244,
 		"g": 163,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 4.26,
+		"halfWheelBase": 9.1,
+		"halfTrack": 8.46,
 		"suspensionTravel": 3.2,
 		"springStiffness": 424.0,
 		"springDamping": 18.02,

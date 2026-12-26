@@ -5,12 +5,19 @@ import random
 import numpy as np
 
 import mesh
-from kit import Circuit, rounded
+from kit import Circuit, rounded, stroll
 from suburb import scatter
 from worksite import height, on_ground, terrain
 
 HOUSES = [("House_1", 95), ("House_2", 90), ("House_7", 80), ("House_5", 85), ("House_1", 110), ("House_2", 100)]
 PEBBLES = [("Model_Tree", 55, 0), ("Tin_Bus", 14, 0.4), ("Model_Tree", 75, 0), ("Gnome", 34, 1), ("Model_Tree", 45, 0), ("Skittle", 22, 0.3)]
+
+
+def small_street(c, name, path, sidewalk=26, **looks):
+    """Rue de maquette : chaussée de 1,70 m et tirets axiaux."""
+    c.street(name, path, width=170, sidewalk=sidewalk, kerb=2.0, closed_line=False, **looks)
+    for here, heading, slope in stroll(path, 40, 110, 40):
+        c.add("Box", (*here[:2], here[2] + 4.4), (45, 4, 0.8), "Road_Line", yaw=heading, pitch=slope, solid=False)
 
 
 def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road="Asphalt", grass="Grass", **options):
@@ -32,12 +39,7 @@ def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road
             point[2] = point[2] * blend + (path[k, 2] - 7) * (1 - blend)
     c.surface("ground", ground, ground_look)
     c.box(-7000, -7000, size[0] + 7000, size[1] + 7000, -60, -8, grass)
-    c.street("road", path, width=170, sidewalk=26, kerb=2.0, material=road, closed_line=False)
-    walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
-    for at in np.arange(40, walked[-1] - 40, 110):
-        here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
-        slope = math.degrees(math.asin(np.clip((ahead[2] - here[2]) / 10, -0.5, 0.5)))
-        c.add("Box", (*here[:2], here[2] + 4.4), (45, 4, 0.8), "Road_Line", yaw=math.degrees(math.atan2(ahead[1] - here[1], ahead[0] - here[0])), pitch=slope, solid=False)
+    small_street(c, "road", path, material=road)
     # Départ 5 m après le premier virage : la grille tient derrière la ligne.
     c.route(*[(x, y, h + 9) for x, y, h in np.roll(path[:-1], -14, axis=0)[::4]])
     placed = []
@@ -51,9 +53,7 @@ def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road
         c.add(prop, (x, y, height(ground, x, y) - 3), tall, yaw=yaw, mass=mass)
         return True
 
-    for at in np.arange(60, walked[-1], 150):
-        here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
-        turn = math.degrees(math.atan2(ahead[1] - here[1], ahead[0] - here[0]))
+    for here, turn, _ in stroll(path, 60, 150, 0):
         for side in (-1, 1):
             a = math.radians(turn + 90 * side)
             prop, tall = HOUSES[pick.randrange(len(HOUSES))]

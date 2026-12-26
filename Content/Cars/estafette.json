@@ -2,10 +2,9 @@
 	"name": "Tournée",
 	"class": "Rétro",
 	"shell": "estafette",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
-	"wheelWidth": 3.0,
+	"wheelWidth": 2.93,
 	"paint": {
 		"r": 217,
 		"g": 164,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.0,
+		"wheelRadius": 3.52,
+		"halfWheelBase": 11.27,
+		"halfTrack": 6.87,
 		"suspensionTravel": 2.8,
 		"springStiffness": 410.4,
 		"springDamping": 17.28,

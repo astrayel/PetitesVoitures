@@ -2,10 +2,9 @@
 	"name": "Fusée 51",
 	"class": "Fantaisie",
 	"shell": "rocket",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.26,
 	"paint": {
 		"r": 217,
 		"g": 79,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 4.79,
+		"halfWheelBase": 10.86,
+		"halfTrack": 7.96,
 		"suspensionTravel": 3.2,
 		"springStiffness": 380.0,
 		"springDamping": 16.15,

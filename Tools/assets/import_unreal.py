@@ -5,11 +5,15 @@ Reprenable : seul ce qui manque est importé. Un maillage devient /Game/Props/<N
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 import unreal
 
 HERE = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())) / "Tools" / "assets"
+sys.path.insert(0, str(HERE))
+from packs import packs  # noqa: E402
+
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
 CONTENT = HERE.parents[1] / "Content"
 assets = unreal.EditorAssetLibrary
@@ -25,9 +29,9 @@ def import_file(file, folder, name=""):
     return [assets.load_asset(path) for path in task.get_editor_property("imported_object_paths")]
 
 
-def texture(folder, role):
+def texture(folder, role, renew=False):
     path = f"/Game/Materials/Textures/{folder.name}_{role}"
-    if not assets.does_asset_exist(path):
+    if renew or not assets.does_asset_exist(path):
         result = import_file(next(folder.glob(f"{role}.*")), "/Game/Materials/Textures", f"{folder.name}_{role}")[0]
         kinds = {"normal": unreal.TextureCompressionSettings.TC_NORMALMAP, "arm": unreal.TextureCompressionSettings.TC_MASKS, "alpha": unreal.TextureCompressionSettings.TC_MASKS}
         if role in kinds:
@@ -152,7 +156,14 @@ def master(name, panel):
         graph.connect_material_property(occlusion, "", output.MP_AMBIENT_OCCLUSION)
         normal = project("normal", 500, "WorldAlignedNormal", sampler.SAMPLERTYPE_NORMAL)
         material.set_editor_property("tangent_space_normal", False)
-        graph.connect_material_property(normal, "XYZ Texture", output.MP_NORMAL)
+        # La projection ignore le sens de la face : sans ce renvoi, un plafond est éclairé par le ciel au-dessus de lui.
+        pins = [unreal.CustomInput() for _ in "NV"]
+        for pin, label in zip(pins, "NV"):
+            pin.set_editor_property("input_name", label)
+        facing = add(unreal.MaterialExpressionCustom, -200, 500, code="return N - 2 * min(dot(N, V), 0) * V;", output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3, inputs=pins)
+        link(normal, facing, "N", "XYZ Texture")
+        link(add(unreal.MaterialExpressionVertexNormalWS, -500, 700), facing, "V")
+        graph.connect_material_property(facing, "", output.MP_NORMAL)
 
     tint = add(unreal.MaterialExpressionVectorParameter, -600, -600, parameter_name="Tint", default_value=unreal.LinearColor(1, 1, 1, 1))
     tinted = add(unreal.MaterialExpressionMultiply, -200, -400)
@@ -289,6 +300,30 @@ def props():
     assets.save_directory("/Game/Props", only_if_is_dirty=True, recursive=True)
 
 
+def pack_props():
+    """Objets de packs.json qu'un circuit emploie : la copie garde les matières du pack, reçoit Nanite et les collisions qui lui manquent."""
+    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    used = {piece["mesh"] for file in (CONTENT / "Circuits").glob("*.json") for piece in json.loads(file.read_text(encoding="utf-8"))["pieces"]}
+    for name, (source, _) in packs().items():
+        path, origin = f"/Game/Props/{name}", f"/Game/{source}"
+        if name not in used or assets.does_asset_exist(path):
+            continue
+        mesh = assets.duplicate_asset(origin, path) if assets.does_asset_exist(origin) else None
+        if not isinstance(mesh, unreal.StaticMesh):
+            unreal.log_error(f"PV sans maillage : {origin}")
+            continue
+        exact = mesh.get_editor_property("body_setup").get_editor_property("collision_trace_flag") == unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+        if not exact and not meshes.get_simple_collision_count(mesh) + meshes.get_convex_collision_count(mesh):
+            meshes.set_convex_decomposition_collisions(mesh, 14, 24, 100000)
+        looks = [slot.get_editor_property("material_interface") for slot in mesh.get_editor_property("static_materials")]
+        nanite = mesh.get_editor_property("nanite_settings")
+        if not nanite.enabled and all(look and look.get_blend_mode() in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED) for look in looks):
+            nanite.enabled = True
+            meshes.set_nanite_settings(mesh, nanite, True)
+        assets.save_loaded_asset(mesh)
+        unreal.log(f"PV objet {name}")
+
+
 def cars():
     """Carrosseries et roues de Tools/cars vers /Game/Cars, réimportées quand le modèle change ; l'origine reste celle des essieux."""
     trims = json.loads((HERE.parent / "cars" / "trim.json").read_text(encoding="utf-8"))
@@ -314,7 +349,7 @@ def cars():
             graph.set_material_instance_parent(instance, parent)
             for role in () if trim else ("color", "arm", "normal"):
                 if any(folder.glob(f"{role}.*")):
-                    graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role))
+                    graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role, renew=True))
             graph.set_material_instance_scalar_parameter_value(instance, "Plain", 1 if trim else 0)
             for key in ("cover", "rough", "metal") if trim else ():
                 graph.set_material_instance_scalar_parameter_value(instance, key.capitalize(), trim[key])
@@ -338,13 +373,40 @@ def sounds():
             unreal.log(f"PV son {file.stem}")
 
 
+def owned(material, known={}):
+    """Matière telle que le jeu peut l'afficher : racine dans /Game, marquée pour Nanite et les instances ; sans cela il montre la matière par défaut.
+    Les racines des glTF appartiennent au moteur, qu'on ne modifie pas : elles sont copiées une fois dans /Game/Materials/Shared."""
+    path = material.get_path_name().split(".")[0]
+    if path not in known:
+        mine = material
+        if not path.startswith("/Game/"):
+            copy = f"/Game/Materials/Shared/{material.get_name()}"
+            mine = assets.load_asset(copy) if assets.does_asset_exist(copy) else assets.duplicate_asset(path, copy)
+            assets.save_loaded_asset(mine)
+        known[path] = mine
+        if isinstance(mine, unreal.MaterialInstanceConstant):
+            parent = mine.get_editor_property("parent")
+            if parent and owned(parent) != parent:
+                graph.set_material_instance_parent(mine, owned(parent))
+                graph.update_material_instance(mine)
+                assets.save_loaded_asset(mine)
+        elif isinstance(mine, unreal.Material) and not (mine.get_editor_property("used_with_nanite") and mine.get_editor_property("used_with_instanced_static_meshes")):
+            unreal.log(f"PV matiere marquee {mine.get_path_name()}")
+            shareable(mine)
+    return known[path]
 
-def sizes():
-    """Dimensions réelles des objets, dont Tools/circuits se sert pour vérifier que la piste est dégagée."""
-    found = {}
+
+def finish():
+    """Matières affichables, et dimensions réelles des objets dont Tools/circuits se sert pour vérifier que la piste est dégagée."""
+    found = json.loads((HERE / "sizes.json").read_text(encoding="utf-8"))
     for path in assets.list_assets("/Game/Props", recursive=False):
         mesh = assets.load_asset(path)
         if isinstance(mesh, unreal.StaticMesh):
+            for index, slot in enumerate(mesh.get_editor_property("static_materials")):
+                material = slot.get_editor_property("material_interface")
+                if material and owned(material) != material:
+                    mesh.set_material(index, owned(material))
+            assets.save_loaded_asset(mesh)
             bounds = mesh.get_bounding_box()
             found[mesh.get_name()] = [round(v, 1) for v in (bounds.max - bounds.min).to_tuple()]
     (HERE / "sizes.json").write_text(json.dumps(dict(sorted(found.items())), separators=(",", ":")).replace("],", "],\n") + "\n", encoding="utf-8")
@@ -352,7 +414,8 @@ def sizes():
 
 materials()
 props()
+pack_props()
 cars()
 surfaces()
 sounds()
-sizes()
+finish()

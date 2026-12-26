@@ -5,10 +5,10 @@ import random
 import numpy as np
 
 import mesh
-from kit import Circuit, rounded
+from kit import SIZES, Circuit, rounded
 
 FACADES = [("House_Front", "Render_Cream", "Roof_Tiles"), ("House_Brick", "Brick_Red", "Roof_Slate"), ("House_Front", "Render_Green", "Roof_Slate"), ("House_Front", "Render_Ochre", "Roof_Tiles"), ("House_Brick", "Brick_Brown", "Roof_Tiles")]
-CARS = [("Car_Hatch", 148), ("Car_Wagon", 150), ("Car_Van", 215), ("Covered_Car", 145)]
+CARS = [("Parked_Hatchback", 0), ("Parked_Suv", 0), ("Parked_Van", 0), ("Parked_Pickup", 0), ("Parked_Car_2", 0), ("Parked_Car_5", 0), ("Covered_Car", 145)]
 
 
 def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree_Big"), **options):
@@ -40,7 +40,7 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
         c.add("Street_Lamp" if i % 2 else "Utility_Box", (x + 40, y + 40, 9), 620 if i % 2 else 110, yaw=pick.randrange(4) * 90)
         if i % 2 == 0:
             c.tree(leaves[i % len(leaves)], x * 1.02 + (300 if x > 6000 else -90), y * 1.05 + (150 if y > 4000 else -150), pick.randrange(480, 760), pick.randrange(360))
-    for x, y in ((700, 180), (2400, -190), (3900, 190), (5200, -190), (6190, 1500), (5810, 2700), (4400, 4190), (2700, 3810), (1200, 4190), (190, 2900), (-190, 1400)):
+    for x, y in ((700, 180), (2400, -235), (3900, 190), (5200, -235), (6235, 1500), (5810, 2700), (4400, 4235), (2700, 3810), (1200, 4235), (190, 2900), (-235, 1400)):
         kind, height = CARS[pick.randrange(len(CARS))]
         flat = 0 < x < 6000 and (y < 400 or y > 3600)
         c.add(kind, (x, y, 1), height, yaw=pick.choice((0, 180)) + (0 if flat and abs(x - 3000) < 2700 else 90))
@@ -49,6 +49,7 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
         c.add("Metal_Bin", (x + 90, y, 0), 70, mass=2)
     for i in range(8):
         c.add("Manhole", (400 + i * 760, -60 + 4000 * (i % 2), 4.5), 1.5, solid=False)
+    c.forest(-1900, -1900, 7900, 5900, 48, seed, leaves)
     return c, pick
 
 
@@ -56,24 +57,47 @@ def scatter(c, pick, region, kinds, count, clear=80):
     x0, y0, x1, y1 = region
     path = mesh.spline([tuple(p.values()) for p in c.data["route"]], 40.0)
     spots = []
-    for _ in range(3000):
+    for n in range(3000):
         if len(spots) == count:
             break
-        prop, height, mass = kinds[len(spots) % len(kinds)]
+        prop, height, mass = kinds[(len(spots) + n // 60) % len(kinds)]
         at = np.array([pick.uniform(x0, x1), pick.uniform(y0, y1)])
         inside = any(abs(at[0] - x) < hx * abs(math.cos(a)) + hy * abs(math.sin(a)) + 50 and abs(at[1] - y) < hx * abs(math.sin(a)) + hy * abs(math.cos(a)) + 50 for (x, y), hx, hy, a, low, high, *_ in c.boxes() if high > 6)
-        if not inside and np.linalg.norm(path[:, :2] - at, axis=1).min() > clear + height * 0.4 and all(np.linalg.norm(at - o) > 130 for o in spots):
+        if not inside and np.linalg.norm(path[:, :2] - at, axis=1).min() > clear + (height * 0.4 or max(SIZES[prop][:2]) / 2) and all(np.linalg.norm(at - o) > 130 for o in spots):
             spots.append(at)
             c.add(prop, (*at, 0), height, yaw=pick.randrange(360), mass=mass)
 
 
-GARDEN = [("Gnome", 38, 1), ("Garden_Chair", 82, 2), ("Clay_Pot", 28, 0.9), ("Football", 22, 0.4), ("Shrub", 90, 0), ("Watering_Can", 34, 0.7), ("Bbq", 100, 0), ("Beach_Ball", 42, 0.2), ("Garden_Table", 76, 0), ("Compost", 40, 0),
-          ("Slide", 170, 0), ("Shrub_2", 80, 0), ("Bicycle_Kid", 62, 3), ("Deck_Chair", 85, 0)]
+GARDEN = [("Gnome", 38, 1), ("Yard_BackyardChair01", 0, 2), ("Clay_Pot", 28, 0.9), ("Yard_KidsGame49", 0, 0.3), ("Shrub", 90, 0), ("Yard_WateringCan01", 0, 0.7), ("Yard_Barbecue01", 0, 4), ("Beach_Ball", 42, 0.2), ("Yard_BackyardTable11", 0, 0), ("Yard_Composter01", 0, 0),
+          ("Slide", 170, 0), ("Yard_BackyardChair07", 0, 2), ("Shrub_2", 80, 0), ("Bicycle_Kid", 62, 3), ("Yard_DeckChair02", 0, 0), ("Yard_Wheelbarrow01", 0, 5), ("Yard_Buoy01", 0, 0.4), ("Yard_BackyardFirewood01WoodlogCorner", 0, 0), ("Yard_BackyardChair14", 0, 3),
+          ("Yard_Planter02", 0, 1.5), ("Yard_Lawnmower02", 0, 4), ("Yard_BackyardSofa15", 0, 0), ("Yard_Kennel01", 0, 0), ("Yard_GardenHose02", 0, 1.5)]
+# Une grande pièce par jardin : objets (nom, décalage x, y, hauteur, lacet), demi-encombrement.
+CORNERS = [([("Yard_Pool02", 0, 0, 0, 0), ("Yard_Pool02Water", 0, 0, 105, 0)], 280), ([("Yard_GardenShed02", 0, 0, 0, 0)], 170), ([("Yard_Sunshade14", 0, 0, 0, 0), ("Yard_BackyardTable03", 0, 0, 0, 0), ("Yard_BackyardChair08", 0, 90, 0, -90), ("Yard_BackyardChair08", 0, -90, 0, 90)], 165),
+           ([("Yard_Pool05", 0, 0, 0, 0), ("Yard_Pool05Water", 0, 0, 38, 0), ("Yard_Buoy03", 120, 30, 0, 40)], 130), ([("Yard_Jacuzzi01", 0, 0, 0, 0), ("Yard_Sunshade07", 0, 0, 0, 0)], 240), ([("Yard_BackyardSofa13", 0, 0, 0, 0), ("Yard_BackyardCampfire04", 170, 0, 0, 0)], 230),
+           ([("Yard_Pool03", 0, 0, 0, 0), ("Yard_Pool03Water", 0, 0, 105, 0)], 250), ([("Yard_GardenShed01", 0, 0, 0, 0), ("Yard_GardenShed01Roof", 0, 0, 178, 0)], 170)]
+
+
+def gardens_of(c, pick, count=9):
+    """Aménagements de jardin posés entre les deux rangées, là où le tracé laisse la place."""
+    path, placed = mesh.spline([tuple(p.values()) for p in c.data["route"]], 40.0), []
+    solid = [b for b in c.boxes() if b[5] > 6]
+    for n in range(4000):
+        if len(placed) == count:
+            break
+        items, reach = CORNERS[(len(placed) + n // 300) % len(CORNERS)]
+        at = np.array([pick.uniform(500 + reach, 5500 - reach), pick.uniform(1450 + reach, 2550 - reach)])
+        if (np.linalg.norm(path[:, :2] - at, axis=1).min() < reach + 70 or any(np.linalg.norm(at - o) < reach + r + 40 for o, r in placed)
+                or any(abs(at[0] - x) < reach + max(hx, hy) and abs(at[1] - y) < reach + max(hx, hy) - 10 for (x, y), hx, hy, *_ in solid)):
+            continue
+        placed.append((at, reach))
+        for name, x, y, z, yaw in items:
+            c.add(name, (at[0] + x, at[1] + y, z), yaw=yaw, solid="Water" not in name)
 
 
 def street():
     c, pick = district("Rue des Tilleuls", 1, sun=(-38, 35), sun_lux=70000)
     c.route(*rounded([(2000, -60, 6), (6060, -60, 6, 300), (6060, 2010, 6, 250), (330, 2010, 9, 200), (330, 3940, 8, 250), (5570, 3940, 6, 250), (5570, 330, 9, 200), (-60, 330, 6, 190), (-60, -60, 6, 190)], 300))
+    gardens_of(c, pick)
     scatter(c, pick, (500, 1500, 5500, 2500), GARDEN, 34, 110)
     c.save("suburb_street")
 
@@ -95,6 +119,7 @@ def gardens():
         # Tablier entre les deux : une voiture trop lente resterait prise dans le creux.
         c.add("Box", (x + 130, 1750, 0), (150, 100, 17.5), "Plywood")
     c.ramp(2400, 2250, 100, 100, 16, "Plywood", yaw=180)
+    gardens_of(c, pick)
     scatter(c, pick, (540, 1500, 5460, 2500), GARDEN, 46, 80)
     c.save("suburb_gardens")
 
@@ -116,8 +141,9 @@ def yard_sale():
             c.add(prop, (x + pick.randrange(-60, 60), y + side * 66, 4), height, yaw=pick.randrange(360), mass=mass, breaks=120 if prop == "Vase" else 0)
     for i in range(9):
         c.add("Box", (600 + i * 600, 0, 420), (4, 600, 30), ("Plastic_Red", "Plastic_Yellow", "Plastic_Blue")[i % 3], solid=False)
-    c.data["pieces"] = [p for p in c.data["pieces"] if not (p["mesh"].startswith(("Car_", "Covered")) and abs(p["at"]["y"]) < 250)]
+    c.data["pieces"] = [p for p in c.data["pieces"] if not (p["mesh"].startswith(("Parked_", "Covered")) and abs(p["at"]["y"]) < 250)]
     c.route(*rounded([(1500, 0, 6), (6000, 0, 6), (6000, 2300, 6, 260), (5400, 2020, 4, 250), (700, 2020, 4, 250), (0, 2300, 6, 260), (0, 0, 6)], 420))
+    gardens_of(c, pick)
     scatter(c, pick, (500, 1500, 5500, 2500), GARDEN, 26, 110)
     c.save("suburb_yard_sale")
 
@@ -130,6 +156,7 @@ def night():
         for y, side in ((1130, -1), (2870, 1)):
             c.panel(1000 + i * 1000 + 180, y + side * 312, 110, 110, 120, "Glow_Warm", yaw=side * 90)
     c.route(*rounded([(4000, 330, 9), (330, 330, 9, 200), (330, 2010, 9, 200), (5940, 2010, 6, 250), (5940, 3940, 6, 300), (-60, 3940, 6, 300), (-60, -60, 6, 300), (6000, -60, 6, 190), (6000, 330, 6, 190)], 300))
+    gardens_of(c, pick)
     scatter(c, pick, (500, 1500, 5500, 2500), GARDEN, 26, 110)
     c.save("suburb_night")
 

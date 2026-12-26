@@ -1,6 +1,7 @@
 ﻿# Produit un jeu autonome dans -Output, à copier sur chaque PC du LAN.
 # Les circuits private_* (quartier, école) sont exclus sauf avec -Private. -Server ajoute le serveur dédié : exige un moteur compilé depuis les sources.
-param([string]$Engine = 'D:\Unreal Engine\UE_5.8', [string]$Output = 'D:\UnrealProjects\Packages', [string]$Config = 'Shipping', [switch]$Private, [switch]$Server)
+# -Jobs borne les cœurs pris par la compilation et les shaders.
+param([string]$Engine = 'D:\Unreal Engine\UE_5.8', [string]$Output = 'D:\UnrealProjects\Packages', [string]$Config = 'Shipping', [int]$Jobs = 8, [switch]$Private, [switch]$Server)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $target = Join-Path $Output $(if ($Private) { 'Private' } else { 'Public' })
@@ -9,7 +10,8 @@ $log = "$root\Saved\package.log"
 if (-not $Private) { "[PrivateCircuits]`r`nbExcludeFromPaks=true`r`n+Files=`".../private_*`"" | Set-Content $rules -Encoding ASCII }
 try {
 	$options = @('BuildCookRun', "-project=$root\PetitesVoitures.uproject", '-noP4', '-utf8output', '-unattended', '-platform=Win64', "-clientconfig=$Config",
-		'-map=/Engine/Maps/Entry', '-build', '-cook', '-stage', '-pak', '-compressed', '-prereqs', '-archive', "-archivedirectory=$target")
+		'-map=/Engine/Maps/Entry', '-build', '-cook', '-stage', '-pak', '-compressed', '-prereqs', '-archive', "-archivedirectory=$target",
+		"-ubtargs=-MaxParallelActions=$Jobs", "-AdditionalCookerOptions=-ini:Engine:[DevOptions.Shaders]:NumUnusedShaderCompilingThreads=$([Environment]::ProcessorCount - $Jobs)")
 	if ($Server) { $options += '-server', '-serverplatform=Win64', "-serverconfig=$Config" }
 	& "$Engine\Engine\Build\BatchFiles\RunUAT.bat" @options *> $log
 	if ($LASTEXITCODE) { throw "Empaquetage échoué : voir $log" }

@@ -2,10 +2,9 @@
 	"name": "Théière",
 	"class": "Fantaisie",
 	"shell": "teapot",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.4,
 	"paint": {
 		"r": 42,
 		"g": 157,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 4.1,
+		"halfWheelBase": 7.88,
+		"halfTrack": 8.13,
 		"suspensionTravel": 3.2,
 		"springStiffness": 416.0,
 		"springDamping": 17.68,

@@ -2,10 +2,9 @@
 	"name": "Chamois",
 	"class": "Rallye",
 	"shell": "alpine_goat",
-	"length": 42,
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.4,
+	"wheelWidth": 3.37,
 	"paint": {
 		"r": 31,
 		"g": 78,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.7,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.4,
+		"wheelRadius": 3.87,
+		"halfWheelBase": 12.55,
+		"halfTrack": 7.57,
 		"suspensionTravel": 2.8,
 		"springStiffness": 386.4,
 		"springDamping": 16.1,

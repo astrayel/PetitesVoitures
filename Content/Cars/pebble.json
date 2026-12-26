@@ -2,10 +2,9 @@
 	"name": "Pebble",
 	"class": "Buggy",
 	"shell": "pebble",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
-	"wheelWidth": 4.6,
+	"wheelWidth": 4.47,
 	"paint": {
 		"r": 201,
 		"g": 183,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.4,
-		"halfWheelBase": 14,
-		"halfTrack": 10.5,
+		"wheelRadius": 5.96,
+		"halfWheelBase": 10.67,
+		"halfTrack": 10.67,
 		"suspensionTravel": 3.6,
 		"springStiffness": 326.4,
 		"springDamping": 15.36,

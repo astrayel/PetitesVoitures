@@ -2,10 +2,9 @@
 	"name": "Bison B",
 	"class": "Rallye",
 	"shell": "group_b",
-	"length": 42,
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.4,
+	"wheelWidth": 3.32,
 	"paint": {
 		"r": 230,
 		"g": 194,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.7,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.4,
+		"wheelRadius": 3.71,
+		"halfWheelBase": 11.42,
+		"halfTrack": 7.95,
 		"suspensionTravel": 2.8,
 		"springStiffness": 420.0,
 		"springDamping": 17.5,

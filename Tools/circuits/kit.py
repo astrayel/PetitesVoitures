@@ -2,6 +2,7 @@
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -9,10 +10,16 @@ import numpy as np
 import mesh
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools" / "assets"))
+from packs import packs  # noqa: E402
+
 OUTPUT = ROOT / "Content" / "Circuits"
 SIZES = json.loads((ROOT / "Tools" / "assets" / "sizes.json").read_text(encoding="utf-8"))
 FOLIAGE = {name for name, prop in json.loads((ROOT / "Tools" / "assets" / "props.json").read_text(encoding="utf-8")).items() if prop.get("foliage")}
 MATERIALS = json.loads((ROOT / "Tools" / "assets" / "materials.json").read_text(encoding="utf-8"))
+# Planches des rayonnages : hauteur, place au-dessus, largeur, profondeur, décalage vers la façade ; mesurées sur les maillages.
+SHELVES = json.loads((ROOT / "Tools" / "assets" / "shelves.json").read_text(encoding="utf-8"))
+TURN = {name: turn for name, (_, turn) in packs().items()}
 CLEARANCE = 15.0
 
 
@@ -46,6 +53,15 @@ def rounded(corners, radius=90.0, closed=True):
     return [tuple(float(v) for v in point) for point in path]
 
 
+def stroll(path, start, step, margin):
+    """Marche régulière le long d'un chemin : (point, cap en degrés, pente en degrés), de `start` à `margin` de la fin."""
+    walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+    for at in np.arange(start, walked[-1] - margin, step):
+        here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
+        dx, dy, dz = ahead - here
+        yield here, math.degrees(math.atan2(dy, dx)), math.degrees(math.asin(np.clip(dz / 10, -0.5, 0.5)))
+
+
 def loop(entry, heading, radius, shift):
     """Points et verticales d'un looping : entre et ressort au sol, décalé de `shift` vers la droite."""
     forward = np.array([math.cos(math.radians(heading)), math.sin(math.radians(heading)), 0])
@@ -67,7 +83,7 @@ class Circuit:
         """at : centre de la base. size : dimensions d'une forme simple, ou hauteur d'un objet de /Game/Props (0 : taille réelle).
         count, step : répétition dans le repère de l'objet."""
         size = size if isinstance(size, tuple) else (0, 0, size)
-        piece = {"mesh": mesh, "at": xyz(*at), "rotation": xyz(pitch, yaw, roll)}
+        piece = {"mesh": mesh, "at": xyz(*at), "rotation": xyz(pitch, yaw + TURN.get(mesh, 0), roll)}
         if any(size):
             piece["size"] = xyz(*size)
         piece.update({key: value for key, value in (("material", material), ("mass", mass), ("break", breaks)) if value})
@@ -76,6 +92,39 @@ class Circuit:
         if count:
             piece.update(count=dict(zip("xyz", map(int, (*count, 1, 1)))), step=xyz(*(*step, 0, 0)[:3]))
         self.data["pieces"].append(piece)
+
+    def shelf(self, name, x, y, z=0.0, yaw=0.0, goods=(), seed=0, levels=slice(None), spare=0.0):
+        """Meuble tourné vers yaw, garni de rangées alignées de `goods` ; spare : part laissée vide."""
+        self.add(name, (x, y, z), yaw=yaw)
+        pick, frame = random.Random(seed), math.radians(yaw + TURN.get(name, 0))
+        for low, space, width, depth, shift in SHELVES[name][levels] if goods else ():
+            cursor, end = -width / 2, width / 2
+            while cursor < end:
+                item = pick.choice(goods)
+                turn = round(TURN.get(item, 0) - TURN.get(name, 0)) % 360
+                across, deep, tall = SIZES[item] if turn % 180 == 0 else (SIZES[item][k] for k in (1, 0, 2))
+                across, deep = across + 0.8, deep + 0.8
+                if across > end - cursor:
+                    break
+                if tall > space - 1 or deep > depth + 4 or pick.random() < spare:
+                    cursor += min(across, 12)
+                    continue
+                wide, rows = min(pick.randint(2, 5), int((end - cursor) / across)), max(1, min(2, int(depth / deep)))
+                layers = max(1, min(3, int((space - 1) / tall))) if tall < 16 else 1
+                u, v = cursor + across / 2, shift + depth / 2 - deep / 2
+                spot = x + u * math.cos(frame) - v * math.sin(frame), y + u * math.sin(frame) + v * math.cos(frame), z + low
+                count, step = {0: ((wide, rows), (across, -deep)), 90: ((rows, wide), (-deep, -across)),
+                               180: ((wide, rows), (-across, deep)), 270: ((rows, wide), (deep, across))}[turn]
+                self.add(item, spot, yaw=yaw, count=(*count, layers), step=(*step, tall + 0.2), solid=False)
+                cursor += wide * across + 1
+
+    def aisle(self, name, x0, y0, x1, y1, yaw, goods, seed=0, **options):
+        """Rangée de meubles côte à côte le long de (x0, y0)-(x1, y1), tous tournés vers yaw."""
+        length, wide = math.hypot(x1 - x0, y1 - y0), SIZES[name][0 if TURN.get(name) else 1]
+        many = max(1, int(length / wide))
+        for i in range(many):
+            t = (i + 0.5) * wide / length + (1 - many * wide / length) / 2
+            self.shelf(name, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, yaw=yaw, goods=goods, seed=seed * 100 + i, **options)
 
     def box(self, x0, y0, x1, y1, z0, z1, material, **options):
         self.add("Box", ((x0 + x1) / 2, (y0 + y1) / 2, z0), (abs(x1 - x0), abs(y1 - y0), z1 - z0), material, **options)
@@ -181,6 +230,31 @@ class Circuit:
         self.box(x0, y0, x1, y1, z, z + height, facade)
         self.box(x0 - 8, y0 - 8, x1 + 8, y1 + 8, z + height, z + height + parapet, roof)
 
+    def clad(self, x0, y0, x1, y1, top, floors, middle, crown=None, corner=None):
+        """Habille un immeuble de modules de façade ajustés à sa largeur, du haut vers le bas ; `middle` : modules alternés par étage."""
+        for yaw, long, x, y in ((-90, x1 - x0, (x0 + x1) / 2, y0), (90, x1 - x0, (x0 + x1) / 2, y1), (180, y1 - y0, x0, (y0 + y1) / 2), (0, y1 - y0, x1, (y0 + y1) / 2)):
+            out = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+            def row(name, z, levels, step):
+                wide, deep, tall = SIZES[name]
+                many = max(1, round(long / wide))
+                each = long / many
+                # Première cellule à gauche, dans le repère du module (façade vers son +Y).
+                shift = (many - 1) * each / 2
+                self.add(name, (x + out[0] * deep / 2 - out[1] * shift, y + out[1] * deep / 2 + out[0] * shift, z), (each, deep, tall),
+                         yaw=yaw - 90, count=(many, 1, levels), step=(each, 0, step), solid=False)
+
+            high = top
+            if crown:
+                high -= SIZES[crown][2]
+                row(crown, high, 1, 0)
+            for i, name in enumerate(middle):
+                row(name, high - 300 * (i + 1), -(-(floors - i) // len(middle)), -300 * len(middle))
+        if corner:
+            for x in (x0, x1):
+                for y in (y0, y1):
+                    self.add(corner, (x, y, top - 300), count=(1, 1, floors + 1), step=(0, 0, -300), solid=False)
+
     def room(self, x0, y0, x1, y1, height, wall, floor, ceiling="Ceiling", openings=None, **options):
         """Pièce rectangulaire. openings : murs "S", "N", "O", "E" -> percements, voir wall()."""
         openings = openings or {}
@@ -202,7 +276,7 @@ class Circuit:
         if chimney:
             self.add("Box", (*place(-depth * 0.2, width * 0.3), z + height), (60, 90, depth * pitch + 60), "Brick_Red", yaw=yaw)
 
-    def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, floor=0.0):
+    def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, walk="Sidewalk"):
         """Chaussée, trottoirs et ligne axiale le long d'un chemin ; la chaussée reste à la hauteur du chemin."""
         half, edge = width / 2, width / 2 + sidewalk
         self.surface(name, mesh.sweep(path, [(-half, 0), (0, 5), (half, 0)]), material)
@@ -210,12 +284,9 @@ class Circuit:
             for side in (-1, 1):
                 # Bordures biseautées : une roue de 4 cm ne monte pas une marche.
                 profile = [(half * side, -4), (half * side, 0), ((half + 14) * side, kerb), (edge * side, kerb), ((edge + 24) * side, -6)][::side]
-                self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), "Sidewalk")
-        walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+                self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), walk)
         if closed_line:
-            for at in np.arange(150, walked[-1] - 150, 420):
-                here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
-                heading = math.degrees(math.atan2(ahead[1] - here[1], ahead[0] - here[0]))
+            for here, heading, _ in stroll(path, 150, 420, 150):
                 self.add("Box", (*here[:2], here[2] + 4.6), (160, 10, 0.8), "Road_Line", yaw=heading, solid=False)
 
     def panel(self, x, y, z, width, height, material, yaw=0.0, frame=None):

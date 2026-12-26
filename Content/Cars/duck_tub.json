@@ -2,10 +2,9 @@
 	"name": "Canard",
 	"class": "Fantaisie",
 	"shell": "duck_tub",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 2.98,
 	"paint": {
 		"r": 249,
 		"g": 212,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 4.46,
+		"halfWheelBase": 9.29,
+		"halfTrack": 8.24,
 		"suspensionTravel": 3.2,
 		"springStiffness": 400.0,
 		"springDamping": 17.0,

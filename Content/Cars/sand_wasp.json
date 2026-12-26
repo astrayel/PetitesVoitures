@@ -2,10 +2,9 @@
 	"name": "Sand Wasp",
 	"class": "Buggy",
 	"shell": "sand_wasp",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
-	"wheelWidth": 4.6,
+	"wheelWidth": 3.89,
 	"paint": {
 		"r": 242,
 		"g": 199,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.4,
-		"halfWheelBase": 14,
-		"halfTrack": 10.5,
+		"wheelRadius": 4.85,
+		"halfWheelBase": 12.11,
+		"halfTrack": 8.68,
 		"suspensionTravel": 3.6,
 		"springStiffness": 323.0,
 		"springDamping": 15.2,

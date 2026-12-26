@@ -2,10 +2,9 @@
 	"name": "Dimanche",
 	"class": "Rétro",
 	"shell": "roadster",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
-	"wheelWidth": 3.0,
+	"wheelWidth": 3.03,
 	"paint": {
 		"r": 122,
 		"g": 31,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.0,
+		"wheelRadius": 4.42,
+		"halfWheelBase": 14.07,
+		"halfTrack": 8.37,
 		"suspensionTravel": 2.8,
 		"springStiffness": 368.6,
 		"springDamping": 15.52,

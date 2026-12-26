@@ -127,15 +127,15 @@ def playground():
     for x in range(250, 5200, 520):
         c.add("Cylinder", (x, 400, 0), (16, 16, 330), "Plastic_Blue")
     c.box(3500, 1300, 4900, 3000, 0, 1.2, "Play_Rubber")
-    c.add("Playhouse", (4350, 2150, 1), 190, yaw=30)
-    c.add("Slide", (3980, 1800, 1), 190, yaw=-60)
-    c.add("Spring_Horse", (4550, 1650, 1), 80, yaw=200)
-    c.add("Spring_Horse", (3900, 2500, 1), 80, yaw=70)
+    for prop, x, y, yaw in (("05", 4500, 2650, 200), ("03", 3900, 1700, -60), ("33", 4500, 1750, 0), ("04", 4150, 2200, 90), ("17", 3750, 2100, 30), ("18", 3750, 2350, 70), ("19", 4550, 2200, 0), ("20", 3800, 2650, 40), ("08", 4100, 2750, 0), ("15", 4250, 1400, 0)):
+        c.add(f"Play_KidsGame{prop}", (x, y, 1), yaw=yaw)
     c.box(700, 1500, 2700, 2700, 0, 0.4, "Court_Green", solid=False)
     for x in (700, 1700, 2700):
         c.box(x - 3, 1500, x + 3, 2700, 0, 0.8, "Road_Line", solid=False)
     for y in (1500, 2700):
         c.box(700, y - 3, 2700, y + 3, 0, 0.8, "Road_Line", solid=False)
+    for x, yaw in ((740, 0), (2660, 180)):
+        c.add("Play_KidsGame07", (x, 2100, 0), yaw=yaw, mass=12)
     c.add("Box", (3100, 900, 0), (150, 420, 0.8), "Hopscotch", solid=False)
     for x, y, tall in ((3080, 2000, 700), (450, 2100, 620), (3100, 3000, 560)):
         c.box(x - 110, y - 110, x + 110, y + 110, 0, 40, "Planks")
@@ -147,7 +147,7 @@ def playground():
     c.route(*rounded([(900, 850, 4), (3350, 850, 4), (3350, 1150, 4, 150), (4950, 1150, 4), (4950, 3200, 4), (3350, 3200, 4), (3350, 1500, 4, 250), (2880, 1500, 4, 220), (2880, 3150, 4), (220, 3150, 4), (220, 850, 4)], 240))
     c.ramp(1900, 850, 130, 110, 18, "Plywood")
     c.ramp(1500, 3150, 130, 110, 18, "Plywood", yaw=180)
-    scatter(c, random.Random(9), (150, 450, 5050, 3450), [("School_Bag", 40, 1.2), ("Football", 22, 0.4), ("Scooter", 80, 3), ("Bench", 80, 0), ("Skittle", 28, 0.4), ("Bicycle_Kid", 62, 4), ("Toy_Ball", 22, 0.2), ("Traffic_Cone", 45, 0.7), ("Metal_Bin", 70, 2)], 44, 90)
+    scatter(c, random.Random(9), (150, 450, 5050, 3450), [("School_Bag", 40, 1.2), ("Football", 22, 0.4), ("Scooter", 80, 3), ("Bench", 80, 0), ("Skittle", 28, 0.4), ("Play_KidsGame24", 0, 3), ("Play_Toy26", 0, 3), ("Play_KidsGame29", 0, 4), ("Play_Toy28", 0, 3), ("Play_KidsGame09Table", 0, 0), ("Bicycle_Kid", 62, 4), ("Toy_Ball", 22, 0.2), ("Traffic_Cone", 45, 0.7), ("Metal_Bin", 70, 2)], 44, 90)
     c.forest(-300, -1400, 5500, 3900, 16, 4)
     c.save("school_yard")
 

@@ -57,18 +57,14 @@ def yard(name, hills, seed, **options):
     for i in range(7):
         c.block(-600 + i * 1200, -1700, 400 + i * 1200, -700, 900 + 250 * (i * 7 % 4), ("Facade_Reconstruction", "Facade_Glass", "Facade_NY_Office")[i % 3])
         c.block(-600 + i * 1200, 5200, 400 + i * 1200, 6200, 900 + 250 * (i * 5 % 4), ("Facade_Glass", "Facade_Reconstruction", "Facade_NY_Office")[i % 3])
-    # Grue à tour
-    x, y = 3300, 4150
-    c.box(x - 150, y - 150, x + 150, y + 150, -5, 30, "Concrete")
-    for dx, dy in ((-60, -60), (60, -60), (60, 60), (-60, 60)):
-        c.box(x + dx - 7, y + dy - 7, x + dx + 7, y + dy + 7, 30, 2600, "Plastic_Yellow")
-    for z in range(100, 2600, 170):
-        c.box(x - 66, y - 66, x + 66, y + 66, z, z + 8, "Plastic_Yellow")
-    c.box(x - 900, y - 40, x + 3000, y + 40, 2600, 2680, "Plastic_Yellow")
-    c.box(x - 850, y - 60, x - 600, y + 60, 2460, 2600, "Concrete")
+    # Grues au-delà de la palissade ; feuillage de poutrelles sans collision.
+    c.add("Site_Crane", (4300, 5900, -14), yaw=165, solid=False)
+    c.add("Site_LuffingBoomCrane", (900, -2300, -14), yaw=20, solid=False)
+    c.add("Site_MobileCrane", (7300, 2600, -14), yaw=95)
     c.add("Portable_Toilet", (300, 300, 0), 220, yaw=45)
-    c.block(500, 4100, 1150, 4360, 260, "Container_Blue", "Steel_Dark", parapet=4)
-    c.block(1250, 4100, 1900, 4360, 260, "Container_Red", "Steel_Dark", parapet=4)
+    c.add("Container_1", (850, 4230, 0))
+    c.add("Container_3", (1550, 4230, 0))
+    c.add("Container_2", (1200, 4230, 250), yaw=3)
     return c, ground, random.Random(seed)
 
 
@@ -85,9 +81,8 @@ def pipe(c, x, y, length, bore, yaw=0.0, z=0.0, material="Concrete"):
 def dirt():
     c, ground, pick = yard("Terrassement", [(1500, 900, 500, 120), (2900, 750, 420, 90), (4300, 1000, 560, 150), (5500, 2300, 500, 110), (2100, 3000, 600, 140), (3900, 3150, 520, 100), (900, 2100, 420, 70)], 3, sun=(-34, 60), sun_lux=70000)
     c.route(*on_ground(ground, rounded([(700, 850, 0), (5500, 850, 0), (5700, 2300, 0), (5300, 3350, 0), (4000, 3350, 0, 350), (3400, 2100, 0, 350), (2500, 2100, 0, 350), (1900, 3300, 0, 350), (700, 3300, 0)], 420)))
-    c.add("Excavator", (3000, 2700, 0), 260, yaw=200)
-    c.add("Dumper", (4700, 2300, 0), 190, yaw=100)
-    c.add("Excavator", (900, 1450, 40), 260, yaw=-60)
+    for name, x, y, yaw in (("ExcavatorTracks", 2950, 2900, 100), ("EuropeanDumpTruck_Loaded", 4500, 2050, 60), ("WheelLoader", 1250, 1900, -60), ("MotorGrader", 2700, 1450, 5), ("SteamRoller", 1450, 2650, 80), ("Rubble01", 4700, 2750, 30), ("AmericanDumpTruck", 5000, 4180, 0)):
+        c.add(f"Site_{name}", (x, y, height(ground, x, y) - 4), yaw=yaw)
     scatter(c, pick, (300, 300, 6300, 4000), LOOSE, 40, 130)
     c.save("site_dirt")
 
@@ -106,9 +101,13 @@ def building(name, ident, night):
     c.route(*rounded(route, 200))
     for x in (4300, 4700):
         pipe(c, x + 240, 3500, 380, 150, 0, -8)
-    c.add("Excavator", (6000, 900, 60), 260, yaw=160)
+    c.add("Site_ExcavatorWheels", (5900, 900, 40), yaw=160)
+    c.add("Site_EuropeanMixerTruck", (5100, 4150, 0), yaw=180)
+    c.add("Site_Telehandler", (400, 1700, 0), yaw=80)
+    c.add("Site_ConcretePump_Folded", (2600, 370, 0), yaw=0)
+    c.add("Site_Rubble02", (4900, 2700, 0), yaw=20)
     c.add("Cement_Mixer", (800, 3500, 0), 140, yaw=30)
-    c.add("Generator", (560, 2000, 0), 70)
+    c.add("Generator", (520, 2400, 0), 70)
     for i, (x, y, z) in enumerate(((1700, 1500, 300), (2600, 2480, 300), (3300, 2480, 300), (1300, 2500, 0), (2900, 3060, 0), (3600, 1300, 0), (2300, 1300, 300))):
         c.add(("Brick_Pallet", "Pallet", "Cement_Bag", "Toolbox")[i % 4], (x, y, z), (75, 14, 14, 26)[i % 4], yaw=i * 40, mass=0 if i % 4 < 2 else 5)
         c.add("Traffic_Cone", (x + 110, y + 60, z), 48, mass=0.7)
@@ -136,7 +135,10 @@ def pipes():
         c.add("Pipes_Industrial", (400, 3000 + i * 230, 0), 160, yaw=90)
     c.box(3900, 1700, 4900, 2500, -5, 6, "Concrete")
     c.box(3950, 1750, 4850, 2450, 6, 8, "Water")
-    c.add("Dumper", (4200, 1400, 0), 190, yaw=-20)
+    c.add("Site_Backhoe", (4350, 1350, 0), yaw=-20)
+    c.add("Site_TrackLoader", (2550, 3700, 0), yaw=30)
+    c.add("Site_Bobcat", (1700, 1500, 0), yaw=70)
+    c.add("Site_AsphaltPaver", (5350, 4080, 0), yaw=175)
     c.add("Compressor", (2000, 1300, 0), 120, yaw=80)
     scatter(c, pick, (300, 300, 6300, 4000), LOOSE, 36, 140)
     c.save("site_pipes")

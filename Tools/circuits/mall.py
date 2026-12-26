@@ -5,26 +5,125 @@ from kit import Circuit, rounded
 from suburb import scatter
 
 W, D, UP = 7000, 3600, 500
-SHOPS = ["Shop_Clothes", "Shop_Shoes", "Shop_Games", "Shop_Candy", "Shop_Flowers", "Shop_Bakery", "Shop_Books", "Shop_Cafe"]
 WEST, EAST = 1850, 5750
+STEP, OPENING, DEEP = W / 12, 490, 390
+BOOKS = [f"Home_BookGroup0{i}" for i in range(2, 9)]
+TOYS = "Craft_Duck_Toy Craft_HotAirBalloon_01 Craft_Plane_Toy_01 Craft_Plane_Toy_02 Craft_SmallShip Craft_Train_01 Craft_Doll_01 Home_Toy19 Home_Toy21 Home_Toy25".split()
+DECO = "Home_Vase02 Home_Vase03 Home_AppleSculpture01 Home_CactusSculpture01 Home_CactusSculpture02 Home_PineappleSculpture01 Home_CandleStick01 Home_DecoSphere01 Home_CandleCage01 Home_StorageBox01 Home_NewtonCradle01".split()
+SHOES = [f"Shop_Boot_{i:02}" for i in range(1, 11)] + ["Shop_Shoe_Box_01", "Shop_Shoe_Box_02"]
+BREAD = ["Food_Baguette", "Food_Bread1", "Food_Bread2", "Food_BaguettePackage"]
+GREEN = [f"Green_{name}" for name in "Planter3 Planter5 Planter6 Planter7 Planter9 Pot14 Pot15 Pot8 Pot7".split()]
+
+
+# Aménagements : `put(objet, u, v)` et `shelf(meuble, u, v)`, u le long de la vitrine, v vers le fond, 0 au seuil ; façade vers l'allée.
+def fashion(put, shelf, pick):
+    for u in (-200, 0, 200):
+        put(f"Shop_Merged_Clothes{pick.choice((10, 13, 14))}", u, DEEP - 45)
+    for u in (-105, 105):
+        put(f"Shop_Merged_Clothes{pick.choice(('01', '04', '05', '06', '07', '19', '20', '21', '22'))}", u, 200)
+    for u in (-205, -145, 205):
+        put(f"Shop_Mannequin_0{pick.randint(1, 5)}", u, 55)
+    put("Shop_Mirror_01", 235, 230, 90)
+
+
+def shoes(put, shelf, pick):
+    for u in (-175, 0, 175):
+        shelf("Store_WoodenShelvings1" if u else "Store_WoodenShelvings2", u, DEEP - 40, SHOES)
+    for u in (-150, 150):
+        put(f"Shop_Merged_RackBoot0{pick.randint(1, 4)}", u, 90)
+    put("Shop_Ottoman_01", 0, 190)
+    put("Shop_Ottoman_02", 0, 100)
+
+
+def books(put, shelf, pick):
+    for u in (-128, 128):
+        shelf("Home_Library04", u, DEEP - 25, BOOKS)
+    for u in (-230, 230):
+        shelf("Home_Library03", u, 170, BOOKS, -90 if u > 0 else 90)
+    shelf("Home_Library07", 0, 170, BOOKS)
+    put("Shop_Armchair_03", -110, 80, 30)
+
+
+def toys(put, shelf, pick):
+    for u in (-190, 0, 190):
+        shelf("Store_WoodenShelvings2", u, DEEP - 45, TOYS)
+    put("Craft_Horse", -150, 90, 20)
+    put("Craft_DollHouse", 140, 90, -15)
+    put("Teddy_Bear", 40, 110, 10, 60)
+    put("Craft_ChildsDrawer", 190, 190)
+
+
+def flowers(put, shelf, pick):
+    for u in (-190, 0, 190):
+        shelf("Store_WoodenShelvings2", u, DEEP - 45, GREEN)
+    for i in range(6):
+        put(f"Green_{pick.choice(('Planter1', 'Planter10', 'Pot10', 'Pot9', 'Pot12', 'Pot6'))}", -210 + i % 3 * 80 + i // 3 * 200, 60 + i % 3 * 55)
+    put("Green_Tree1", 0, 190)
+
+
+def bakery(put, shelf, pick):
+    for u in (-190, 0, 190):
+        shelf("Store_WoodenShelvings1", u, DEEP - 35, BREAD)
+    for u in (-115, 115):
+        shelf("Store_CounterFreezer", u, 190, BREAD)
+
+
+def cafe(put, shelf, pick):
+    for u in (-190, 190):
+        shelf("Store_Cupboard_1", u, DEEP - 35, ["Food_Coffee", "Food_Tea1", "Food_Tea2", "Office_Cup1", "Office_Cup2", "Food_Sugar"])
+    for u in (-160, 0, 160):
+        put("Office_Table1", u, 130)
+        put("Office_Stool1", u - 70, 130)
+        put("Office_Stool1", u + 70, 130)
+    put("Office_BenchChair", 0, DEEP - 50, 0)
+
+
+def deco(put, shelf, pick):
+    for u in (-180, -60, 60, 180):
+        shelf("Home_Library08", u, DEEP - 30, DECO)
+    shelf("Home_Storage39Base", -140, 100, DECO)
+    shelf("Home_Storage39Base", 140, 100, DECO)
+    put("Shop_Armchair_03", 0, 150)
+
+
+SHOPS = [fashion, shoes, toys, books, flowers, bakery, deco, cafe]
 
 
 def mall(name, seed, night=False, shut=False):
-    c = Circuit(name, max_offset=300, ambience="amb_hall", sun=(-48, 25), sun_lux=0.03 if night else 40000, night=0.5 if night else 0, exposure=-0.8 if night else 0)
+    c = Circuit(name, max_offset=300, ambience="amb_hall", sun=(-48, 25), sun_lux=0.03 if night else 14000, night=0.5 if night else 0, exposure=-0.8 if night else 0)
     pick = random.Random(seed)
-    c.room(0, 0, W, D, 1080, "Plaster_White", "Marble_Floor", ceiling=None)
+    c.floor(0, 0, W, D, "Marble_Floor", 12)
+    for x in (-6, W + 6):
+        c.wall((x, -DEEP - 12), (x, D + DEEP + 12), "Plaster_White", height=1080)
     # Verrière au centre, plafond plein sur les côtés.
     c.ceiling(-12, -12, W + 12, 900, 1080)
     c.ceiling(-12, D - 900, W + 12, D + 12, 1080)
     for x in range(0, W + 1, 500):
         c.box(x - 8, 900, x + 8, D - 900, 1080, 1100, "Steel_Dark")
-    for z in (0, UP):
-        for i in range(12):
-            x = 290 + i * 584
-            for y, yaw in ((9, 90), (D - 9, -90)):
-                look = "Shop_Shutter" if shut and pick.random() < 0.7 else SHOPS[(i * 3 + (y > 9) + (z > 0) * 5 + seed) % len(SHOPS)]
-                c.panel(x, y, z, 500, 330, look, yaw=yaw, frame="Steel_Dark")
-                c.add("Box", (x, y + (14 if yaw > 0 else -14), z + 345), (300, 18, 40), ("Neon_Pink", "Neon_Cyan", "Neon_Yellow", "Neon_Green", "Plastic_White")[(i + seed + z) % 5], solid=False)
+    for side in (1, -1):
+        front = 0 if side > 0 else D
+        band = lambda v0, v1, z0, z1, material, u0=0, u1=W: c.box(u0, min(front - side * v0, front - side * v1), u1, max(front - side * v0, front - side * v1), z0, z1, material)
+        band(DEEP, DEEP + 60, -60, 1160, "Plaster_White")
+        for z, top in ((0, UP - 20), (UP, 1160)):
+            band(12, DEEP, z - 60 if z == 0 else z - 20, z, "Oak_Floor")
+            band(0, DEEP, z + 330, top, "Plaster_White")
+            for i in range(13):
+                half = (STEP - OPENING) / 2
+                band(0, 14, z, z + 330, "Marble", max(0, i * STEP - half), min(W, i * STEP + half))
+                band(14, DEEP, z, z + 330, "Plaster_White", max(0, i * STEP - 6), min(W, i * STEP + 6))
+            for i in range(12):
+                x, look = (i + 0.5) * STEP, i * 3 + (side < 0) + (z > 0) * 5 + seed
+                c.add("Box", (x, front + side * 8, z + 345), (300, 16, 40), ("Neon_Pink", "Neon_Cyan", "Neon_Yellow", "Neon_Green", "Plastic_White")[(i + seed + z) % 5], solid=False)
+                if shut and pick.random() < 0.7:
+                    c.box(x - OPENING / 2, front - side * 5 - 3, x + OPENING / 2, front - side * 5 + 3, z, z + 330, "Shop_Shutter")
+                    continue
+                band(60, DEEP - 60, z + 326, z + 330, "Glow_Warm" if night else "Glow_White", x - 60, x + 60)
+                if (i + (z > 0)) % 2 == 0:
+                    c.lamp(x, front - side * 190, z + 290, 5000, 3000 if night else 4000, 620)
+                place = lambda u, v: (x + u * side, front - side * v)
+                put = lambda name, u, v, turn=0, size=0: c.add(name, (*place(u, v), z), size, yaw=side * 90 + turn)
+                shelf = lambda name, u, v, goods, turn=0: c.shelf(name, *place(u, v), z, side * 90 + turn, goods, look * 10 + int(u))
+                SHOPS[look % len(SHOPS)](put, shelf, random.Random(look))
     for y0, y1 in ((0, 700), (D - 700, D)):
         c.box(0, y0, W, y1, UP - 20, UP, "Terrazzo")
     for x in (WEST, EAST):
@@ -44,12 +143,14 @@ def mall(name, seed, night=False, shut=False):
         for y in (690, D - 690):
             c.add("Cylinder", (x, y, 0), (60, 60, UP - 20), "Marble")
             c.add("Cylinder", (x, y, UP), (50, 50, 580), "Marble")
-    c.add("Fountain", (3800, 2350, 0), 190)
+    c.add("Mall_Fountain_01", (3040, 2250, 0), yaw=90)
     c.add("Mall_Kiosk", (3750, 1250, 0), 270)
+    c.add("Mall_Elevator", (30, 1800, 0))
     c.add("Coffee_Cart", (4800, 2500, 0), 190, yaw=30)
     for i, (x, y) in enumerate(((950, 1450), (950, 2150), (6350, 1450), (6350, 2150), (2900, 2500), (4700, 1250), (2700, 1250))):
-        c.add("Palm", (x, y, 0), 300, yaw=i * 50)
-        c.add("Street_Seat" if i % 2 else "Bench", (x + 170, y, 0), 85, yaw=0 if i % 2 else 90)
+        c.add("Mall_Potted_Plant", (x, y, 0), yaw=i * 50)
+        c.add("Mall_Merged_Bench_03" if i % 2 else "Mall_Bench_01", (x + (170 if x < 5000 else -170), y, 0))
+        c.add("Mall_Trash_Can_01", (x + 90, y + 110, 0), mass=6)
     if night:
         for x in range(900, W, 1700):
             for y in (400, D - 400):

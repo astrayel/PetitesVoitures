@@ -2,10 +2,9 @@
 	"name": "Tapis volant",
 	"class": "Rétro",
 	"shell": "lowrider",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
-	"wheelWidth": 3.0,
+	"wheelWidth": 2.58,
 	"paint": {
 		"r": 108,
 		"g": 63,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.0,
+		"wheelRadius": 3.05,
+		"halfWheelBase": 12.12,
+		"halfTrack": 6.83,
 		"suspensionTravel": 2.8,
 		"springStiffness": 395.2,
 		"springDamping": 16.64,

@@ -2,10 +2,9 @@
 	"name": "Tarmac Fox",
 	"class": "Rallye",
 	"shell": "tarmac_fox",
-	"length": 42,
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.4,
+	"wheelWidth": 2.99,
 	"paint": {
 		"r": 242,
 		"g": 107,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.7,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.4,
+		"wheelRadius": 4.1,
+		"halfWheelBase": 11.64,
+		"halfTrack": 8.91,
 		"suspensionTravel": 2.8,
 		"springStiffness": 407.4,
 		"springDamping": 16.97,

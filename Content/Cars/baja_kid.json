@@ -2,10 +2,9 @@
 	"name": "Baja Kid",
 	"class": "Buggy",
 	"shell": "baja_kid",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
-	"wheelWidth": 4.6,
+	"wheelWidth": 3.16,
 	"paint": {
 		"r": 44,
 		"g": 143,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.4,
-		"halfWheelBase": 14,
-		"halfTrack": 10.5,
+		"wheelRadius": 4.23,
+		"halfWheelBase": 12.13,
+		"halfTrack": 7.85,
 		"suspensionTravel": 3.6,
 		"springStiffness": 346.8,
 		"springDamping": 16.32,

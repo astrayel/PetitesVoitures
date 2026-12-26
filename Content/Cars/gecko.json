@@ -2,10 +2,9 @@
 	"name": "Gecko",
 	"class": "Buggy",
 	"shell": "gecko",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
-	"wheelWidth": 4.6,
+	"wheelWidth": 3.89,
 	"paint": {
 		"r": 88,
 		"g": 185,
@@ -13,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.4,
-		"halfWheelBase": 14,
-		"halfTrack": 10.5,
+		"wheelRadius": 5.01,
+		"halfWheelBase": 12.32,
+		"halfTrack": 9.99,
 		"suspensionTravel": 3.6,
 		"springStiffness": 312.8,
 		"springDamping": 14.72,
