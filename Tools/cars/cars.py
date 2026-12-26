@@ -32,6 +32,8 @@ MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9
 SEEDS = {"touring_s": 7, "sneaker_gt": 11, "stiletto": 11, "grid_one": 11}
 # Voitures dont l'image montre le nez à droite ; les autres l'ont à gauche.
 NOSE_RIGHT = set("""scorpio mudlark ridgeback tarmac_fox moss alpine_goat needle drift_koi clubman boulevard hot_rod estafette roadster lowrider sub_marine""".split())
+# Rotation ajoutée, en degrés, quand les côtés ne donnent pas la direction.
+TURN = {"saucer": -45}
 
 DARK = "black tinted windows"
 OPEN = "small black tinted canopy"
@@ -103,7 +105,7 @@ def write():
     folder.mkdir(parents=True, exist_ok=True)
     for ident, (name, kind, paint, (speed, pull, grip, mass), what, detail, glass) in CARS.items():
         base = dict(CLASSES[kind])
-        width, length, wheel = (base.pop(key) for key in ("width", "length", "wheel"))
+        width, _, wheel = (base.pop(key) for key in ("width", "length", "wheel"))
         base.update(mass=round(MASS[kind] * (1 + mass / 100), 3), topSpeed=round(base["topSpeed"] * (1 + speed / 100)),
                     engineForce=round(base["engineForce"] * (1 + pull / 100) * (1 + mass / 100)), brakeForce=round(3200 * (1 + mass / 100)),
                     springStiffness=round(base["springStiffness"] * (1 + mass / 100), 1), springDamping=round(base["springDamping"] * (1 + mass / 100), 2),
@@ -113,7 +115,7 @@ def write():
         base.update({key: fit[key] for key in ("wheelRadius", "halfWheelBase", "halfTrack") if key in fit})
         sag = base["mass"] * 980 / (4 * base["springStiffness"])
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
-        data = {"name": name, "class": kind, "shell": ident, "length": length, "shellHeight": round(sag - base["suspensionTravel"], 2), "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
+        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"], 2), "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         sources[ident] = {"prompt": BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}
     (ROOT / "Tools" / "assets" / "cars.json").write_text(json.dumps(sources, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")

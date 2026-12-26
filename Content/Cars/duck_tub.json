@@ -2,7 +2,6 @@
 	"name": "Canard",
 	"class": "Fantaisie",
 	"shell": "duck_tub",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
 	"wheelWidth": 3.8,

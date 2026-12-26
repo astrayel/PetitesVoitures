@@ -2,7 +2,6 @@
 	"name": "Grille Un",
 	"class": "Piste",
 	"shell": "grid_one",
-	"length": 44,
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.8,

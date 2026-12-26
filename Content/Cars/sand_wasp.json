@@ -2,7 +2,6 @@
 	"name": "Sand Wasp",
 	"class": "Buggy",
 	"shell": "sand_wasp",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
 	"wheelWidth": 4.6,

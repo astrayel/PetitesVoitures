@@ -2,7 +2,6 @@
 	"name": "Tournée",
 	"class": "Rétro",
 	"shell": "estafette",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
 	"wheelWidth": 3.0,

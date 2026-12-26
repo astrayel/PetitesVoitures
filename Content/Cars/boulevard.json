@@ -2,7 +2,6 @@
 	"name": "Boulevard",
 	"class": "Rétro",
 	"shell": "boulevard",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
 	"wheelWidth": 3.0,

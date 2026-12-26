@@ -2,7 +2,6 @@
 	"name": "Bison B",
 	"class": "Rallye",
 	"shell": "group_b",
-	"length": 42,
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
 	"wheelWidth": 3.4,

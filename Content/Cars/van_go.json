@@ -2,7 +2,6 @@
 	"name": "Van Go",
 	"class": "Monster",
 	"shell": "van_go",
-	"length": 42,
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
 	"wheelWidth": 6.5,

@@ -159,7 +159,7 @@ void APVCar::Dress()
 	{
 		bModelledWheels &= Fit(Component, Wheel, [&](const FVector& Size) { return FVector(2.f * Chassis.WheelRadius, Data.WheelWidth, 2.f * Chassis.WheelRadius) / Size; });
 	}
-	if (Fit(Shell, Data.Shell, [&](const FVector& Size) { return FVector(Data.Length / Size.X); }))
+	if (Fit(Shell, Data.Shell, [](const FVector&) { return FVector::OneVector; }))
 	{
 		Shell->SetRelativeLocation(FVector(0.f, 0.f, Data.ShellHeight));
 	}

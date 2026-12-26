@@ -2,7 +2,6 @@
 	"name": "Brise-glace",
 	"class": "Monster",
 	"shell": "icebreaker",
-	"length": 42,
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
 	"wheelWidth": 6.5,

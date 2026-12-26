@@ -2,7 +2,6 @@
 	"name": "Bathyscaphe",
 	"class": "Fantaisie",
 	"shell": "sub_marine",
-	"length": 39,
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
 	"wheelWidth": 3.8,

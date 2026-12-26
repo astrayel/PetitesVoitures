@@ -2,7 +2,6 @@
 	"name": "Aiguille",
 	"class": "Piste",
 	"shell": "needle",
-	"length": 44,
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.8,

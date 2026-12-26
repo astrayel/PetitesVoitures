@@ -2,7 +2,6 @@
 	"name": "Ridgeback",
 	"class": "Buggy",
 	"shell": "ridgeback",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
 	"wheelWidth": 4.6,

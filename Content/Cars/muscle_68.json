@@ -2,7 +2,6 @@
 	"name": "Bitume 68",
 	"class": "Rétro",
 	"shell": "muscle_68",
-	"length": 42,
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
 	"wheelWidth": 3.0,

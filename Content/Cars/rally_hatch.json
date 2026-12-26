@@ -2,7 +2,6 @@
 	"name": "Colline 16",
 	"class": "Rallye",
 	"shell": "rally_hatch",
-	"length": 42,
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
 	"wheelWidth": 3.4,

@@ -2,7 +2,6 @@
 	"name": "Pebble",
 	"class": "Buggy",
 	"shell": "pebble",
-	"length": 41,
 	"shellHeight": -2.16,
 	"wheel": "wheel_knobby",
 	"wheelWidth": 4.6,
