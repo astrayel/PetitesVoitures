@@ -11,21 +11,13 @@ Saved/
 __pycache__/
 
 # Produits par Scripts/import-assets.ps1 à partir de Tools/assets/*.json : trop lourds pour le dépôt.
-/Content/Props/
+# Les packs Fab s'installent chacun dans son dossier : tout Content/ est ignoré, sauf nos données.
+/Content/*/
+!/Content/Cars/
+!/Content/Circuits/
+!/Content/Fonts/
 /Content/Cars/*.uasset
 /Content/Cars/Parts/
-/Content/Materials/
-/Content/Sounds/
-/Content/Surfaces/
-
-# Packs Fab : Scripts/copy-packs.ps1.
-/Content/AbandonedFactory/
-/Content/CitySampleVehicles/
-/Content/ModernCityEnvironment01/
-/Content/OvergrownFactoryENV/
-/Content/RustyCarsFree/
-/Content/VehicleVarietyPack/
-/Content/weathered_concrete_barriers/
 
 # Installé par Scripts/setup-fsr.ps1.
 /Plugins/FSR/

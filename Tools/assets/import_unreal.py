@@ -152,7 +152,14 @@ def master(name, panel):
         graph.connect_material_property(occlusion, "", output.MP_AMBIENT_OCCLUSION)
         normal = project("normal", 500, "WorldAlignedNormal", sampler.SAMPLERTYPE_NORMAL)
         material.set_editor_property("tangent_space_normal", False)
-        graph.connect_material_property(normal, "XYZ Texture", output.MP_NORMAL)
+        # La projection ignore le sens de la face : sans ce renvoi, un plafond est éclairé par le ciel au-dessus de lui.
+        pins = [unreal.CustomInput() for _ in "NV"]
+        for pin, label in zip(pins, "NV"):
+            pin.set_editor_property("input_name", label)
+        facing = add(unreal.MaterialExpressionCustom, -200, 500, code="return N - 2 * min(dot(N, V), 0) * V;", output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3, inputs=pins)
+        link(normal, facing, "N", "XYZ Texture")
+        link(add(unreal.MaterialExpressionVertexNormalWS, -500, 700), facing, "V")
+        graph.connect_material_property(facing, "", output.MP_NORMAL)
 
     tint = add(unreal.MaterialExpressionVectorParameter, -600, -600, parameter_name="Tint", default_value=unreal.LinearColor(1, 1, 1, 1))
     tinted = add(unreal.MaterialExpressionMultiply, -200, -400)
