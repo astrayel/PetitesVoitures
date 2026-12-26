@@ -1,5 +1,36 @@
 #include "Vehicle/PVLoadout.h"
 
+TConstArrayView<FPVHandling> FPVHandling::All()
+{
+	// Classique 99 : grandeurs documentées de Re-Volt (1 unité = 5 mm). Pesanteur 1,12 g, pneus à 1,5, braquage complet en un tiers de seconde,
+	// caisse sans rebond, inertie de roulis double de la nôtre, rotations freinées en vol.
+	static const FPVHandling Handlings[] = {
+		// nom                pesanteur  pointe  moteur  frein  adhérence  lacet  volant  inertie  rebond  air
+		{ TEXT("Classique 99"), 1.12f,   0.72f,  0.70f,  1.45f, 1.15f,     1.10f, 0.65f,  1.8f,    0.f,    3.f },
+		{ TEXT("Lourde"),       1.80f,   0.72f,  0.75f,  1.90f, 1.00f,     1.05f, 0.80f,  2.5f,    0.f,    4.f },
+		{ TEXT("Arcade"),       2.20f,   0.85f,  1.00f,  2.60f, 1.15f,     1.25f, 1.00f,  2.0f,    0.f,    5.f },
+		{ TEXT("Ancienne"),     1.00f,   1.00f,  1.00f,  1.00f, 1.00f,     1.00f, 1.00f,  1.0f,    0.25f,  0.f } };
+	return Handlings;
+}
+
+void FPVHandling::Apply(FPVChassis& Chassis) const
+{
+	Chassis.Gravity = Gravity;
+	// Même enfoncement et même amortissement relatif sous une autre pesanteur.
+	Chassis.SpringStiffness *= Gravity;
+	Chassis.SpringDamping *= FMath::Sqrt(Gravity);
+	Chassis.TopSpeed *= TopSpeed;
+	Chassis.EngineForce *= Engine;
+	Chassis.BrakeForce *= Brake;
+	Chassis.GripFront *= Grip;
+	Chassis.GripRear *= Grip;
+	Chassis.TurnRate *= TurnRate;
+	Chassis.SteerRate *= SteerRate;
+	Chassis.Inertia = Inertia;
+	Chassis.Bounce = Bounce;
+	Chassis.AirDamping = AirDamping;
+}
+
 FString FPVLoadout::ToText() const
 {
 	return FString::Printf(TEXT("%s,%s,%s,%s,%s,%d,%d,%d,%d"), *Car.ToString(), Wheel.IsNone() ? TEXT("") : *Wheel.ToString(),

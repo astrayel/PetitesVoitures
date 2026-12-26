@@ -34,7 +34,9 @@ const FPVCommandInfo& UPVSettings::GetInfo(EPVCommand Command)
 		{ TEXT("Changer de caméra"), EKeys::C, EKeys::Gamepad_RightShoulder },
 		{ TEXT("Se redresser"), EKeys::R, EKeys::Gamepad_FaceButton_Top },
 		{ TEXT("Revenir en piste"), EKeys::BackSpace, EKeys::Gamepad_Special_Left },
-		{ TEXT("Pause"), EKeys::Escape, EKeys::Gamepad_Special_Right } };
+		{ TEXT("Pause"), EKeys::Escape, EKeys::Gamepad_Special_Right },
+		{ TEXT("Changer de conduite"), EKeys::H, EKeys::Gamepad_RightThumbstick },
+		{ TEXT("Marquer « là, ça ne va pas »"), EKeys::M, EKeys::Gamepad_FaceButton_Right } };
 	static_assert(UE_ARRAY_COUNT(Infos) == int32(EPVCommand::Count));
 	return Infos[int32(Command)];
 }
@@ -48,7 +50,8 @@ void UPVSettings::SetToDefaults()
 	MasterVolume = Defaults->MasterVolume;
 	EffectsVolume = Defaults->EffectsVolume;
 	MusicVolume = Defaults->MusicVolume;
-	SteeringScale = Defaults->SteeringScale;
+	SteeringSpeed = Defaults->SteeringSpeed;
+	Handling = Defaults->Handling;
 	Upscaler = Defaults->Upscaler;
 	RenderScale = Defaults->RenderScale;
 	bFrameGeneration = false;

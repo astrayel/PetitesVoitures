@@ -34,6 +34,11 @@ class APVRace : public AGameStateBase
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	/** Serveur : conduite de toutes les voitures, indice dans FPVHandling::All. */
+	void SetHandling(int32 Index);
+	const FPVHandling& GetHandling() const { return FPVHandling::All()[FMath::Min<int32>(Handling, FPVHandling::All().Num() - 1)]; }
+	int32 GetHandlingIndex() const { return Handling; }
+
 	bool IsRunning() const { return Phase != EPVPhase::Finished && StartTime > 0. && GetServerWorldTimeSeconds() >= StartTime; }
 
 	/** Les pilotes sortent un à un. */
@@ -53,6 +58,11 @@ public:
 	UPROPERTY(Replicated) float Deadline = 0.f;
 	UPROPERTY(Replicated) uint8 RedScore = 0;
 	UPROPERTY(Replicated) uint8 BlueScore = 0;
+
+private:
+	UFUNCTION() void RefreshCars();
+
+	UPROPERTY(ReplicatedUsing = RefreshCars) uint8 Handling = 0;
 };
 
 /** Résultats d'un pilote, humain ou bot. */

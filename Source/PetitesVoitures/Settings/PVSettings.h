@@ -11,7 +11,7 @@ class UInputMappingContext;
 UENUM()
 enum class EPVCommand : uint8
 {
-	SteerLeft, SteerRight, SteerStick, Accelerate, Brake, Handbrake, UseItem, LookBack, ChangeCamera, Right, Recover, Pause, Count
+	SteerLeft, SteerRight, SteerStick, Accelerate, Brake, Handbrake, UseItem, LookBack, ChangeCamera, Right, Recover, Pause, NextHandling, Mark, Count
 };
 
 struct FPVCommandInfo
@@ -54,7 +54,10 @@ public:
 	UPROPERTY(config) float MasterVolume = 0.8f;
 	UPROPERTY(config) float EffectsVolume = 1.f;
 	UPROPERTY(config) float MusicVolume = 0.6f;
-	UPROPERTY(config) float SteeringScale = 1.f;
+	/** Vitesse à laquelle le braquage demandé s'établit ; le braquage maximal n'en dépend pas. */
+	UPROPERTY(config) float SteeringSpeed = 1.f;
+	/** Conduite, indice dans FPVHandling::All. */
+	UPROPERTY(config) int32 Handling = 0;
 	UPROPERTY(config) EPVUpscaler Upscaler = EPVUpscaler::Fsr;
 	/** 0 basse à 3 épique ; 4 extrême, qui y ajoute les ombres et l'éclairage indirect les plus fins. */
 	UPROPERTY(config) int32 Quality = 3;

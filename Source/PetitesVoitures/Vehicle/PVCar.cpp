@@ -30,6 +30,7 @@
 #include "Race/PVBot.h"
 #include "Race/PVRace.h"
 #include "Race/PVRules.h"
+#include "Race/PVTelemetry.h"
 #include "Settings/PVSettings.h"
 #include "UI/PVHud.h"
 #include "UObject/ConstructorHelpers.h"
@@ -57,7 +58,8 @@ APVCar::APVCar()
 	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
 	Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));
 	Slippery->Friction = 0.12f;
-	Slippery->Restitution = 0.25f;
+	Slippery->bOverrideRestitutionCombineMode = true;
+	Slippery->RestitutionCombineMode = EFrictionCombineMode::Min;
 	Slippery->bOverrideFrictionCombineMode = true;
 	Slippery->FrictionCombineMode = EFrictionCombineMode::Min;
 	Body->BodyInstance.SetMassOverride(Chassis.Mass);
@@ -114,7 +116,7 @@ APVCar::APVCar()
 void APVCar::BeginPlay()
 {
 	Super::BeginPlay();
-	bAutoDrive = FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
+	bAutoDrive = FParse::Value(FCommandLine::Get(), TEXT("PVAutoDrive="), AutoDevice) || FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
 	Dress();
 	Motor = UPVAudio::AddLoop(Body, TEXT("motor"));
 	Skid = UPVAudio::AddLoop(Body, TEXT("skid"));
@@ -191,7 +193,16 @@ void APVCar::Dress()
 void APVCar::UpdateChassis()
 {
 	Chassis = Stock;
+	const APVRace* Race = GetWorld()->GetGameState<APVRace>();
+	(Race ? Race->GetHandling() : FPVHandling::All()[0]).Apply(Chassis);
 	FPVLoadout::Apply(Effect, Chassis);
+	if (!bPuppet && (Slippery->Restitution != Chassis.Bounce || Body->BodyInstance.InertiaTensorScale.X != Chassis.Inertia))
+	{
+		Slippery->Restitution = Chassis.Bounce;
+		FPhysicsInterface::UpdateMaterial(Slippery->GetPhysicsMaterial(), Slippery);
+		Body->BodyInstance.InertiaTensorScale = FVector(Chassis.Inertia);
+		Body->BodyInstance.UpdateMassProperties();
+	}
 	PendingChassis = MakeShared<FPVChassis>(Chassis);
 	// L'éclairage sous la voiture annonce l'effet ; sinon, néon choisi par le joueur.
 	static const FColor Lights[] = { FColor(0, 0, 0, 0), FColor(255, 110, 10), FColor(60, 255, 60), FColor(40, 200, 255), FColor(120, 70, 20), FColor(255, 220, 30), FColor(255, 40, 220), FColor(110, 130, 255) };
@@ -236,6 +247,10 @@ void APVCar::OnHit(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*, FV
 		Mode->GetRules().Crash(*this, Cast<APVCar>(Other), Impulse, Hit.ImpactPoint);
 	}
 	const float Shock = float(Impulse.Size()) / Chassis.Mass;
+	if (UPVTelemetry* Telemetry = GetWorld()->GetSubsystem<UPVTelemetry>())
+	{
+		Telemetry->Hit(*this, Other, Impulse / Chassis.Mass, Hit);
+	}
 	if (Shock > 60.f && GetWorld()->GetTimeSeconds() > NextCrashSound)
 	{
 		NextCrashSound = GetWorld()->GetTimeSeconds() + 0.15;
@@ -324,6 +339,7 @@ void APVCar::Tick(float DeltaTime)
 	}
 	if (Sim)
 	{
+		Sent = Smooth(DeltaTime);
 		PushControls();
 		PullSimulation(DeltaTime);
 	}
@@ -337,7 +353,7 @@ void APVCar::PushControls()
 	Input->bLocallyControlled = IsLocallyControlled();
 	if (Input->bLocallyControlled)
 	{
-		Input->Controls = FPVNetInput::FromControls(ReadControls());
+		Input->Controls = FPVNetInput::FromControls(Sent);
 	}
 }
 
@@ -352,6 +368,7 @@ void APVCar::PullSimulation(float DeltaTime)
 		for (int32 i = 0; i < Wheels.Num(); ++i)
 		{
 			// Sous 1 cm/s, bruit de la suspension : la roue est à l'arrêt.
+			Loads[i] = Output->Load[i];
 			WheelSpeed[i] = FMath::Abs(Output->WheelSpeed[i]) < 1.f ? 0.f : Output->WheelSpeed[i];
 			Suspension[i] = Output->SuspensionLength[i];
 		}
@@ -433,9 +450,54 @@ FPVControls APVCar::ReadControls()
 	// L'arrivée passée, la voiture finit seule son tour d'honneur.
 	if ((Bot || bAutoDrive || bFinished) && Circuit && Circuit->GetRoute().IsValid())
 	{
-		return Autopilot.Drive(Circuit->GetRoute(), Progress, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
+		return Autopilot.Drive(Circuit->GetRoute(), Progress, Chassis, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
 	}
 	return Controls;
+}
+
+FPVControls APVCar::Smooth(float DeltaTime)
+{
+	FPVControls Wanted = ReadControls();
+	if (!Cast<APlayerController>(GetController()) || bAutoDrive && AutoDevice.IsEmpty())
+	{
+		return Wanted;
+	}
+	if (AutoDevice == TEXT("clavier"))
+	{
+		// Un joueur relâche la touche dès que le braquage atteint à peu près ce qu'il veut.
+		const float Missing = Wanted.Steer - Sent.Steer;
+		KeySteer = Wanted.Steer = FMath::Abs(Wanted.Steer) > 0.12f && Missing * Wanted.Steer > 0.f ? FMath::Sign(Wanted.Steer) : 0.f;
+		Wanted.Throttle = FMath::Abs(Wanted.Throttle) > 0.3f ? FMath::Sign(Wanted.Throttle) : 0.f;
+		Controls.Steer = KeySteer;
+	}
+	else if (!AutoDevice.IsEmpty())
+	{
+		Controls.Steer = StickSteer = Wanted.Steer;
+	}
+	// Une touche est tout ou rien : elle s'établit en un quart de seconde et se relâche deux fois plus vite. Le stick dose déjà.
+	const bool bStick = FMath::Abs(StickSteer) > FMath::Abs(KeySteer);
+	const bool bRelease = FMath::Abs(Wanted.Steer) < FMath::Abs(Sent.Steer) || Wanted.Steer * Sent.Steer < 0.f;
+	const float Speed = UPVSettings::Get()->SteeringSpeed;
+	Wanted.Steer = FMath::FInterpConstantTo(Sent.Steer, Wanted.Steer, DeltaTime, (bStick ? 12.f : bRelease ? 9.f : 4.5f) * Speed);
+	// Gaz : montée en un cinquième de seconde ; lever ou freiner est immédiat.
+	if (Wanted.Throttle > FMath::Max(0.f, Sent.Throttle))
+	{
+		Wanted.Throttle = FMath::FInterpConstantTo(FMath::Max(0.f, Sent.Throttle), Wanted.Throttle, DeltaTime, 5.f);
+	}
+	return Wanted;
+}
+
+void APVCar::ServerNextHandling_Implementation()
+{
+	if (APVRace* Race = GetWorld()->GetGameState<APVRace>())
+	{
+		Race->SetHandling((Race->GetHandlingIndex() + 1) % FPVHandling::All().Num());
+		if (IsLocallyControlled())
+		{
+			UPVSettings::Get()->Handling = Race->GetHandlingIndex();
+			UPVSettings::Get()->SaveSettings();
+		}
+	}
 }
 
 void APVCar::ServerRecover_Implementation()
@@ -534,13 +596,20 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	};
 	using ECommand = EPVCommand;
 	constexpr EInputActionValueType Axis = EInputActionValueType::Axis1D, Button = EInputActionValueType::Boolean;
-	Add(TEXT("Steer"), Axis, { { ECommand::SteerLeft, true }, { ECommand::SteerRight, false }, { ECommand::SteerStick, false } }, true,
-		[this, Settings](const FInputActionValue& Value)
+	const auto Turn = [this] { Controls.Steer = FMath::Abs(StickSteer) > FMath::Abs(KeySteer) ? StickSteer : KeySteer; };
+	Add(TEXT("Steer"), Axis, { { ECommand::SteerLeft, true }, { ECommand::SteerRight, false } }, true, [this, Turn](const FInputActionValue& Value)
+	{
+		KeySteer = Value.Get<float>();
+		Turn();
+	});
+	Add(TEXT("Stick"), Axis, { { ECommand::SteerStick, false } }, true,
+		[this, Turn](const FInputActionValue& Value)
 		{
-			// Zone morte, puis courbe douce au centre du stick ; une touche vaut toujours 1.
+			// Zone morte, puis courbe douce au centre.
 			const float Raw = Value.Get<float>();
 			const float Push = FMath::Clamp((FMath::Abs(Raw) - 0.12f) / 0.85f, 0.f, 1.f);
-			Controls.Steer = FMath::Sign(Raw) * Push * FMath::Sqrt(Push) * Settings->SteeringScale;
+			StickSteer = FMath::Sign(Raw) * Push * FMath::Sqrt(Push);
+			Turn();
 		});
 	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
 		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
@@ -550,6 +619,8 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Add(TEXT("ChangeCamera"), Button, { { ECommand::ChangeCamera, false } }, false, [this](const FInputActionValue&) { NextCamera(); });
 	Add(TEXT("UseItem"), Button, { { ECommand::UseItem, false } }, false, [this](const FInputActionValue&) { ServerUseItem(); });
 	Add(TEXT("Recover"), Button, { { ECommand::Recover, false } }, false, [this](const FInputActionValue&) { ServerRecover(); });
+	Add(TEXT("NextHandling"), Button, { { ECommand::NextHandling, false } }, false, [this](const FInputActionValue&) { ServerNextHandling(); });
+	Add(TEXT("Mark"), Button, { { ECommand::Mark, false } }, false, [this](const FInputActionValue&) { GetWorld()->GetSubsystem<UPVTelemetry>()->Mark(*this); });
 	Add(TEXT("Pause"), Button, { { ECommand::Pause, false } }, false, [this](const FInputActionValue&)
 	{
 		if (const APlayerController* Player = GetController<APlayerController>(); Player && Player->GetHUD<APVHud>())

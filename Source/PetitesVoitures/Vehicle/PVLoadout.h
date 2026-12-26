@@ -3,6 +3,18 @@
 #include "Vehicle/PVVehicleModel.h"
 #include "PVLoadout.generated.h"
 
+/** Conduite commune à toutes les voitures d'une course : facteurs appliqués à leur fiche. */
+struct FPVHandling
+{
+	const TCHAR* Name;
+	float Gravity, TopSpeed, Engine, Brake, Grip, TurnRate, SteerRate;
+	/** Valeurs propres, et non facteurs : voir FPVChassis. */
+	float Inertia, Bounce, AirDamping;
+
+	static TConstArrayView<FPVHandling> All();
+	void Apply(FPVChassis& Chassis) const;
+};
+
 /** Fiche d'une voiture : Content/Cars/<id>.json, produite par Tools/cars. */
 USTRUCT()
 struct FPVCarData
