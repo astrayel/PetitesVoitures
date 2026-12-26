@@ -20,3 +20,7 @@ __pycache__/
 
 # Installé par Scripts/setup-fsr.ps1.
 /Plugins/FSR/
+
+# Circuits du quartier et de l'école : jamais publiés.
+/Private
+/Content/Circuits/private_*.json

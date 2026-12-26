@@ -50,32 +50,33 @@ def sweep(path, profile, ups=None, bank=None):
     return path[:, None] + side[:, None] * profile[None, :, :1] + normal[:, None] * profile[None, :, 1:]
 
 
-def write(name, grid):
+def triangles(grid):
     """grid[ligne][colonne] = point en cm ; visible du côté où, lignes vers l'avant, les colonnes vont à droite."""
     grid = np.asarray(grid, float)
-    rows, columns = grid.shape[:2]
     a, b, c, d = grid[:-1, :-1], grid[:-1, 1:], grid[1:, :-1], grid[1:, 1:]
-    corners = np.concatenate([np.stack([a, b, c], 2).reshape(-1, 3, 3), np.stack([b, d, c], 2).reshape(-1, 3, 3)])
-    index = np.arange(rows * columns).reshape(rows, columns)
-    ids = np.concatenate([np.stack([index[:-1, :-1], index[:-1, 1:], index[1:, :-1]], 2).reshape(-1, 3),
-                          np.stack([index[:-1, 1:], index[1:, 1:], index[1:, :-1]], 2).reshape(-1, 3)])
-    # Repère main gauche d'Unreal, d'où le signe.
-    normals = unit(-np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]))
-    area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1) > 1e-3
-    ids, normals, corners = ids[area], normals[area], corners[area]
-    # Lissage : moyenne des faces du sommet, sauf celles au-delà d'une arête vive.
-    shared = [[] for _ in range(rows * columns)]
-    _, same = np.unique(np.round(grid.reshape(-1, 3), 2), axis=0, return_inverse=True)
-    same = same.reshape(-1)
-    for face, trio in enumerate(ids):
-        for vertex in trio:
-            shared[same[vertex]].append(face)
-    smooth = np.empty((len(ids), 3, 3))
-    for face, trio in enumerate(ids):
-        for k, vertex in enumerate(trio):
-            near = normals[shared[same[vertex]]]
-            smooth[face, k] = near[near @ normals[face] > CREASE].sum(axis=0)
-    smooth = unit(smooth)
+    return np.concatenate([np.stack([a, b, c], 2).reshape(-1, 3, 3), np.stack([b, d, c], 2).reshape(-1, 3, 3)])
+
+
+def facing(corners):
+    """Normales non unitaires des triangles ; repère main gauche d'Unreal, d'où le signe."""
+    return -np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+
+
+def write(name, corners):
+    """corners[triangle][sommet] = point en cm."""
+    normals = facing(corners)
+    area = np.linalg.norm(normals, axis=1) > 1e-3
+    normals, corners = unit(normals[area]), corners[area]
+    # Lissage : somme des faces qui partagent le sommet, sauf celles au-delà d'une arête vive.
+    _, same = np.unique(np.round(corners.reshape(-1, 3), 2), axis=0, return_inverse=True)
+    same, face = same.reshape(-1), np.repeat(np.arange(len(corners)), 3)
+    order = np.argsort(same, kind="stable")
+    many = np.bincount(same)
+    first = np.concatenate([[0], np.cumsum(many)[:-1]])
+    here = np.repeat(np.arange(len(same)), many[same])
+    near = face[order[first[same][here] + np.arange(len(here)) - np.repeat(np.cumsum(many[same]) - many[same], many[same])]]
+    kept = np.einsum("ij,ij->i", normals[near], normals[face[here]]) > CREASE
+    smooth = unit(np.stack([np.bincount(here[kept], normals[near[kept], k], len(same)) for k in range(3)], axis=1))
 
     def gltf(vectors, scale=1.0):
         return (vectors.reshape(-1, 3)[:, [0, 2, 1]] * scale).astype("<f4")

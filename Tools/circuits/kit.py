@@ -122,9 +122,13 @@ class Circuit:
         self.add("kit__wedge", (x, y, -0.5), (length, width, height + 0.5), material, yaw=yaw)
 
     def surface(self, name, grid, material, solid=True):
-        """Surface propre au circuit, points en cm dans son repère ; voir mesh.write."""
-        self.surfaces[name] = np.asarray(grid, float)
-        low, high = self.surfaces[name].min((0, 1)), self.surfaces[name].max((0, 1))
+        """Surface propre au circuit, points en cm dans son repère ; voir mesh.triangles."""
+        self.shape(name, mesh.triangles(grid), material, solid)
+
+    def shape(self, name, corners, material, solid=True):
+        """Maillage quelconque propre au circuit, triangles en cm."""
+        self.surfaces[name] = corners
+        low, high = corners.min((0, 1)), corners.max((0, 1))
         self.add(f"@__{name}", ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]), 0, material, solid=solid)
 
     def ribbon(self, name, path, width, material, thickness=4.0, rim=0.0, rim_width=2.0, bank=None, ups=None, rim_material=None):
@@ -273,8 +277,8 @@ class Circuit:
 
     def save(self, name):
         OUTPUT.mkdir(parents=True, exist_ok=True)
-        for surface, grid in self.surfaces.items():
-            mesh.write(f"{name}__{surface}", grid)
+        for surface, corners in self.surfaces.items():
+            mesh.write(f"{name}__{surface}", corners)
         text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")
         (OUTPUT / f"{name}.json").write_text(text + "\n", encoding="utf-8")
         if not self.data["route"]:
@@ -293,6 +297,6 @@ def solid(profile):
     return [[(middle[0], 100, middle[1])] * len(rows[0]), *rows, [(middle[0], 0, middle[1])] * len(rows[0])]
 
 
-mesh.write("kit__wedge", solid([(0, 0), (100, 100), (100, 0)]))
-mesh.write("kit__prism", solid([(0, 0), (50, 100), (100, 0)]))
-mesh.write("kit__pipe", mesh.sweep([(0, 50, 50), (50, 50, 50), (100, 50, 50)], [(r * math.cos(a), r * math.sin(a)) for r, turn in ((50, -1), (45, 1)) for a in np.linspace(0, turn * math.tau, 25)]))
+mesh.write("kit__wedge", mesh.triangles(solid([(0, 0), (100, 100), (100, 0)])))
+mesh.write("kit__prism", mesh.triangles(solid([(0, 0), (50, 100), (100, 0)])))
+mesh.write("kit__pipe", mesh.triangles(mesh.sweep([(0, 50, 50), (50, 50, 50), (100, 50, 50)], [(r * math.cos(a), r * math.sin(a)) for r, turn in ((50, -1), (45, 1)) for a in np.linspace(0, turn * math.tau, 25)])))
