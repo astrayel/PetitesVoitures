@@ -130,7 +130,7 @@ def shell(name, length, source, nose_right):
 
     wheels = [axle(points, normals, front) for front in (True, False)]
     fit = {"votes": [w[2] for w in wheels]}
-    found = min(fit["votes"]) > 250 and 0.35 < wheels[0][0] - wheels[1][0] < 0.85 and 0.6 < wheels[0][1] / wheels[1][1] < 1.6
+    found = min(fit["votes"]) > 160 and 0.35 < wheels[0][0] - wheels[1][0] < 0.85 and 0.6 < wheels[0][1] / wheels[1][1] < 1.6
     radius = float(np.mean([w[1] for w in wheels])) if found else 0.1
     middle = (wheels[0][0] + wheels[1][0]) / 2 if found else 0.0
     if found:
