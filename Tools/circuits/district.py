@@ -93,13 +93,13 @@ def patch(polygon, step, border):
 
 
 class District:
-    def __init__(self, name, title, source, box, via, scale=1.0, width=5.6, sidewalk=1.6, reach=90.0, laps=2, landmark=None, bridge=(), **options):
+    def __init__(self, name, title, source, box, via, scale=1.0, width=5.6, sidewalk=1.6, reach=90.0, laps=2, landmark=None, bridge=(), facades=FACADES, **options):
         from scipy.ndimage import gaussian_filter, median_filter
         from scipy.spatial import cKDTree
         from shapely.geometry import LineString, Polygon
         self.name, self.scale, self.box, self.reach, self.landmark = name, scale, box, reach, landmark
         self.origin = np.array([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
-        self.pick = random.Random(name)
+        self.pick, self.facades = random.Random(name), facades
         self.circuit = Circuit(title, laps=laps, max_offset=900 * scale + 100, ambience="amb_street", **options)
         ground, self.top = Raster(source, "mnt", box), Raster(source, "mns", box)
         ground.data = gaussian_filter(ground.data, 2)
@@ -218,7 +218,11 @@ class District:
             for run in np.split(kept, np.flatnonzero(np.diff(kept) > 1) + 1):
                 if len(run) > 2:
                     half = wide * 50 * self.scale
-                    c.surface(f"side{i}_{run[0]}", mesh.sweep(self.place(points[run]), [(-half, -2), (0, 4 * self.scale), (half, -2)]), self.look("Asphalt_Worn"))
+                    lane = self.place(points[run])
+                    # Bords et extrémités plongent sous le sol : pas de tranche visible.
+                    lane[[0, -1], 2] -= 18 * self.scale
+                    c.surface(f"side{i}_{run[0]}", mesh.sweep(lane, [(-half - 30 * self.scale, -16 * self.scale), (-half, 0), (0, 4 * self.scale), (half, 0), (half + 30 * self.scale, -16 * self.scale)]),
+                              self.look("Asphalt_Worn"))
 
     def houses(self, line, half):
         """Murs et toits par carreaux de 120 m ; les façades en vue de la rue reçoivent fenêtres et vitrines."""
@@ -231,16 +235,9 @@ class District:
             gap, great = line.distance(shape), self.landmark and shape.distance(Point(self.landmark)) < 6
             clash = max(clash, half - gap)
             points, faces = patch(shape, 0.7 if great or gap < 25 else 1.6, 0.7 if great else 1.5)
-            inner = shape.buffer(-0.7)
-            rim = np.array([[p.x, p.y] for p in (inner.exterior.interpolate(inner.exterior.project(Point(q))) for q in points)]) \
-                if inner.geom_type == "Polygon" and not inner.is_empty else points
-            border = np.array([shape.boundary.distance(Point(q)) < 0.3 for q in points])
-            tops = np.where(border, self.top(rim), self.top(points))
             floor = float(self.bare([(middle.x, middle.y)])[0])
-            tops = np.maximum(tops, floor + 2.2)
-            if not great:
-                # Arbres et antennes au-dessus d'un toit : rognés à la hauteur de la BD TOPO.
-                tops = np.minimum(tops, np.percentile(tops, 90) + 1.5)
+            crown = self.crown(shape, points, floor, great)
+            tops = crown(points)
             kind = facts["cleabs"]
             chance = random.Random(kind)
             style = chance.randrange(len(WALLS))
@@ -260,10 +257,7 @@ class District:
                     if shape.covers(Point((a + b) / 2 + out * 0.05)):
                         out = -out
                     steps = a + (b - a) * np.linspace(0, 1, max(2, round(length / (0.7 if great else 1.5)) + 1))[:, None]
-                    behind = steps - out * 0.7
-                    crest = np.maximum(self.top(behind), floor + 2.2)
-                    if not great:
-                        crest = np.minimum(crest, tops.max())
+                    crest = crown(steps)
                     foot = np.minimum(self.height(steps), floor) - 0.6
                     low, high = np.column_stack([steps, foot]), np.column_stack([steps, crest])
                     quads = np.concatenate([np.stack([low[:-1], high[:-1], high[1:]], 1), np.stack([low[:-1], high[1:], low[1:]], 1)])
@@ -273,12 +267,29 @@ class District:
                     walls.setdefault((wall, tile), []).append(quads)
                     front = (a + b) / 2 + out * 1.2
                     if length > 3.2 and self.tree.query(front)[0] < 26 and not len(whole.query(Point(front), predicate="within")):
-                        base = float(self.height([front])[0])
-                        self.facade(a, b, out, base, float(np.percentile(crest, 30)) - base, "Gothic_Window" if great else FACADES[style], chance, great)
+                        base = float(self.height(np.stack([a, b]) + out * 0.3).min()) - 0.05
+                        self.facade(a, b, out, base, float(np.percentile(crest, 30)) - base, "Gothic_Window" if great else self.facades[style % len(self.facades)], chance, great)
         for table, name in ((walls, "walls"), (roofs, "roofs")):
             for (material, tile), parts in table.items():
                 self.shape(f"{name}_{material.lower()}_{tile}", parts, material, up=name == "roofs")
         print(f"   {len(self.buildings)} bâtiments ; empiètement maximal sur la chaussée {max(clash, 0):.1f} m")
+
+    def crown(self, shape, points, floor, great):
+        """Hauteur du toit : la mesure à plus d'un mètre du bord, prolongée jusqu'aux façades ; au bord, le laser voit aussi la rue."""
+        from shapely import contains_xy
+        from shapely.geometry import Point
+        inner = max(getattr(shape.buffer(-1.1), "geoms", [shape.buffer(-1.1)]), key=lambda part: part.area)
+        if inner.area < 4:
+            level = max(floor + 2.2, float(np.median(self.top(np.vstack([points, shape.centroid.coords[0]])))))
+            return lambda spots: np.full(len(spots), level)
+        inside = self.top(points[contains_xy(inner, *points.T)] if contains_xy(inner, *points.T).sum() > 3 else np.array(inner.exterior.coords))
+        low, high = (inside.min(), inside.max()) if great else np.percentile(inside, (6, 92)) + (-0.3, 0.8)
+
+        def height(spots):
+            within = contains_xy(inner, *spots.T)
+            near = [spot if ok else inner.exterior.interpolate(inner.exterior.project(Point(spot))).coords[0] for spot, ok in zip(spots, within)]
+            return np.clip(self.top(near), max(low, floor + 2.2), max(high, floor + 2.3))
+        return height
 
     def facade(self, a, b, out, base, height, material, chance, great):
         length = math.dist(a, b)
@@ -286,7 +297,7 @@ class District:
             return
         bays = max(1, round(length / (5 if great else max(6.0, height * 0.9))))
         yaw = math.degrees(math.atan2(-out[1], out[0]))
-        shop = not great and height > 5 and chance.random() < 0.3
+        shop = not great and self.facades is FACADES and height > 5 and chance.random() < 0.3
         size = 100 * self.scale
         for k in range(bays):
             middle = a + (b - a) * (k + 0.5) / bays + out * 0.03

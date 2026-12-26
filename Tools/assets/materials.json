@@ -163,5 +163,18 @@
 	"Product_Box_A": {"prompt": "front of a fictional cereal box with a cartoon toucan, bright red and yellow, no text", "panel": true},
 	"Product_Box_B": {"prompt": "front of a fictional cookie box with chocolate cookies and milk splash, blue background, no text", "panel": true},
 	"Product_Box_C": {"prompt": "front of a fictional pasta box with wheat and tomatoes, green and white, no text", "panel": true},
-	"Product_Box_D": {"prompt": "front of a fictional washing powder box with bubbles and a shirt, purple and white, no text", "panel": true}
+	"Product_Box_D": {"prompt": "front of a fictional washing powder box with bubbles and a shirt, purple and white, no text", "panel": true},
+	"Gothic_Window": {"prompt": "tall gothic cathedral window with stone tracery and leaded stained glass seen from outside, pale limestone wall around it, sky not visible", "panel": true},
+	"Asphalt_Mini": {"polyhaven": "asphalt_02", "size": 60.0},
+	"Asphalt_Worn_Mini": {"polyhaven": "worn_asphalt", "size": 60.0},
+	"Sidewalk_Mini": {"polyhaven": "concrete_pavement", "size": 50.0},
+	"Pavers_Mini": {"polyhaven": "herringbone_pavement", "size": 40.0},
+	"Grass_Sparse_Mini": {"polyhaven": "sparse_grass", "size": 50.0},
+	"Roof_Tiles_Mini": {"polyhaven": "clay_roof_tiles_02", "size": 44.0},
+	"Roof_Slate_Mini": {"polyhaven": "roof_slates_02", "size": 44.0},
+	"Sandstone_Mini": {"polyhaven": "white_sandstone_blocks_02", "size": 50.0},
+	"Render_Cream_Mini": {"polyhaven": "plastered_wall_04", "size": 60.0, "tint": [0.8, 0.7, 0.52], "paint": 0.75},
+	"Render_Ochre_Mini": {"polyhaven": "plastered_wall_04", "size": 60.0, "tint": [0.7, 0.45, 0.15], "paint": 0.75},
+	"Render_Grey_Mini": {"polyhaven": "plastered_wall_04", "size": 60.0, "tint": [0.5, 0.5, 0.48], "paint": 0.75},
+	"Render_Pink_Mini": {"polyhaven": "plastered_wall_04", "size": 60.0, "tint": [0.72, 0.45, 0.36], "paint": 0.75}
 }
