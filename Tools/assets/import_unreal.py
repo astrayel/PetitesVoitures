@@ -231,7 +231,7 @@ def cutout(label, foliage):
         add, link, scalar, _ = drawing(material)
         material.set_editor_properties({"two_sided": True, "blend_mode": unreal.BlendMode.BLEND_MASKED, "opacity_mask_clip_value": 0.35})
         color, arm, normal, alpha = (
-            add(unreal.MaterialExpressionTextureSampleParameter2D, -700, 300 * i, parameter_name=role, texture=texture(folder, role), sampler_type=kind)
+            add(unreal.MaterialExpressionTextureSampleParameter2D, -700, 300 * i, parameter_name=role, texture=texture(folder if role == "alpha" else SOURCES / "textures" / "white_stucco", role), sampler_type=kind)
             for i, (role, kind) in enumerate((("color", sampler.SAMPLERTYPE_COLOR), ("arm", sampler.SAMPLERTYPE_MASKS), ("normal", sampler.SAMPLERTYPE_NORMAL), ("alpha", sampler.SAMPLERTYPE_MASKS))))
         for node, pin, target in ((color, "RGB", output.MP_BASE_COLOR), (arm, "R", output.MP_AMBIENT_OCCLUSION), (arm, "G", output.MP_ROUGHNESS),
                                   (normal, "RGB", output.MP_NORMAL), (alpha, "R", output.MP_OPACITY_MASK)):
@@ -246,7 +246,8 @@ def cutout(label, foliage):
     instance = create(label, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     graph.set_material_instance_parent(instance, assets.load_asset(parent))
     for role in ("color", "arm", "normal", "alpha"):
-        graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role))
+        if any(folder.glob(f"{role}.*")):
+            graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role))
     graph.update_material_instance(instance)
     assets.save_loaded_asset(instance)
     return instance
