@@ -1,5 +1,5 @@
 ﻿# Parties de bots sans rendu, par lots : une par mode, ou une par circuit avec -Circuits ('*' : tous). Affiche l'état final et les remises en piste.
-param([string]$Engine = 'D:\Unreal Engine\UE_5.8', [int[]]$Modes = 0..6, [string[]]$Circuits = @(), [int]$Bots = 6, [int]$Laps = 3, [int]$Seconds = 110, [int]$Batch = 7, [string]$Track = 'apartment', [string]$Arena = 'arena')
+param([string]$Engine = 'D:\Unreal Engine\UE_5.8', [int[]]$Modes = 0..6, [string[]]$Circuits = @(), [int]$Bots = 6, [int]$Laps = 3, [int]$Seconds = 110, [int]$Batch = 2, [string]$Track = 'apartment', [string]$Arena = 'arena')
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $logs = "$root\Saved\BotTest"
 New-Item -ItemType Directory -Force $logs | Out-Null
