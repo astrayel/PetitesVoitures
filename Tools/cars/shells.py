@@ -79,15 +79,15 @@ def textures(name, material):
         picture.save(filepath=str(folder / f"{role}.png"))
 
 
-def shell(name, length, source, turn):
+def shell(name, length, source, nose_right):
     item = prepare.merge(source)
     points = [v.co for v in item.data.vertices]
     yaw = prepare.square_up(points[::max(1, len(points) // 2000)])
     item.data.transform(Matrix.Rotation(yaw, 4, "Z"))
     points, _ = samples(item, 20000)
     span = points.max(0) - points.min(0)
-    # La longueur sur X ; l'image de départ montre l'avant à droite, vers l'observateur (-Y de Blender).
-    item.data.transform(Matrix.Rotation(math.radians((0 if span[0] > span[1] else 90) + turn), 4, "Z"))
+    # La longueur sur X, le nez vers +X : dans l'image il est tourné vers l'observateur, -Y de Blender.
+    item.data.transform(Matrix.Rotation(math.radians(90 if span[1] > span[0] else 0 if nose_right else 180), 4, "Z"))
     points, normals = samples(item)
     low, high = points.min(0), points.max(0)
     scale = 1 / (high[0] - low[0])
@@ -124,6 +124,6 @@ if __name__ == "__main__":
     for ident, (_, kind, *_) in cars.CARS.items():
         origin = prepare.SOURCES / "props" / ident / "scene.glb"
         if origin.exists() and (ident in names or not names and not (prepare.SOURCES / "ready_cars" / f"{ident}.glb").exists()):
-            fits[ident] = shell(ident, cars.CLASSES[kind]["length"], origin, cars.TURNS.get(ident, 0))
+            fits[ident] = shell(ident, cars.CLASSES[kind]["length"], origin, ident in cars.NOSE_RIGHT)
     FIT.write_text(json.dumps(dict(sorted(fits.items())), indent="\t") + "\n")
     cars.write()

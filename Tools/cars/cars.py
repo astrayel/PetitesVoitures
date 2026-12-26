@@ -29,9 +29,9 @@ CLASSES = {
 MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
 
 # Tirage à changer quand l'image par défaut ne convient pas.
-SEEDS = {"touring_s": 7}
-# Lacet à ajouter quand le modèle reconstruit regarde du mauvais côté.
-TURNS = {}
+SEEDS = {"touring_s": 7, "sneaker_gt": 11, "stiletto": 11, "grid_one": 11}
+# Voitures dont l'image montre le nez à droite ; les autres l'ont à gauche.
+NOSE_RIGHT = set("""scorpio mudlark ridgeback tarmac_fox moss alpine_goat needle drift_koi clubman boulevard hot_rod estafette roadster lowrider sub_marine""".split())
 
 DARK = "black tinted windows"
 OPEN = "small black tinted canopy"
@@ -57,10 +57,10 @@ CARS = {
     "ember": ("Braise", "Rallye", "#8C1C13", (1, -2, 1, 0), "rallycross supercar", "extremely wide hatchback body, massive double rear wing, deep front splitter", DARK),
     "pinecone": ("Pomme de pin", "Rallye", "#A35B2A", (-2, 3, -1, 6), "classic three-box rally saloon", "upright square lines, round lamps, small ducktail", DARK),
 
-    "stiletto": ("Stiletto", "Piste", "#D7263D", (0, 0, 0, 0), "le mans prototype", "closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops", DARK),
+    "stiletto": ("Stiletto", "Piste", "#D7263D", (0, 0, 0, 0), "le mans prototype", "three-quarter view, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops", DARK),
     "apex": ("Apex", "Piste", "#14A098", (4, -3, -1, 0), "GT race car", "low wide grand tourer, long bonnet, swan neck rear wing, side exhausts", DARK),
     "needle": ("Aiguille", "Piste", "#F4F4F4", (6, -5, -1, -5), "land speed streamliner", "very long low teardrop body, small tail fin", OPEN),
-    "grid_one": ("Grille Un", "Piste", "#F2A900", (1, 1, -2, -8), "formula single-seater race car", "open wheels, front and rear wings, sidepods, halo", "open cockpit"),
+    "grid_one": ("Grille Un", "Piste", "#F2A900", (1, 1, -2, -8), "formula single-seater race car", "three-quarter view, open wheels, front and rear wings, sidepods, halo", "open cockpit"),
     "night_owl": ("Hulotte", "Piste", "#23305E", (2, 0, -2, 2), "wedge-shaped 1980s supercar", "sharp angular low body, side strakes, pop-up headlights, tall rear wing", DARK),
     "touring_s": ("Touring S", "Piste", "#4A90D9", (-3, 1, 2, 3), "touring race car", "four-door saloon lowered body, wide splitter, trunk wing", DARK),
     "drift_koi": ("Koï", "Piste", "#F25C54", (-2, 6, -4, 0), "drift coupe", "Japanese style two-door coupe, wide bolt-on fenders, large duckbill and wing", DARK),
@@ -86,7 +86,7 @@ CARS = {
     "lowrider": ("Tapis volant", "Rétro", "#6C3FB4", (1, -3, 2, 4), "1960s lowrider coupe", "very low long body, chrome trims, two-door hardtop", DARK),
 
     "duck_tub": ("Canard", "Fantaisie", "#F9D423", (-2, 0, 2, 0), "novelty car", "shaped like a rubber duck with a duck head at the front", "no windows"),
-    "sneaker_gt": ("Basket GT", "Fantaisie", "#E63946", (2, 1, -3, -4), "novelty car", "shaped like a canvas sneaker shoe with white laces and rubber sole", "no windows"),
+    "sneaker_gt": ("Basket GT", "Fantaisie", "#E63946", (2, 1, -3, -4), "novelty car", "body shaped like one single canvas sneaker shoe with white laces and rubber sole", "no windows"),
     "sub_marine": ("Bathyscaphe", "Fantaisie", "#F4A300", (0, -3, 3, 6), "novelty car", "shaped like a small submarine with round portholes and a periscope", "dark round portholes"),
     "saucer": ("Soucoupe", "Fantaisie", "#9AA5B1", (3, 0, -3, -5), "novelty car", "shaped like a retro flying saucer with a glass dome and rivets", "dark glass dome"),
     "cheese": ("Affineur", "Fantaisie", "#F2B134", (-3, 3, 0, 2), "novelty car", "shaped like a wedge of cheese with holes, small windscreen", DARK),
