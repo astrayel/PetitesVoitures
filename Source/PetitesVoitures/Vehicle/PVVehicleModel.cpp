@@ -15,7 +15,10 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 	const float ForwardSpeed = Body.Velocity | Forward;
 	const float SpeedRatio = FMath::Clamp(FMath::Abs(ForwardSpeed) / C.TopSpeed, 0.f, 1.f);
 
-	SteerState = FMath::FInterpConstantTo(SteerState, FMath::Clamp(Controls.Steer, -1.f, 1.f), DeltaTime, C.SteerRate);
+	// Braquer prend du temps, surtout vite ; revenir droit ou contre-braquer est immédiat ou presque.
+	const float Wanted = FMath::Clamp(Controls.Steer, -1.f, 1.f);
+	const bool bTurningIn = Wanted * SteerState >= 0.f && FMath::Abs(Wanted) > FMath::Abs(SteerState);
+	SteerState = FMath::FInterpConstantTo(SteerState, Wanted, DeltaTime, C.SteerRate * (bTurningIn ? FMath::Lerp(0.75f, 0.45f, SpeedRatio) : 1.f));
 	const float SteerAngle = SteerState * C.MaxSteer * FMath::Lerp(1.f, C.HighSpeedSteer, SpeedRatio);
 
 	const float Throttle = FMath::Clamp(Controls.Throttle, -1.f, 1.f);

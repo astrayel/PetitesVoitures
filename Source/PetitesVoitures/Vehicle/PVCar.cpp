@@ -513,7 +513,12 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	using ECommand = EPVCommand;
 	constexpr EInputActionValueType Axis = EInputActionValueType::Axis1D, Button = EInputActionValueType::Boolean;
 	Add(TEXT("Steer"), Axis, { { ECommand::SteerLeft, true }, { ECommand::SteerRight, false }, { ECommand::SteerStick, false } }, true,
-		[this, Settings](const FInputActionValue& Value) { Controls.Steer = Value.Get<float>() * Settings->SteeringSensitivity; });
+		[this, Settings](const FInputActionValue& Value)
+		{
+			// Courbe douce au centre du stick ; une touche vaut toujours 1.
+			const float Raw = Value.Get<float>();
+			Controls.Steer = Raw * FMath::Sqrt(FMath::Abs(Raw)) * Settings->SteeringSensitivity;
+		});
 	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
 		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
 	Add(TEXT("Handbrake"), Button, { { ECommand::Handbrake, false } }, true, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
