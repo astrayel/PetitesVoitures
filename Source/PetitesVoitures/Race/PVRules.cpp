@@ -247,7 +247,7 @@ void UPVDerby::Crash(APVCar& Car, APVCar* Other, const FVector& Impulse, const F
 	{
 		if (APVRacer* Winner = Other ? Other->GetPlayerState<APVRacer>() : nullptr)
 		{
-			++Winner->Score;
+			++Winner->Points;
 		}
 		Car.Knock(FVector(0., 0., 260.), 6.f);
 		Eliminate(*Racer, true);
@@ -257,7 +257,7 @@ void UPVDerby::Crash(APVCar& Car, APVCar* Other, const FVector& Impulse, const F
 bool UPVDerby::IsAhead(const APVRacer& A, const APVRacer& B) const
 {
 	return A.bOut != B.bOut ? B.bOut : A.bOut && A.FinishTime != B.FinishTime ? A.FinishTime > B.FinishTime
-		: A.Score != B.Score ? A.Score > B.Score : A.Health > B.Health;
+		: A.Points != B.Points ? A.Points > B.Points : A.Health > B.Health;
 }
 
 void UPVTimeTrial::Begin()
@@ -303,7 +303,7 @@ void UPVCaptureFlag::Tick(float DeltaTime)
 		if (Carrier && Own.IsHome() && FVector::Dist2D(Carrier->GetActorLocation(), Own.GetHome()) < 55.)
 		{
 			++(Team ? Race.RedScore : Race.BlueScore);
-			++Carrier->GetPlayerState<APVRacer>()->Score;
+			++Carrier->GetPlayerState<APVRacer>()->Points;
 			Taken.Return();
 		}
 	}
@@ -333,8 +333,8 @@ void UPVCaptureFlag::Crash(APVCar& Car, APVCar* Other, const FVector& Impulse, c
 
 bool UPVCaptureFlag::IsAhead(const APVRacer& A, const APVRacer& B) const
 {
-	const auto Points = [this](const APVRacer& Racer) { return Racer.Team ? GetRace().BlueScore : GetRace().RedScore; };
-	return Points(A) != Points(B) ? Points(A) > Points(B) : A.Team != B.Team ? A.Team < B.Team : A.Score > B.Score;
+	const auto TeamPoints = [this](const APVRacer& Racer) { return Racer.Team ? GetRace().BlueScore : GetRace().RedScore; };
+	return TeamPoints(A) != TeamPoints(B) ? TeamPoints(A) > TeamPoints(B) : A.Team != B.Team ? A.Team < B.Team : A.Points > B.Points;
 }
 
 bool UPVCaptureFlag::IsOver() const

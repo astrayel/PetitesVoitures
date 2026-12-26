@@ -26,7 +26,7 @@ void APVRacer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 	DOREPLIFETIME(APVRacer, bOut);
 	DOREPLIFETIME(APVRacer, Item);
 	DOREPLIFETIME(APVRacer, Health);
-	DOREPLIFETIME(APVRacer, Score);
+	DOREPLIFETIME(APVRacer, Points);
 	DOREPLIFETIME(APVRacer, Team);
 }
 

@@ -81,7 +81,7 @@ public:
 	/** Destruction : état de la voiture, %. */
 	UPROPERTY(Replicated) float Health = 100.f;
 	/** Voitures détruites ou drapeaux rapportés. */
-	UPROPERTY(Replicated) uint8 Score = 0;
+	UPROPERTY(Replicated) uint8 Points = 0;
 	/** Drapeau : 0 rouge, 1 bleu. */
 	UPROPERTY(Replicated) uint8 Team = 0;
 

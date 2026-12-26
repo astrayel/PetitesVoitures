@@ -51,7 +51,7 @@ FText SPVRaceView::Status() const
 	switch (State->Mode)
 	{
 	case EPVMode::Elimination: return Str(FString::Printf(TEXT("ÉLIMINATION DANS %d S"), Left));
-	case EPVMode::Derby: return Str(FString::Printf(TEXT("ÉTAT %d %%   DÉTRUITES %d   %d:%02d"), FMath::CeilToInt(Me->Health), Me->Score, Left / 60, Left % 60));
+	case EPVMode::Derby: return Str(FString::Printf(TEXT("ÉTAT %d %%   DÉTRUITES %d   %d:%02d"), FMath::CeilToInt(Me->Health), Me->Points, Left / 60, Left % 60));
 	case EPVMode::Flag: return Str(FString::Printf(TEXT("ROUGE %d   BLEU %d   %d:%02d"), State->RedScore, State->BlueScore, Left / 60, Left % 60));
 	default: return State->Laps < 99 ? Str(FString::Printf(TEXT("TOUR %d / %d"), FMath::Clamp(Me->Lap + 1, 1, int32(State->Laps)), State->Laps)) : Str(FString::Printf(TEXT("TOUR %d"), FMath::Max(1, Me->Lap + 1)));
 	}
@@ -118,7 +118,7 @@ TSharedRef<SWidget> SPVRaceView::RankingLine(int32 Index)
 			if (!Me || Order.IsEmpty()) { return FText::GetEmpty(); }
 			if (Me->FinishTime > 0.f) { return PVStyle::Time(Me->FinishTime); }
 			if (Race()->Mode == EPVMode::TimeTrial) { return PVStyle::Time(Me->BestLap); }
-			if (IsArenaMode(Race()->Mode)) { return Str(Race()->Mode == EPVMode::Derby ? FString::Printf(TEXT("%d %%"), FMath::CeilToInt(Me->Health)) : FString::FromInt(Me->Score)); }
+			if (IsArenaMode(Race()->Mode)) { return Str(Race()->Mode == EPVMode::Derby ? FString::Printf(TEXT("%d %%"), FMath::CeilToInt(Me->Health)) : FString::FromInt(Me->Points)); }
 			const float Gap = (Order[0]->Travelled - Me->Travelled) / 450.f;
 			return Me == Order[0] ? FText::GetEmpty() : Str(FString::Printf(TEXT("+%.1f"), FMath::Max(0.f, Gap)));
 		}), Font, FSlateColor(PVStyle::Muted))];
