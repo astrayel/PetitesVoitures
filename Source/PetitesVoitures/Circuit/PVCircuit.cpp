@@ -166,7 +166,8 @@ void APVCircuit::Build()
 	}
 	UDirectionalLightComponent* Sun = Add(NewObject<UDirectionalLightComponent>(this));
 	Sun->SetRelativeRotation(FRotator(Data.Sun.X, Data.Sun.Y, 0.));
-	Sun->SetIntensity(Data.SunLux);
+	// Au-delà, l'éclairage mis en cache par Lumen sature ; l'exposition automatique rend le même soleil.
+	Sun->SetIntensity(FMath::Min(Data.SunLux, 10000.f));
 	Sun->bAtmosphereSunLight = true;
 	Sun->RegisterComponent();
 	Add(NewObject<USkyAtmosphereComponent>(this))->RegisterComponent();
@@ -193,7 +194,7 @@ void APVCircuit::Build()
 	FPostProcessSettings& Post = Look->Settings;
 #define PV_LOOK(Name, Value) Post.bOverride_##Name = true; Post.Name = Value
 	PV_LOOK(BloomIntensity, 0.2f);
-	PV_LOOK(AutoExposureBias, Data.Exposure - 0.75f);
+	PV_LOOK(AutoExposureBias, Data.Exposure + 0.2f);
 	// EV100 : de la nuit éclairée au plein soleil.
 	PV_LOOK(AutoExposureMinBrightness, -4.f);
 	PV_LOOK(AutoExposureMaxBrightness, 17.f);
