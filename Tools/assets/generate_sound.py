@@ -6,6 +6,7 @@ import argparse
 import array
 import math
 import random
+import re
 import subprocess
 import tempfile
 import wave
@@ -45,12 +46,22 @@ def motor(output, rate=48000, seconds=2):
         file.writeframes(frames.tobytes())
 
 
+def peak_gain(file, filters, target=-1.5):
+    """Gain qui amène la crête du son filtré à `target` dB : un bruit bref n'a pas de niveau moyen exploitable."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", file, "-af", f"{filters},volumedetect", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    return target - float(re.search(r"max_volume: ([-\d.]+)", log).group(1))
+
+
 def generate(server, prompt, output, seconds, music=False, loop=False, seed=42):
     """Une boucle est générée plus longue : son début se fond dans son dépassement, la reprise ne s'entend pas."""
     with tempfile.TemporaryDirectory() as folder:
         raw = Path(folder) / "brut.flac"
         run(server, build_graph(prompt, seconds + (FADE if loop else 0), music, seed), raw)
-        level = "loudnorm=I=-16:TP=-1.5" if music or loop else "silenceremove=start_periods=1:start_threshold=-45dB,dynaudnorm=p=0.9:m=20:f=500:g=3"
+        if music or loop:
+            level = "loudnorm=I=-16:TP=-1.5"
+        else:
+            level = "silenceremove=start_periods=1:start_threshold=-45dB"
+            level += f",volume={peak_gain(raw, level):.1f}dB"
         if loop:
             filters = (f"[0]{level},aresample=48000,asplit[a][b];[a]atrim=start={FADE},asetpts=PTS-STARTPTS[corps];"
                        f"[b]atrim=end={FADE},asetpts=PTS-STARTPTS[tete];[corps][tete]acrossfade=d={FADE}:c1=qsin:c2=qsin[out]")
