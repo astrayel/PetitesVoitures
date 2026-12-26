@@ -115,6 +115,8 @@ private:
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
+	/** Essai : le pilote automatique passe par des touches (tout ou rien) ou par un stick, comme un joueur. */
+	FString AutoDevice;
 	FVector StuckAt = FVector::ZeroVector;
 	double StuckSince = 0.;
 	double StuckTotal = -UE_BIG_NUMBER;

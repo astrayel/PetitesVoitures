@@ -116,7 +116,7 @@ APVCar::APVCar()
 void APVCar::BeginPlay()
 {
 	Super::BeginPlay();
-	bAutoDrive = FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
+	bAutoDrive = FParse::Value(FCommandLine::Get(), TEXT("PVAutoDrive="), AutoDevice) || FParse::Param(FCommandLine::Get(), TEXT("PVAutoDrive"));
 	Dress();
 	Motor = UPVAudio::AddLoop(Body, TEXT("motor"));
 	Skid = UPVAudio::AddLoop(Body, TEXT("skid"));
@@ -458,9 +458,21 @@ FPVControls APVCar::ReadControls()
 FPVControls APVCar::Smooth(float DeltaTime)
 {
 	FPVControls Wanted = ReadControls();
-	if (!Cast<APlayerController>(GetController()) || bAutoDrive)
+	if (!Cast<APlayerController>(GetController()) || bAutoDrive && AutoDevice.IsEmpty())
 	{
 		return Wanted;
+	}
+	if (AutoDevice == TEXT("clavier"))
+	{
+		// Un joueur relâche la touche dès que le braquage atteint à peu près ce qu'il veut.
+		const float Missing = Wanted.Steer - Sent.Steer;
+		KeySteer = Wanted.Steer = FMath::Abs(Wanted.Steer) > 0.12f && Missing * Wanted.Steer > 0.f ? FMath::Sign(Wanted.Steer) : 0.f;
+		Wanted.Throttle = FMath::Abs(Wanted.Throttle) > 0.3f ? FMath::Sign(Wanted.Throttle) : 0.f;
+		Controls.Steer = KeySteer;
+	}
+	else if (!AutoDevice.IsEmpty())
+	{
+		Controls.Steer = StickSteer = Wanted.Steer;
 	}
 	// Une touche est tout ou rien : elle s'établit en un quart de seconde et se relâche deux fois plus vite. Le stick dose déjà.
 	const bool bStick = FMath::Abs(StickSteer) > FMath::Abs(KeySteer);
