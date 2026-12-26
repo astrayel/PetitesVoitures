@@ -23,6 +23,8 @@ public:
 	FName GetId() const { return CircuitId; }
 	const FPVRoute& GetRoute() const { return Route; }
 	const FPVCircuitData& GetData() const { return Data; }
+	/** Écart à la trajectoire au-delà duquel une voiture est hors piste, cm. */
+	float GetTrackLimit() const;
 	/** Place sur la grille : deux colonnes derrière la ligne. OutTotal est la progression initiale correspondante. */
 	FTransform GetGridSlot(int32 Slot, double& OutTotal) const;
 

@@ -126,7 +126,14 @@ FText SPVRaceView::Centre() const
 	{
 		return Me->Rank == 1 ? INVTEXT("VICTOIRE") : INVTEXT("ARRIVÉE");
 	}
-	return Left > -1.2 ? INVTEXT("PARTEZ") : FText::GetEmpty();
+	if (Left > -1.2)
+	{
+		return INVTEXT("PARTEZ");
+	}
+	const APVCircuit* Circuit = APVCircuit::Get(World.Get());
+	const bool bAway = Me && Me == Racer() && Circuit && Circuit->GetRoute().IsValid() && !IsArenaMode(State->Mode)
+		&& FVector::Dist(Circuit->GetRoute().At(Me->Travelled), Car()->GetActorLocation()) > Circuit->GetTrackLimit() + 20.f;
+	return bAway ? INVTEXT("HORS PISTE") : FText::GetEmpty();
 }
 
 TSharedRef<SWidget> SPVRaceView::RankingLine(int32 Index)

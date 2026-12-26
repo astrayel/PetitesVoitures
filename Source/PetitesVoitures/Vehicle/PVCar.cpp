@@ -440,6 +440,21 @@ void APVCar::ServerRecover_Implementation()
 	Recover();
 }
 
+bool APVCar::IsLost()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
+	const double Now = GetWorld()->GetTimeSeconds();
+	const float Limit = Circuit->GetTrackLimit();
+	if (Progress.Offset <= Limit)
+	{
+		OnTrackAt = Now;
+		return false;
+	}
+	const bool bFallen = GetActorLocation().Z < Circuit->GetRoute().At(float(Progress.Total)).Z - 120.;
+	// Sorti d'une piste à rebords, on n'y remonte pas : inutile d'attendre.
+	return bFallen || Progress.Offset > FMath::Max(3.f * Limit, 700.f) || Now - OnTrackAt > (Limit <= 150.f ? 0.5 : 4.);
+}
+
 void APVCar::Recover()
 {
 	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
@@ -467,7 +482,7 @@ void APVCar::Recover()
 	{
 		Here = Route.Restart(Here - 50.f);
 	}
-	StuckSince = Now;
+	StuckSince = OnTrackAt = Now;
 	StuckTotal = Here;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
@@ -543,13 +558,13 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 void APVCar::PlaceCamera()
 {
-	// Distance, hauteur, avancée : poursuite, poursuite serrée, capot.
-	static const FVector Views[] = { { 90., 28., 0. }, { 58., 17., 0. }, { 0., 7., 6. } };
-	const FVector& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
+	// Distance, hauteur, avancée, plongée : vue haute qui montre la piste, poursuite, poursuite serrée, capot.
+	static const FVector4 Views[] = { { 105., 46., 0., -9. }, { 90., 28., 0., 0. }, { 58., 17., 0., 0. }, { 0., 7., 6., 0. } };
+	const FVector4& View = Views[CameraView % UE_ARRAY_COUNT(Views)];
 	Arm->TargetArmLength = View.X;
 	Arm->SocketOffset = FVector(View.Z, 0., View.Y);
 	Arm->bEnableCameraLag = Arm->bEnableCameraRotationLag = View.X > 0. && !bLookBack;
-	Arm->SetRelativeRotation(FRotator(0., bLookBack ? 180. : 0., 0.));
+	Arm->SetRelativeRotation(FRotator(View.W, bLookBack ? 180. : 0., 0.));
 }
 
 void APVCar::PawnClientRestart()

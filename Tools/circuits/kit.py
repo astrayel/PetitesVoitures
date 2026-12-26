@@ -279,6 +279,7 @@ class Circuit:
     def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, walk="Sidewalk"):
         """Chaussée, trottoirs et ligne axiale le long d'un chemin ; la chaussée reste à la hauteur du chemin."""
         half, edge = width / 2, width / 2 + sidewalk
+        self.data["halfWidth"] = round(half - min(12, half * 0.06), 1)
         self.surface(name, mesh.sweep(path, [(-half, 0), (0, 5), (half, 0)]), material)
         if sidewalk:
             for side in (-1, 1):

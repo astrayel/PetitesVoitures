@@ -29,6 +29,7 @@ private:
 	};
 
 	void Report();
+	static FString Percentiles(TArray<float>& Values);
 	/** Caméra des captures : point suivant du circuit. */
 	void NextView();
 
@@ -36,7 +37,9 @@ private:
 	TArray<float> OwnJumps;
 	TArray<float> RemoteJumps;
 	float Elapsed = 0.f;
-	int32 Frames = 0;
+	/** Durées, ms : images, et part de la carte graphique. */
+	TArray<float> FrameTimes;
+	TArray<float> GpuTimes;
 	float SinceShot = 0.f;
 	UPROPERTY() TObjectPtr<ACameraActor> Tour;
 	int32 View = 0;

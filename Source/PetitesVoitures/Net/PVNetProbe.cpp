@@ -1,5 +1,6 @@
 #include "Net/PVNetProbe.h"
 
+#include "Algo/Count.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Circuit/PVCircuit.h"
@@ -9,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
 #include "PetitesVoitures.h"
+#include "RHI.h"
 #include "Race/PVRace.h"
 #include "TimerManager.h"
 #include "UnrealClient.h"
@@ -53,13 +55,15 @@ void UPVNetProbe::Tick(float DeltaTime)
 	}
 
 	Elapsed += DeltaTime;
-	++Frames;
+	FrameTimes.Add(DeltaTime * 1000.f);
+	GpuTimes.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
 	if (Elapsed >= 10.f)
 	{
-		UE_LOG(LogPV, Display, TEXT("PVFPS %.1f"), Frames / Elapsed);
+		const int32 Hitches = Algo::CountIf(FrameTimes, [](float Time) { return Time > 33.4f; });
+		const float Rate = FrameTimes.Num() / Elapsed;
+		UE_LOG(LogPV, Display, TEXT("PVFPS %.1f image[%s] gpu[%s] saccades=%d"), Rate, *Percentiles(FrameTimes), *Percentiles(GpuTimes), Hitches);
 		Report();
 		Elapsed = 0.f;
-		Frames = 0;
 	}
 }
 
@@ -83,18 +87,18 @@ void UPVNetProbe::NextView()
 	Tour->SetActorLocationAndRotation(Eye, (Circuit->GetRoute().At(Here + 220.f) + FVector(0., 0., 35.) - Eye).Rotation());
 }
 
+FString UPVNetProbe::Percentiles(TArray<float>& Values)
+{
+	if (Values.IsEmpty()) { return TEXT("n=0"); }
+	Values.Sort();
+	const auto At = [&](float Q) { return Values[FMath::Min(Values.Num() - 1, int32(Values.Num() * Q))]; };
+	const FString Text = FString::Printf(TEXT("n=%d p50=%.2f p95=%.2f p99=%.2f max=%.2f"), Values.Num(), At(0.5f), At(0.95f), At(0.99f), Values.Last());
+	Values.Reset();
+	return Text;
+}
+
 void UPVNetProbe::Report()
 {
-	const auto Percentiles = [](TArray<float>& Values)
-	{
-		if (Values.IsEmpty()) { return FString(TEXT("n=0")); }
-		Values.Sort();
-		const auto At = [&](float Q) { return Values[FMath::Min(Values.Num() - 1, int32(Values.Num() * Q))]; };
-		const FString Text = FString::Printf(TEXT("n=%d p50=%.2f p95=%.2f p99=%.2f max=%.2f"), Values.Num(), At(0.5f), At(0.95f), At(0.99f), Values.Last());
-		Values.Reset();
-		return Text;
-	};
-
 	int32 Cars = 0, Upright = 0, Resim = 0;
 	float Speed = 0.f;
 	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)

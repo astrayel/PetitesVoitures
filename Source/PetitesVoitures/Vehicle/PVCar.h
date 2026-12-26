@@ -61,6 +61,8 @@ public:
 	const FPVProgress& GetProgress() const { return Progress; }
 	void ResetProgress(double Total) { Progress.Reset(Total); }
 	/** Serveur : repose la voiture sur la trajectoire, à l'arrêt. */
+	/** Tombée du circuit, ou restée trop longtemps à côté : le jeu la remet en piste. */
+	bool IsLost();
 	void Recover();
 
 protected:
@@ -107,6 +109,7 @@ private:
 	bool bModelledWheels = false;
 	FPVAutopilot Autopilot;
 	FPVProgress Progress;
+	double OnTrackAt = 0.;
 	double NextRecover = 0.;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Body;
