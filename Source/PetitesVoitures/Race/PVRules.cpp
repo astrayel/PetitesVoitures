@@ -241,7 +241,7 @@ void UPVDerby::Crash(APVCar& Car, APVCar* Other, const FVector& Impulse, const F
 		return;
 	}
 	const bool bFront = Car.GetActorTransform().InverseTransformPosition(Point).X > 14.;
-	const float Damage = (Shock - CrashThreshold) * (Other ? 0.06f : 0.015f) * (bFront ? 0.35f : 1.f);
+	const float Damage = (Shock - CrashThreshold) * (Other ? 0.035f : 0.01f) * (bFront ? 0.35f : 1.f);
 	Racer->Health = FMath::Max(0.f, Racer->Health - Damage);
 	if (Racer->Health <= 0.f)
 	{

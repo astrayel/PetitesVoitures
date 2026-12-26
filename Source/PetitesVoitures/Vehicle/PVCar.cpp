@@ -271,9 +271,9 @@ void APVCar::Tick(float DeltaTime)
 	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
 	{
 		Progress.Update(Circuit->GetRoute(), GetActorLocation());
-		if (FMath::Abs(Progress.Total - StuckAt) > 60.)
+		if (FVector::Dist(GetActorLocation(), StuckAt) > 60.)
 		{
-			StuckAt = Progress.Total;
+			StuckAt = GetActorLocation();
 			StuckSince = GetWorld()->GetTimeSeconds();
 		}
 	}
@@ -361,19 +361,10 @@ void APVCar::Recover()
 	}
 	NextRecover = Now + 2.;
 	StuckSince = Now;
-	const auto Place = [this](const FVector& Location, const FRotator& Rotation)
-	{
-		SetActorLocationAndRotation(Location + FVector(0., 0., 12.), Rotation, false, nullptr, ETeleportType::ResetPhysics);
-		Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
-		Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
-	};
-	if (const APVRace* Race = GetWorld()->GetGameState<APVRace>(); Race && IsArenaMode(Race->Mode))
-	{
-		Place(GetActorLocation(), FRotator(0., GetActorRotation().Yaw, 0.));
-		return;
-	}
 	const FPVRoute& Route = Circuit->GetRoute();
-	float Here = float(Progress.Total);
+	const APVRace* Race = GetWorld()->GetGameState<APVRace>();
+	// En arène la progression n'est pas suivie : point de la boucle le plus proche.
+	float Here = Race && IsArenaMode(Race->Mode) ? Route.Locate(GetActorLocation(), 0.f, Route.GetLength() * 0.5f) : float(Progress.Total);
 	const auto IsTaken = [&]
 	{
 		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
@@ -386,7 +377,9 @@ void APVCar::Recover()
 	{
 		Here -= 50.f;
 	}
-	Place(Route.At(Here), Route.Direction(Here).Rotation());
+	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
+	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
+	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
 }
 
 void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

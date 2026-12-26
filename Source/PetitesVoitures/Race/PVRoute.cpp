@@ -116,8 +116,19 @@ FPVControls FPVAutopilot::Reach(const FVector& Goal, const FTransform& Car, floa
 	const float Angle = float(FMath::Atan2(Local.Y, Local.X));
 	FPVControls Out;
 	Out.Steer = FMath::Clamp(Angle * 1.8f, -1.f, 1.f);
-	// Cible de côté ou derrière : ralentir pour tourner court.
-	Out.Throttle = FMath::Abs(Angle) > 1.f && Speed > 350.f ? -0.5f : 1.f;
+	const float Distance = float(Local.Size2D());
+	if (Distance < 130.f && FMath::Abs(Angle) > 1.1f)
+	{
+		// Cible à l'intérieur du cercle de braquage : reculer en contre-braquant.
+		Out.Steer = -Out.Steer;
+		Out.Throttle = -0.7f;
+	}
+	else
+	{
+		// D'autant plus lent qu'il faut tourner et que la cible est proche.
+		const float Allowed = FMath::Abs(Angle) < 0.3f ? 1800.f : FMath::Max(220.f, Distance * 1.2f * (1.f - FMath::Abs(Angle) / PI));
+		Out.Throttle = FMath::Clamp((Allowed - Speed) / 80.f, -1.f, 1.f);
+	}
 	Unstick(Out, Car, Speed, Now);
 	return Out;
 }

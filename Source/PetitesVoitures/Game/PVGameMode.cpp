@@ -165,7 +165,7 @@ void APVGameMode::Tick(float DeltaTime)
 			Racer->CompleteLaps(Progress.Laps(Route), *Race);
 		}
 		// Un humain se remet en piste lui-même ; un bot coincé, non.
-		if (!bArena && Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && !bArena && It->GetStuckTime() > StartDelay)
+		if (!bArena && Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && It->GetStuckTime() > StartDelay)
 		{
 			It->Recover();
 		}

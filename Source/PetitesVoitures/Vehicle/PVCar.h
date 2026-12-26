@@ -28,7 +28,7 @@ public:
 
 	/** Serveur : voiture et réglages, avant la fin de l'apparition. */
 	void SetLoadout(const FPVLoadout& Value) { Loadout = Value; }
-	/** Durée sans avancer ni reculer sur le circuit. */
+	/** Durée passée au même endroit. */
 	double GetStuckTime() const { return GetWorld()->GetTimeSeconds() - StuckSince; }
 	const FColor& GetPaint() const { return Paint; }
 	const FPVLoadout& GetLoadout() const { return Loadout; }
@@ -84,7 +84,7 @@ private:
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
 	bool bAutoDrive = false;
-	double StuckAt = 0.;
+	FVector StuckAt = FVector::ZeroVector;
 	double StuckSince = 0.;
 	bool bLookBack = false;
 	int32 CameraView = 0;
