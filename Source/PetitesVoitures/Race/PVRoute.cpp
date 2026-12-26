@@ -113,7 +113,11 @@ static float Aim(float Angle, float Speed)
 FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill)
 {
 	const float Here = float(Progress.Total);
-	const FVector Local = Car.InverseTransformPosition(Route.At(Here + 50.f + Speed * 0.22f));
+	const float Aimed = Here + 50.f + Speed * 0.22f;
+	// Au départ chacun garde son couloir, puis rejoint la trajectoire en 15 m : sinon les deux files se percutent dès le feu vert.
+	const FVector Right = (FVector::UpVector ^ Route.Direction(Here)).GetSafeNormal();
+	const double Lane = ((Car.GetLocation() - Route.At(Here)) | Right) * FMath::GetMappedRangeValueClamped(FVector2D(400., 1500.), FVector2D(1., 0.), Progress.Total);
+	const FVector Local = Car.InverseTransformPosition(Route.At(Aimed) + Right * FMath::Clamp(Lane, -30., 30.));
 
 	// Vitesse admissible du virage le plus serré dans la distance de freinage : v² = adhérence x rayon.
 	const float Grip = FMath::Lerp(450.f, 1000.f, Skill);
