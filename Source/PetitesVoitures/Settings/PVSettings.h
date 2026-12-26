@@ -11,7 +11,7 @@ class UInputMappingContext;
 UENUM()
 enum class EPVCommand : uint8
 {
-	SteerLeft, SteerRight, SteerStick, Accelerate, Brake, Handbrake, UseItem, LookBack, ChangeCamera, Right, Recover, Pause, Count UMETA(Hidden)
+	SteerLeft, SteerRight, SteerStick, Accelerate, Brake, Handbrake, UseItem, LookBack, ChangeCamera, Right, Recover, Pause, Count
 };
 
 struct FPVCommandInfo
@@ -24,7 +24,7 @@ struct FPVCommandInfo
 UENUM()
 enum class EPVUpscaler : uint8 
 {
-	Fsr UMETA(DisplayName = "AMD FSR"), Tsr UMETA(DisplayName = "TSR"), Native UMETA(DisplayName = "Aucune")
+	Fsr, Tsr, Native
 };
 
 /** Tout ce que le joueur règle, dans GameUserSettings.ini. */

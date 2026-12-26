@@ -3,6 +3,12 @@
 #include "Styling/SlateBrush.h"
 #include "Widgets/SCompoundWidget.h"
 
+enum class EPVMode : uint8;
+enum class EPVItem : uint8;
+enum class EPVEffect : uint8;
+enum class EPVFinish : uint8;
+enum class EPVUpscaler : uint8;
+
 /** Charte de l'interface : trois fontes, quatre couleurs, une forme de panneau. */
 namespace PVStyle
 {
@@ -23,8 +29,12 @@ namespace PVStyle
 	FText Time(float Seconds);
 
 	inline FText Str(const FString& Value) { return FText::FromString(Value); }
-	/** Nom affiché d'une valeur d'énumération. */
-	template<typename T> FText NameOf(T Value) { return StaticEnum<T>()->GetDisplayNameTextByValue(int64(Value)); }
+	/** Noms affichés des énumérations. Pas de UMETA(DisplayName) : le jeu empaqueté n'a plus ces métadonnées. */
+	FText NameOf(EPVMode Value);
+	FText NameOf(EPVItem Value);
+	FText NameOf(EPVEffect Value);
+	FText NameOf(EPVFinish Value);
+	FText NameOf(EPVUpscaler Value);
 	TSharedRef<SWidget> Text(TAttribute<FText> Value, const FSlateFontInfo& Font, const TAttribute<FSlateColor>& Colour = FSlateColor(Paper));
 	/** Fond translucide autour d'un contenu. */
 	TSharedRef<SWidget> Card(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(18.f));
