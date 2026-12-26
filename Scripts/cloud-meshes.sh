@@ -1,19 +1,33 @@
 #!/usr/bin/env bash
 # Génère des objets 3D sur un GPU loué, depuis WSL ou Linux. Reprenable : un modèle déjà rapatrié n'est pas refait.
-#   Scripts/cloud-meshes.sh [-p colab|runpod] [-g GPU] [-t heures] [-s Saved/Assets] [-o Saved/Cloud] Nom...
+#   Scripts/cloud-meshes.sh [-p colab|runpod] [-g GPU] [-t heures] [-n machines] [-s Saved/Assets] [-o Saved/Cloud] Nom...
 # colab : uv tool install google-colab-cli --with keyrings.alt, puis « colab usage » pour se connecter.
 # runpod : clé d'API (pods en lecture et écriture) dans ~/.runpod-key ; -t borne la durée du pod, côté RunPod.
+# -n répartit les modèles sur plusieurs machines, dont les journaux vont dans le dossier de sortie.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-provider=colab gpu= hours=3 sources=Saved/Assets output=Saved/Cloud tag=v0.50.0
-while getopts p:g:t:s:o: option; do
-	case $option in p) provider=$OPTARG ;; g) gpu=$OPTARG ;; t) hours=$OPTARG ;; s) sources=$OPTARG ;; o) output=$OPTARG ;; *) exit 2 ;; esac
+provider=colab gpu= hours=3 machines=1 sources=Saved/Assets output=Saved/Cloud tag=v0.50.0
+while getopts p:g:t:n:s:o: option; do
+	case $option in p) provider=$OPTARG ;; g) gpu=$OPTARG ;; t) hours=$OPTARG ;; n) machines=$OPTARG ;; s) sources=$OPTARG ;; o) output=$OPTARG ;; *) exit 2 ;; esac
 done
 shift $((OPTIND - 1))
 todo=()
 for name; do [[ -e $output/props/$name/scene.glb ]] || todo+=("$name"); done
 ((${#todo[@]})) || exit 0
-session=meshes-$(date +%s)
+if ((machines > 1)); then
+	mkdir -p "$output"
+	jobs=()
+	for ((i = 0; i < machines && i < ${#todo[@]}; i++)); do
+		part=()
+		for ((j = i; j < ${#todo[@]}; j += machines)); do part+=("${todo[j]}"); done
+		"$0" -p "$provider" -g "$gpu" -t "$hours" -s "$sources" -o "$output" "${part[@]}" &> "$output/machine$i.log" &
+		jobs+=($!)
+	done
+	failed=0
+	for job in "${jobs[@]}"; do wait "$job" || failed=1; done
+	exit $failed
+fi
+session=meshes-$(date +%s)-$$
 work=$(mktemp -d)
 
 # Chaque fournisseur définit : rent, remote COMMANDE (dans /content), push LOCAL DISTANT, pull DISTANT LOCAL, release.

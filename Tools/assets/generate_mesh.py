@@ -7,8 +7,11 @@ from pathlib import Path
 
 from comfy_client import DEFAULT_SERVER, Graph, run, upload
 
+# Champ horizontal supposé de l'image, en degrés : trop grand, l'objet sort déformé.
+FOV = 49.13
 
-def build_graph(image, prefix, faces, texture, resolution, seed):
+
+def build_graph(image, prefix, faces, texture, resolution, seed, fov=FOV):
     """Même chaîne que le modèle officiel « 3d_pixal3d_trellis2_image_to_model », sans les aperçus."""
     graph = Graph()
     node = graph.node
@@ -22,7 +25,7 @@ def build_graph(image, prefix, faces, texture, resolution, seed):
     mask = node("RemoveBackground", bg_removal_model=remover(), image=source(), resolution=1024)
     subject = node("ImageCropToMask", images=source(), masks=mask(), width=1024, height=1024, pad_factor=1.1, grow_mask=0, background="#000000")
     vision = node("CLIPVisionLoader", clip_name="dino_v3_L_naf_fp32.safetensors")
-    condition = node("Pixal3DConditioning", clip_vision_model=vision(), image=subject(), camera_angle_x=49.13)
+    condition = node("Pixal3DConditioning", clip_vision_model=vision(), image=subject(), camera_angle_x=fov)
     model = node("UNETLoader", unet_name="pixal3d_int8_convrot.safetensors", weight_dtype="default")
     shape_vae = node("VAELoader", vae_name="trellis_2_shape_vae_bf16.safetensors")
     texture_vae = node("VAELoader", vae_name="trellis_2_texture_vae_bf16.safetensors")
@@ -69,11 +72,12 @@ def main():
     parser.add_argument("--faces", type=int, default=20000)
     parser.add_argument("--texture", type=int, default=2048)
     parser.add_argument("--resolution", type=int, default=1024, help="512 : 4 fois plus rapide, formes simples ; 1024 ; 1536 pour les objets détaillés")
+    parser.add_argument("--fov", type=float, default=FOV)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--server", default=DEFAULT_SERVER)
     args = parser.parse_args()
 
-    run(args.server, build_graph(upload(args.server, args.image), f"3d/{args.output.stem}", args.faces, args.texture, args.resolution, args.seed), args.output)
+    run(args.server, build_graph(upload(args.server, args.image), f"3d/{args.output.stem}", args.faces, args.texture, args.resolution, args.seed, args.fov), args.output)
 
 
 if __name__ == "__main__":
