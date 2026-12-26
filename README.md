@@ -36,7 +36,7 @@ Jeu de voitures radiocommandées pour le LAN. Unreal Engine 5.8, C++.
 
 - **Serveur dédié sans build source** : `UnrealEditor-Cmd.exe PetitesVoitures.uproject /Engine/Maps/Entry -server`.
 - **Serveur dédié autonome** (`package.ps1 -Server`) : exige un moteur compilé depuis les sources, celui du launcher ne le permet pas.
-- **Options de partie** : `?Circuit=apartment?Mode=Race?Laps=3?Bots=5`.
+- **Options de partie** : `?Circuit=apartment?Mode=0?Laps=3?Bots=5` (`Mode` : rang dans `EPVMode`).
 - **Rejoindre à la main** : `pv.Lan.Find` puis `pv.Lan.Join 0`, ou `open <ip>` dans la console.
 
 ## Essayer
