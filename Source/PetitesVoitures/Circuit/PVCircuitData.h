@@ -45,6 +45,8 @@ struct FPVCircuitData
 
 	UPROPERTY() FString Name;
 	UPROPERTY() int32 Laps = 3;
+	/** Terrain ouvert pour destruction et drapeau ; la trajectoire en fait le tour. */
+	UPROPERTY() bool Arena = false;
 	/** Points de contrôle de la trajectoire ; le premier est la ligne de départ. */
 	UPROPERTY() TArray<FVector> Route;
 	/** Écart à la trajectoire au-delà duquel la voiture est remise en piste. */

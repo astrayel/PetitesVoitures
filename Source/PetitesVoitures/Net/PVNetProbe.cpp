@@ -109,6 +109,19 @@ void UPVNetProbe::Report()
 			Racer ? Racer->Lap : -1, Racer ? Racer->Rank : 0, Racer ? Racer->BestLap : 0.f, It->GetProgress().Total, It->GetProgress().Offset, It->GetGroundedWheels(),
 			It->GetResimulatedSteps(), It->GetAppliedInputs());
 	}
+	if (const APVRace* Race = GetWorld()->GetGameState<APVRace>())
+	{
+		FString Line = FString::Printf(TEXT("PVRACE t=%.0f phase=%d fin=%.0f rouge=%d bleu=%d"), Race->GetElapsed(), int32(Race->Phase), Race->Deadline, Race->RedScore, Race->BlueScore);
+		for (const APlayerState* Player : Race->PlayerArray)
+		{
+			if (const APVRacer* Racer = Cast<APVRacer>(Player))
+			{
+				Line += FString::Printf(TEXT(" | %s r%d t%d %s%s h%.0f p%d o%d %.1f"), *Racer->GetPlayerName(), Racer->Rank, Racer->Lap, Racer->bOut ? TEXT("SORTI ") : TEXT(""),
+					Racer->Team ? TEXT("B") : TEXT("R"), Racer->Health, Racer->Points, int32(Racer->Item), Racer->FinishTime);
+			}
+		}
+		UE_LOG(LogPV, Display, TEXT("%s"), *Line);
+	}
 	// Même somme sur toutes les machines quand les objets sont au même endroit et dans le même état.
 	int32 Props = 0, Broken = 0;
 	FVector Sum = FVector::ZeroVector;

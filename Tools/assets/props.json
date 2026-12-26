@@ -73,5 +73,7 @@
 	"Double_Bed": {"prompt": "a double bed with an oak frame, tall legs, an oak headboard, white linen duvet and two grey pillows", "faces": 12000},
 	"Teddy_Bear": {"prompt": "a sitting brown teddy bear plush toy with a red bow tie", "faces": 6000},
 	"Toy_Robot": {"prompt": "a vintage tin toy robot standing, painted red and blue with a chrome antenna", "faces": 8000},
-	"Slipper": {"prompt": "a single grey felt house slipper", "faces": 3000, "texture": 1024}
+	"Slipper": {"prompt": "a single grey felt house slipper", "faces": 3000, "texture": 1024},
+	"Gift_Box": {"prompt": "a small cube-shaped gift box in glossy orange paper with a wide white ribbon and a bow", "faces": 5000, "texture": 1024},
+	"Firework_Rocket": {"prompt": "a short fat firework rocket toy lying horizontally, red cardboard tube with white stars, yellow cone nose, small wooden stick", "faces": 5000, "texture": 1024}
 }

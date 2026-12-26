@@ -22,6 +22,11 @@ private:
 	/** Voiture suivie par la caméra : la sienne, ou celle qu'on regarde en spectateur. */
 	const APVCar* Car() const;
 	const APVRacer* Racer() const;
+	/** Le joueur devant l'écran, même s'il regarde un autre. */
+	const APVRacer* Self() const;
+	/** Ligne propre au mode : élimination à venir, état, score. */
+	FText Status() const;
+	bool ShowResults() const;
 	TArray<const APVRacer*> Ranking() const;
 	TSharedRef<SWidget> RankingLine(int32 Index);
 	FText Centre() const;

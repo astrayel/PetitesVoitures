@@ -14,6 +14,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Game/PVGameMode.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
@@ -26,6 +27,7 @@
 #include "Physics/NetworkPhysicsComponent.h"
 #include "Race/PVBot.h"
 #include "Race/PVRace.h"
+#include "Race/PVRules.h"
 #include "Settings/PVSettings.h"
 #include "UI/PVHud.h"
 #include "UObject/ConstructorHelpers.h"
@@ -112,6 +114,7 @@ void APVCar::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimePr
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APVCar, Loadout);
+	DOREPLIFETIME(APVCar, Effect);
 }
 
 void APVCar::Dress()
@@ -121,8 +124,8 @@ void APVCar::Dress()
 	{
 		return;
 	}
-	Chassis = Loadout.Tune(Data.Chassis);
-	PendingChassis = MakeShared<FPVChassis>(Chassis);
+	Stock = Loadout.Tune(Data.Chassis);
+	UpdateChassis();
 	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
 
 	const auto Fit = [](UStaticMeshComponent* Component, FName Name, auto Scale)
@@ -169,8 +172,58 @@ void APVCar::Dress()
 	{
 		Colour(Component, Loadout.Rim.A ? Loadout.Rim : FColor(235, 235, 230));
 	}
-	Glow->SetVisibility(Loadout.Glow.A > 0);
-	Glow->SetLightColor(Loadout.Glow);
+}
+
+void APVCar::UpdateChassis()
+{
+	Chassis = Stock;
+	FPVLoadout::Apply(Effect, Chassis);
+	PendingChassis = MakeShared<FPVChassis>(Chassis);
+	// L'éclairage sous la voiture annonce l'effet ; sinon, néon choisi par le joueur.
+	static const FColor Lights[] = { FColor(0, 0, 0, 0), FColor(255, 110, 10), FColor(60, 255, 60), FColor(40, 200, 255), FColor(120, 70, 20), FColor(255, 220, 30), FColor(255, 40, 220), FColor(110, 130, 255) };
+	const FColor Light = Effect == EPVEffect::None ? Loadout.Glow : Lights[int32(Effect)];
+	Glow->SetVisibility(Light.A > 0);
+	Glow->SetLightColor(Light);
+}
+
+void APVCar::Affect(EPVEffect Value, float Seconds)
+{
+	if (Effect == EPVEffect::Shield && Value > EPVEffect::Shield)
+	{
+		return;
+	}
+	EffectEnd = GetWorld()->GetTimeSeconds() + Seconds;
+	if (Effect != Value)
+	{
+		Effect = Value;
+		UpdateChassis();
+		ForceNetUpdate();
+	}
+}
+
+void APVCar::Knock(const FVector& Velocity, float Spin)
+{
+	if (Effect != EPVEffect::Shield)
+	{
+		Body->AddImpulse(Velocity, NAME_None, true);
+		Body->AddAngularImpulseInRadians(GetActorForwardVector() * Spin, NAME_None, true);
+	}
+}
+
+void APVCar::OnHit(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*, FVector Impulse, const FHitResult& Hit)
+{
+	if (APVGameMode* Mode = GetWorld()->GetAuthGameMode<APVGameMode>())
+	{
+		Mode->GetRules().Crash(*this, Cast<APVCar>(Other), Impulse, Hit.ImpactPoint);
+	}
+}
+
+void APVCar::ServerUseItem_Implementation()
+{
+	if (APVGameMode* Mode = GetWorld()->GetAuthGameMode<APVGameMode>())
+	{
+		Mode->GetRules().UseItem(*this);
+	}
 }
 
 void APVCar::PostInitializeComponents()
@@ -179,6 +232,12 @@ void APVCar::PostInitializeComponents()
 	if (!GetWorld()->IsGameWorld())
 	{
 		return;
+	}
+
+	if (HasAuthority())
+	{
+		Body->SetNotifyRigidBodyCollision(true);
+		Body->OnComponentHit.AddDynamic(this, &APVCar::OnHit);
 	}
 
 	// Avant BeginPlay : UNetworkPhysicsComponent y fige ses données côté thread physique.
@@ -212,11 +271,16 @@ void APVCar::Tick(float DeltaTime)
 	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
 	{
 		Progress.Update(Circuit->GetRoute(), GetActorLocation());
-		if (FMath::Abs(Progress.Total - StuckAt) > 60.)
+		if (FVector::Dist(GetActorLocation(), StuckAt) > 60.)
 		{
-			StuckAt = Progress.Total;
+			StuckAt = GetActorLocation();
 			StuckSince = GetWorld()->GetTimeSeconds();
 		}
+	}
+	if (HasAuthority() && Effect != EPVEffect::None && GetWorld()->GetTimeSeconds() > EffectEnd)
+	{
+		Effect = EPVEffect::None;
+		UpdateChassis();
 	}
 	if (Sim)
 	{
@@ -264,12 +328,17 @@ FPVControls APVCar::ReadControls()
 {
 	const UWorld* World = GetWorld();
 	const APVRace* Race = World->GetGameState<APVRace>();
-	if (!Race || !Race->IsRunning())
+	const APVRacer* Racer = GetPlayerState<APVRacer>();
+	if (!Race || !Race->IsRunning() || Racer && Racer->bOut)
 	{
 		return FPVControls();
 	}
 	const APVBot* Bot = GetController<APVBot>();
 	const APVCircuit* Circuit = APVCircuit::Get(World);
+	if (Bot && Bot->Goal)
+	{
+		return Autopilot.Reach(*Bot->Goal, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds());
+	}
 	if ((Bot || bAutoDrive) && Circuit && Circuit->GetRoute().IsValid())
 	{
 		return Autopilot.Drive(Circuit->GetRoute(), Progress, GetActorTransform(), GetVelocity().Size(), World->GetTimeSeconds(), Bot ? Bot->Skill : 0.7f);
@@ -293,7 +362,9 @@ void APVCar::Recover()
 	NextRecover = Now + 2.;
 	StuckSince = Now;
 	const FPVRoute& Route = Circuit->GetRoute();
-	float Here = float(Progress.Total);
+	const APVRace* Race = GetWorld()->GetGameState<APVRace>();
+	// En arène la progression n'est pas suivie : point de la boucle le plus proche.
+	float Here = Race && IsArenaMode(Race->Mode) ? Route.Locate(GetActorLocation(), 0.f, Route.GetLength() * 0.5f) : float(Progress.Total);
 	const auto IsTaken = [&]
 	{
 		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
@@ -360,7 +431,8 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Add(TEXT("Handbrake"), Button, { { ECommand::Handbrake, false } }, true, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
 	Add(TEXT("Right"), Button, { { ECommand::Right, false } }, true, [this](const FInputActionValue& Value) { Controls.bRight = Value.Get<bool>(); });
 	Add(TEXT("LookBack"), Button, { { ECommand::LookBack, false } }, true, [this](const FInputActionValue& Value) { bLookBack = Value.Get<bool>(); PlaceCamera(); });
-	Add(TEXT("ChangeCamera"), Button, { { ECommand::ChangeCamera, false } }, false, [this](const FInputActionValue&) { ++CameraView; PlaceCamera(); });
+	Add(TEXT("ChangeCamera"), Button, { { ECommand::ChangeCamera, false } }, false, [this](const FInputActionValue&) { NextCamera(); });
+	Add(TEXT("UseItem"), Button, { { ECommand::UseItem, false } }, false, [this](const FInputActionValue&) { ServerUseItem(); });
 	Add(TEXT("Recover"), Button, { { ECommand::Recover, false } }, false, [this](const FInputActionValue&) { ServerRecover(); });
 	Add(TEXT("Pause"), Button, { { ECommand::Pause, false } }, false, [this](const FInputActionValue&)
 	{

@@ -21,13 +21,12 @@
 
 namespace
 {
+	using PVStyle::NameOf;
 	using PVStyle::Str;
 	FText Percent(int32 Tenths) { return Str(FString::Printf(TEXT("%d %%"), Tenths * 10)); }
 	FText Signed(int32 Value) { return Str(Value > 0 ? FString::Printf(TEXT("+%d"), Value) : FString::FromInt(Value)); }
 	int32 Wrap(int32 Value, int32 Count) { return Count > 0 ? ((Value % Count) + Count) % Count : 0; }
 
-	template <typename T>
-	FText NameOf(T Value) { return StaticEnum<T>()->GetDisplayNameTextByValue(int64(Value)); }
 
 	/** Teintes proposées : transparent (origine ou éteint), neutres, puis tour du cercle chromatique. */
 	const TArray<FColor>& Palette()
@@ -204,18 +203,27 @@ void SPVMenu::RaceScreen()
 	Begin(bHost ? TEXT("HÉBERGER") : TEXT("COURSE"));
 	const auto Select = [this](int32 Way)
 	{
-		CircuitIndex = Wrap(CircuitIndex + Way, Circuits.Num());
-		Circuit = FPVCircuitData();
-		if (Circuits.Num())
+		// Passe les circuits que le mode ne sait pas utiliser.
+		for (int32 Try = 0; Try <= Circuits.Num() && Circuits.Num(); ++Try)
 		{
+			CircuitIndex = Wrap(CircuitIndex + (Try ? (Way ? Way : 1) : Way), Circuits.Num());
+			Circuit = FPVCircuitData();
 			PVData::Load(TEXT("Circuits"), Circuits[CircuitIndex], Circuit);
+			if (Circuit.Arena == IsArenaMode(EPVMode(Mode)))
+			{
+				return;
+			}
 		}
 	};
 	Select(0);
 	Laps = Circuit.Laps;
-	Choice(TEXT("Mode"), [this] { return NameOf(EPVMode(Mode)); }, [this](int32 Way) { Mode = Wrap(Mode + Way, int32(EPVMode::Count)); });
+	Choice(TEXT("Mode"), [this] { return NameOf(EPVMode(Mode)); }, [this, Select](int32 Way)
+	{
+		Mode = Wrap(Mode + Way, int32(EPVMode::Count));
+		Select(0);
+	});
 	Choice(TEXT("Circuit"), [this] { return Str(Circuit.Name); }, Select);
-	Number(TEXT("Tours"), [this] { return Laps; }, [this](int32 Value) { Laps = Value; }, 1, 20);
+	Number(TEXT("Tours, ou drapeaux à prendre"), [this] { return Laps; }, [this](int32 Value) { Laps = Value; }, 1, 20);
 	Number(TEXT("Adversaires"), [this] { return Bots; }, [this](int32 Value) { Bots = Value; }, 0, 11);
 	Row(INVTEXT("C'est parti"), FSimpleDelegate::CreateSP(this, &SPVMenu::Start), true);
 	Side(

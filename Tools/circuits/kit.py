@@ -11,8 +11,8 @@ def xyz(x, y, z=0.0):
 
 
 class Circuit:
-    def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300):
-        self.data = {"name": name, "laps": laps, "maxOffset": max_offset, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
+    def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300, arena=False):
+        self.data = {"name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
                      "route": [], "pieces": [], "lamps": []}
 
     def route(self, *points):
@@ -74,6 +74,12 @@ class Circuit:
         """Plan incliné qui monte dans la direction yaw ; (x, y) est son milieu."""
         angle = math.degrees(math.asin(height / length))
         self.add("Box", (x, y, height / 2 - 2), (length, width, 2), material, yaw=yaw, pitch=angle)
+        # Rempli dessous : une voiture ne doit pas se coincer sous le plan.
+        turn, steps = math.radians(yaw), 5
+        for i in range(1, steps):
+            along = length * ((i + 0.5) / steps - 0.5)
+            self.add("Box", (x + along * math.cos(turn), y + along * math.sin(turn), 0),
+                     (length / steps, width - 1, max(0.5, height * i / steps - 2)), material, yaw=yaw)
 
     def lamp(self, x, y, z, lumens=2500, kelvin=2900, radius=700):
         self.data["lamps"].append({"at": xyz(x, y, z), "lumens": lumens, "kelvin": kelvin, "radius": radius})

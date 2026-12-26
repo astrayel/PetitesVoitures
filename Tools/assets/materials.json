@@ -18,6 +18,8 @@
 	"Plaster_Blue": {"polyhaven": "white_stucco", "size": 200, "tint": [0.2, 0.36, 0.5], "paint": 0.85},
 	"Painted_White": {"polyhaven": "white_maple_veneer", "size": 150, "tint": [0.83, 0.82, 0.78], "paint": 0.95},
 	"Painted_Red": {"polyhaven": "white_maple_veneer", "size": 150, "tint": [0.6, 0.04, 0.03], "paint": 0.95},
+	"Team_Blue": {"polyhaven": "white_maple_veneer", "size": 150, "tint": [0.03, 0.12, 0.6], "paint": 0.95},
+	"Oil": {"polyhaven": "marble_01", "size": 150, "tint": [0.01, 0.009, 0.012], "paint": 1.0},
 	"Concrete": {"polyhaven": "concrete_floor_02", "size": 250},
 	"Cardboard": {"polyhaven": "plywood", "size": 90, "tint": [0.8, 0.7, 0.55]},
 	"Ceiling": {"polyhaven": "white_stucco", "size": 200, "tint": [0.85, 0.85, 0.83], "paint": 0.85}

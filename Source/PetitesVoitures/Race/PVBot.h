@@ -13,4 +13,7 @@ public:
 	APVBot() { bWantsPlayerState = true; }
 
 	float Skill = 0.7f;
+	/** Point à rejoindre en ligne droite, dans les modes d'arène. */
+	TOptional<FVector> Goal;
+	double UseItemAt = 0.;
 };
