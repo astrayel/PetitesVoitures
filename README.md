@@ -4,22 +4,46 @@ Jeu de voitures radiocommandées pour le LAN. Unreal Engine 5.8, C++.
 
 | Dossier | Contenu |
 |---|---|
-| `Source/PetitesVoitures/Vehicle` | Modèle de véhicule (fonction pure), simulation sur le thread physique, pawn |
-| `Source/PetitesVoitures/Net` | Découverte LAN, sonde de mesure réseau |
-| `Source/PetitesVoitures/Game` | Mode de jeu et arène du prototype |
-| `Scripts` | Compilation et essais |
+| `Source/PetitesVoitures/Vehicle` | Modèle de véhicule (fonction pure), simulation sur le thread physique, pawn, personnalisation |
+| `Source/PetitesVoitures/Circuit` | Construction d'un circuit depuis sa fiche, objets destructibles |
+| `Source/PetitesVoitures/Race` | Course, règles des modes, objets à ramasser, bots, films |
+| `Source/PetitesVoitures/Game` | Modes de jeu Unreal, joueur, caméras de réalisation |
+| `Source/PetitesVoitures/Net` | Découverte LAN, diffusion, sonde de mesure réseau |
+| `Source/PetitesVoitures/UI` | Menus et affichage de course (Slate) |
+| `Tools/circuits`, `Tools/cars` | Fiches JSON et maillages des circuits et des voitures |
+| `Tools/assets` | Téléchargement ou génération des objets, matériaux et sons, puis import |
+| `Scripts` | Compilation, production, essais, paquet |
 
-## Compiler et essayer
+`Content/Circuits` et `Content/Cars` sont écrits par `Tools/circuits/build.py` et `Tools/cars/cars.py` : modifier les scripts, pas les JSON.
+
+## Installer
 
 ```powershell
+.\Scripts\setup-fsr.ps1        # module AMD FSR
+.\Scripts\setup-assets.ps1     # ComfyUI et ses modèles, pour générer
+.\Scripts\generate-assets.ps1  # télécharge et génère ce qui manque (plusieurs heures, reprenable)
 .\Scripts\build.ps1
-.\Scripts\play.ps1          # héberge et conduit ; -Join sur un autre PC pour rejoindre
-.\Scripts\net-test.ps1 -Clients 4 -LagMs 50 -LossPct 2
+.\Scripts\import-assets.ps1    # prépare dans Blender puis importe dans /Game
 ```
 
-`net-test.ps1` lance un serveur dédié et des clients automatiques, puis affiche les lignes `PVNET` de chaque journal.
+## Jouer
+
+```powershell
+.\Scripts\play.ps1             # héberge et conduit ; -Join sur un autre PC pour rejoindre
+.\Scripts\broadcast.ps1        # donne l'adresse web où regarder la course
+.\Scripts\package.ps1          # jeu autonome, sans les circuits privés (-Private pour les garder)
+```
 
 - **Serveur dédié sans build source** : `UnrealEditor-Cmd.exe PetitesVoitures.uproject /Engine/Maps/Entry -server`.
-- **Serveur dédié autonome** (cible `PetitesVoituresServer`) : exige un moteur compilé depuis les sources, le moteur du launcher ne le permet pas.
-- **Rejoindre** : `pv.Lan.Find` puis `pv.Lan.Join 0`, ou `open <ip>` dans la console.
-- **Commandes** : flèches ou manette, espace pour le frein à main, R pour se retourner.
+- **Serveur dédié autonome** (`package.ps1 -Server`) : exige un moteur compilé depuis les sources, celui du launcher ne le permet pas.
+- **Options de partie** : `?Circuit=apartment?Mode=Race?Laps=3?Bots=5`.
+- **Rejoindre à la main** : `pv.Lan.Find` puis `pv.Lan.Join 0`, ou `open <ip>` dans la console.
+
+## Essayer
+
+```powershell
+.\Scripts\unit-test.ps1
+.\Scripts\net-test.ps1 -Clients 4 -LagMs 50 -LossPct 2  # serveur dédié et clients automatiques, lignes PVNET
+.\Scripts\bot-test.ps1 -Circuits '*'                    # les bots bouclent-ils chaque circuit ?
+.\Scripts\render.ps1 -Circuit apartment                 # planche d'images dans Saved\tour.jpg
+```
