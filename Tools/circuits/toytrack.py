@@ -222,7 +222,7 @@ def garden():
 
 def neon():
     c = Circuit("Nuit fluo", laps=3, sun=(-30, 70), sun_lux=0.01, max_offset=120, night=0.25, exposure=-1.2)
-    low, high = build(c, [("s", 420), ("o", 95, 100), ("s", 130), ("o", 95, 100), ("s", None), ("t", 90, 230), ("s", 400, 70), ("t", 90, 210, 40), ("s", 380, 30), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
+    low, high = build(c, [("s", 420), ("o", 95, 100), ("s", 330), ("o", 95, 100), ("s", None), ("t", 90, 230), ("s", 400, 70), ("t", 90, 210, 40), ("s", 380, 30), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
                           ("t", 90, 200), ("s", None), ("t", 90, 230)], colors=("Plastic_Black",), rim="Neon_Cyan", posts="Neon_Pink")
     x0, y0, x1, y1 = low[0] - 260, low[1] - 260, high[0] + 260, high[1] + 260
     c.room(x0, y0, x1, y1, 420, "Museum_Blue", "Plastic_Black", ceiling="Plastic_Black", skirting="Neon_Pink")
@@ -241,7 +241,7 @@ def neon():
 
 def gym():
     c = Circuit("Le gymnase", laps=3, sun=(-32, 70), sun_lux=9000, max_offset=120, ambience="amb_hall")
-    low, high = build(c, [("s", 500), ("o", 100, 100), ("s", 180), ("o", 100, 100), ("s", 180), ("o", 100, 100), ("s", None), ("t", 90, 320), ("s", 500, 160), ("t", 90, 300, 40), ("s", 420), ("j", 150, 40), ("s", 300, -60),
+    low, high = build(c, [("s", 500), ("o", 100, 100), ("s", 340), ("o", 100, 100), ("s", 340), ("o", 100, 100), ("s", None), ("t", 90, 320), ("s", 500, 160), ("t", 90, 300, 40), ("s", 420), ("j", 150, 40), ("s", 300, -60),
                           ("t", -90, 240, -40), ("t", 180, 240, -40), ("s", 300), ("t", -90, 260), ("s", 300), ("t", 90, 300), ("s", None), ("t", 90, 300)], colors=("Plastic_Yellow", "Plastic_Orange"), rim="Plastic_Purple", posts="Plastic_White")
     x0, y0, x1, y1 = low[0] - 420, low[1] - 420, high[0] + 420, high[1] + 420
     c.room(x0, y0, x1, y1, 900, "Block_Wall", "Oak_Floor", ceiling="Corrugated", openings={"S": [(at, 340, 380, 720) for at in np.arange(300, x1 - x0 - 200, 460)]})

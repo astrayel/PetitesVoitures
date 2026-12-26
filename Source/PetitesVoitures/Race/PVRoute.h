@@ -14,6 +14,8 @@ struct FPVRoute
 	FVector Direction(float Distance) const;
 	/** Distance du point le plus proche, cherchée seulement à +/- Window de Hint : deux tronçons voisins ne se confondent pas. */
 	float Locate(const FVector& Location, float Hint, float Window) const;
+	/** Recule jusqu'à un endroit à plat d'où reprendre avec assez d'élan pour la pente qui suit. */
+	float Restart(float Distance) const;
 	/** Écart signé le plus court de From à To le long de la boucle. */
 	float Delta(float From, float To) const;
 

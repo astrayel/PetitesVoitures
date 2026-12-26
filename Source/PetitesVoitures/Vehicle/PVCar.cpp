@@ -459,9 +459,10 @@ void APVCar::Recover()
 		}
 		return false;
 	};
+	Here = Route.Restart(Here);
 	for (int32 Try = 0; Try < 12 && IsTaken(); ++Try)
 	{
-		Here -= 50.f;
+		Here = Route.Restart(Here - 50.f);
 	}
 	StuckSince = Now;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
