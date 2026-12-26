@@ -81,6 +81,7 @@ def textures(name, material):
 
 def shell(name, length, source, nose_right):
     item = prepare.merge(source)
+    prepare.level(item)
     points = [v.co for v in item.data.vertices]
     yaw = prepare.square_up(points[::max(1, len(points) // 2000)])
     item.data.transform(Matrix.Rotation(yaw, 4, "Z"))

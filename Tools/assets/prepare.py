@@ -44,6 +44,23 @@ def square_up(points):
     return min((math.radians(a / 2) for a in range(-90, 90)), key=lambda a: area(a) * (1 + 0.02 * abs(a)))
 
 
+def level(item):
+    """Repose sur le sol un objet reconstruit penché : la plus large face d'appui de son enveloppe convexe, à moins de 45° de l'horizontale."""
+    hull = bmesh.new()
+    hull.from_mesh(item.data)
+    bmesh.ops.convex_hull(hull, input=hull.verts, use_existing_faces=False)
+    hull.verts.index_update()
+    flat = [(face.normal.copy(), face.calc_area()) for face in hull.faces if face.normal.z < -0.7]
+    hull.free()
+    flat = [(normal, area) for normal, area in flat if area > 0]
+    if flat:
+        normals, areas = np.array([n for n, _ in flat]), np.array([a for _, a in flat])
+        close = normals @ normals.T > math.cos(math.radians(5))
+        best = (close @ areas).argmax()
+        down = Vector((normals[close[best]] * areas[close[best], None]).sum(0)).normalized()
+        item.data.transform(down.rotation_difference(Vector((0, 0, -1))).to_matrix().to_4x4())
+
+
 def merge(source, keep=""):
     """Charge une source et la fond en un seul objet, transformations appliquées."""
     load(source)
@@ -158,6 +175,8 @@ def prepare(name, prop, source):
     for slot in item.material_slots:
         if slot.material and slot.material.name in cut:
             slot.material.name = f"Cut_{cut[slot.material.name]}"
+    if "prompt" in prop:
+        level(item)
     vertices = item.data.vertices
     turn = math.radians(90 + prop.get("turn", 0))
     if "prompt" in prop:
