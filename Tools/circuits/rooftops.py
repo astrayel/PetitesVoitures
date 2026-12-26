@@ -10,10 +10,13 @@ from suburb import scatter
 
 CITIES = {
     "ny": dict(walls=["Facade_NY_Brick", "Facade_NY_Office", "Facade_NY_Brick"], roofs=["Roof_Felt", "Gravel", "Concrete"], far=["Facade_NY_Office", "Facade_Glass", "Facade_NY_Brick"], ledge="Brick_Brown",
+               clad=[dict(middle=["B4_Facade_A"], crown="B4_TopFloor_A", corner="B4_Facade_Corner"), dict(middle=["B1_Facade_A", "B1_Facade_C"], corner="B1_Corner_B"), dict(middle=["B3_Facade_C", "B3_Facade_B_Middle"], corner="B3_Facade_B_Corner")],
                props=[("Water_Tower", 560, 0), ("Roof_Fan", 130, 0), ("Roof_Turbine", 90, 0), ("Aircon", 80, 0), ("Satellite_Dish", 150, 0), ("Pigeon", 26, 0.3), ("Deck_Chair", 85, 0), ("Crate_Wood", 50, 3), ("Bbq", 100, 0), ("Trash_Bag", 48, 1), ("Garden_Chair", 82, 2)]),
     "hk": dict(walls=["Facade_HK", "Facade_HK", "Render_Pink", "Render_Green"], roofs=["Concrete", "Roof_Green", "Tiles_Blue", "Concrete"], far=["Facade_HK", "Facade_Glass", "Facade_HK"], ledge="Render_Green",
+               clad=[dict(middle=["B2_Balcony_A", "B2_Facade_B"]), dict(middle=["B2_Facade_A", "B2_Balcony_B"]), dict(middle=["B5_Facade_A"])],
                props=[("Aircon", 80, 0), ("Laundry_Rack", 110, 2), ("Bird_Cage", 48, 0.6), ("Satellite_Dish", 140, 0), ("Clay_Pot", 30, 0.8), ("Lucky_Cat", 40, 1), ("Food_Stall", 220, 0), ("Gas_Tank", 60, 0), ("Crate_Plastic", 30, 1), ("Stool", 46, 1.5), ("Cat", 34, 0), ("Potted_Plant", 100, 0), ("Tea_Set", 22, 0.5)]),
     "kl": dict(walls=["Facade_KL", "Facade_KL_Tower", "Facade_KL"], roofs=["Terrazzo", "Pavers", "Concrete"], far=["Facade_KL_Tower", "Facade_Glass", "Facade_KL_Tower"], ledge="Render_Cream",
+               clad=[dict(middle=["B5_Facade_A"]), dict(middle=["B2_Facade_C", "B2_Balcony_A"]), dict(middle=["B5_SkyscraperFacade_B"])],
                props=[("Palm", 280, 0), ("Durian", 50, 0), ("Aircon", 80, 0), ("Deck_Chair", 85, 0), ("Potted_Tree", 220, 0), ("Rat", 8, 0.3), ("Roof_Turbine", 90, 0), ("Crate_Plastic_2", 30, 1), ("Food_Stall", 220, 0), ("Watering_Can", 34, 0.6), ("Planter_Long", 45, 0), ("Fern", 90, 0)]),
 }
 NIGHT_SIGNS = ["Sign_Noodle", "Sign_Dragon", "Sign_Fish", "Sign_Tea"]
@@ -65,6 +68,7 @@ def roofs(name, ident, city, plots, route, seed, night=False, bridge="Planks", *
 
     for k, (x0, y0, x1, y1, h) in enumerate(plots):
         c.box(x0, y0, x1, y1, h - 2600, h - 12, style["walls"][k % len(style["walls"])])
+        c.clad(x0, y0, x1, y1, h - 12, 8, **style["clad"][k % len(style["clad"])])
         c.box(x0 - 6, y0 - 6, x1 + 6, y1 + 6, h - 12, h, style["roofs"][k % len(style["roofs"])])
         # Acrotère ouvert au passage de la piste.
         for start, end in (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))):
@@ -126,6 +130,8 @@ def roofs(name, ident, city, plots, route, seed, night=False, bridge="Planks", *
             if any(x0 - w / 2 - 200 < x < x1 + w / 2 + 200 and y0 - d / 2 - 200 < y < y1 + d / 2 + 200 for x0, y0, x1, y1, _ in plots):
                 continue
             c.block(x - w / 2, y - d / 2, x + w / 2, y + d / 2, tall, looks[(k + ring) % len(looks)], z=base)
+            if ring == 0 and not night:
+                c.clad(x - w / 2, y - d / 2, x + w / 2, y + d / 2, base + tall, int(tall / 300) - 1, **style["clad"][k % 3])
     if city == "kl":
         for side in (-1, 1):
             x, y = middle + np.array([side * 900, -9500])

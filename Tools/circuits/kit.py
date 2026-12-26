@@ -221,6 +221,31 @@ class Circuit:
         self.box(x0, y0, x1, y1, z, z + height, facade)
         self.box(x0 - 8, y0 - 8, x1 + 8, y1 + 8, z + height, z + height + parapet, roof)
 
+    def clad(self, x0, y0, x1, y1, top, floors, middle, crown=None, corner=None):
+        """Habille un immeuble de modules de façade ajustés à sa largeur, du haut vers le bas ; `middle` : modules alternés par étage."""
+        for yaw, long, x, y in ((-90, x1 - x0, (x0 + x1) / 2, y0), (90, x1 - x0, (x0 + x1) / 2, y1), (180, y1 - y0, x0, (y0 + y1) / 2), (0, y1 - y0, x1, (y0 + y1) / 2)):
+            out = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+            def row(name, z, levels, step):
+                wide, deep, tall = SIZES[name]
+                many = max(1, round(long / wide))
+                each = long / many
+                # Première cellule à gauche, dans le repère du module (façade vers son +Y).
+                shift = (many - 1) * each / 2
+                self.add(name, (x + out[0] * deep / 2 - out[1] * shift, y + out[1] * deep / 2 + out[0] * shift, z), (each, deep, tall),
+                         yaw=yaw - 90, count=(many, 1, levels), step=(each, 0, step), solid=False)
+
+            high = top
+            if crown:
+                high -= SIZES[crown][2]
+                row(crown, high, 1, 0)
+            for i, name in enumerate(middle):
+                row(name, high - 300 * (i + 1), -(-(floors - i) // len(middle)), -300 * len(middle))
+        if corner:
+            for x in (x0, x1):
+                for y in (y0, y1):
+                    self.add(corner, (x, y, top - 300), count=(1, 1, floors + 1), step=(0, 0, -300), solid=False)
+
     def room(self, x0, y0, x1, y1, height, wall, floor, ceiling="Ceiling", openings=None, **options):
         """Pièce rectangulaire. openings : murs "S", "N", "O", "E" -> percements, voir wall()."""
         openings = openings or {}
