@@ -49,6 +49,7 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
         c.add("Metal_Bin", (x + 90, y, 0), 70, mass=2)
     for i in range(8):
         c.add("Manhole", (400 + i * 760, -60 + 4000 * (i % 2), 4.5), 1.5, solid=False)
+    c.forest(-1900, -1900, 7900, 5900, 48, seed, leaves)
     return c, pick
 
 

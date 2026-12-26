@@ -42,17 +42,17 @@ def town(x1=2850, y1=2000):
 
     taken = []
 
-    def put(name, x, y, yaw=0.0, mass=0.0, gap=8.0, clear=100.0, scale=SCALE):
+    def put(name, x, y, yaw=0.0, mass=0.0, gap=8.0, clear=100.0, base=2):
         """Pose un élément de la ville s'il laisse la rue et ses voisins libres ; les rues suivent les axes, un rectangle droit suffit."""
         prop = f"Town_{name}"
-        wide, deep, tall = (v * scale for v in SIZES[prop])
+        wide, deep, tall = (v * SCALE for v in SIZES[prop])
         # La façade du modèle regarde +Y : au lacet 0 d'un objet du jeu, sa largeur est donc selon Y.
         hx, hy = (deep / 2, wide / 2) if round(yaw / 90) % 2 == 0 else (wide / 2, deep / 2)
         near = (abs(path[:, 0] - x) < hx + clear) & (abs(path[:, 1] - y) < hy + clear)
         if near.any() or not (20 + hx < x < x1 - 20 - hx and 20 + hy < y < y1 - 20 - hy) or any(abs(x - u) < hx + a + gap and abs(y - v) < hy + b + gap for u, v, a, b in taken):
             return False
         taken.append((x, y, hx, hy))
-        c.add(prop, (x, y, 2), tall, yaw=yaw, mass=mass)
+        c.add(prop, (x, y, base), tall, yaw=yaw, mass=mass)
         return True
 
     put("Gas_Station", 1370, 1500, 0)
@@ -71,7 +71,7 @@ def town(x1=2850, y1=2000):
         for side in (-1, 1):
             a = math.radians(turn + 90 * side)
             name, mass = kinds[0]
-            if put(name, here[0] + 103 * math.cos(a), here[1] + 103 * math.sin(a), turn - 90 * side, mass, gap=2, clear=88):
+            if put(name, here[0] + 103 * math.cos(a), here[1] + 103 * math.sin(a), turn - 90 * side, mass, gap=2, clear=88, base=5.5):
                 kinds.append(kinds.pop(0))
     kinds, left = list(GREEN), 90
     for _ in range(4000):

@@ -59,10 +59,10 @@ c.add("Picture_2", (700, 880, 145), yaw=-90)
 c.add("Picture_3", (560, 880, 150), yaw=-90)
 c.ramp(300, 330, 70, 60, 9, "Oak")
 for i in range(6):
-    c.add("Wooden_Block", (560 + i * 11, 250, 0), 9, yaw=i * 17, mass=0.12)
+    c.add(f"Play_Toy18Cube0{i % 6 + 1}", (560 + i * 11, 250, 0), 9, yaw=i * 17, mass=0.12)
 for level in range(3):
     for i in range(3 - level):
-        c.add("Wooden_Block", (600 + (i + level / 2) * 10, 262, 9 * level), 9, mass=0.12)
+        c.add(f"Play_Toy18Cube0{i % 6 + 1}", (600 + (i + level / 2) * 10, 262, 9 * level), 9, mass=0.12)
 
 # --- Cuisine : meubles bas le long du mur sud, table à contourner
 c.add("Stove", (1240, 42, 0), 90, yaw=90)
@@ -86,7 +86,7 @@ c.add("Broom", (1580, 180, 0), yaw=180)
 c.add("Wall_Clock", (1300, 592, 180), yaw=-90)
 for i in range(4):
     c.add("Tin_Can", (1130 + i * 9, 150 + (i % 2) * 9, 0), 11, mass=0.2)
-    c.add("Cereal_Box", (1480, 190 + i * 22, 0), 30, yaw=90 + i * 8, mass=0.25)
+    c.add("Food_CornFlakes", (1480, 190 + i * 22, 0), 30, yaw=90 + i * 8, mass=0.25)
 
 # --- Bureau
 c.add("Desk", (1900, 60, 0), yaw=90)
@@ -138,7 +138,7 @@ c.add("Gamepad", (1230, 1030, 0.6), solid=False)
 c.box(1180, 980, 1470, 1080, 0, 0.6, "Rug_Roads")
 c.ramp(1420, 1235, 70, 60, 10, "Painted_Red", yaw=160)
 for i in range(8):
-    c.add("Wooden_Block", (1200 + (i % 4) * 10, 1010, 9 * (i // 4)), 9, mass=0.12)
+    c.add(f"Play_Toy18Cube0{i % 6 + 1}", (1200 + (i % 4) * 10, 1010, 9 * (i // 4)), 9, mass=0.12)
 c.add("Toy_Ball", (1100, 1130, 0), 22, mass=0.15)
 c.add("Toy_Robot", (1480, 1120, 0), 28, yaw=200, mass=0.5)
 
