@@ -22,8 +22,8 @@ FIT = HERE / "fit.json"
 
 
 def painted(colors):
-    """Le vert vif des panneaux, que M_Car remplace par la peinture du joueur."""
-    return colors[..., 1] > 1.3 * np.maximum(colors[..., 0], colors[..., 2])
+    """Le vert des panneaux, que M_Car remplace par la peinture du joueur ; pas son reflet sur les pneus."""
+    return (colors[..., 1] > 1.3 * np.maximum(colors[..., 0], colors[..., 2])) & (colors[..., 1] > 0.2)
 
 
 def base_color(item):
@@ -88,9 +88,10 @@ def hub(points, normals, wheel, front, side):
     reach = np.hypot(dx, dz)
     ring = (dz < 0) & (reach > r * 0.72) & (reach < r * 1.12)
     around = lambda low: len(np.unique((np.arctan2(dz, dx)[ring & (y > low) & (y < low + 0.016)] * 12 / np.pi).astype(int))) / 12
-    steps = np.arange(np.percentile(y[ring], 99) - 0.016, 0.05, -0.004)
+    edge = np.percentile(y[ring], 99)
+    steps = np.arange(edge - 0.016, 0.55 * edge, -0.004)
     full = [low for low in steps if around(low) > 0.7]
-    return x, r, float(min(full, default=np.percentile(wheel[3][:, 1] * side, 60))), side
+    return x, r, float(min(full, default=0.7 * edge)), side
 
 
 def islands(mesh):
@@ -129,11 +130,19 @@ def textures(name, material):
         if not picture:
             print("SANS TEXTURE", name, role, flush=True)
             continue
-        if role == "normal":
+        if role != "arm":
             pixels = np.empty(len(picture.pixels), np.float32)
             picture.pixels.foreach_get(pixels)
-            pixels[1::4] = 1 - pixels[1::4]
-            picture.pixels.foreach_set(pixels)
+            pixels = pixels.reshape(-1, 4)
+            if role == "normal":
+                pixels[:, 1] = 1 - pixels[:, 1]
+            else:
+                # Même clarté de vert pour toutes, celle que M_Car prend pour la teinte exacte de la peinture.
+                panels = painted(pixels[:, :3])
+                share = np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
+                gain = 0.665 / np.median(pixels[panels, 1]) if panels.any() else 1
+                pixels[:, :3] = np.clip(pixels[:, :3] * (1 + share * (gain - 1))[:, None], 0, 1)
+            picture.pixels.foreach_set(pixels.ravel())
         picture.file_format = "PNG"
         picture.save(filepath=str(folder / f"{role}.png"))
 
