@@ -36,6 +36,9 @@ WHEELS = {
     "wheel_toy": "a chunky toy car wheel, black rubber tire and a white star-shaped five-spoke rim",
 }
 
+# Tirage à changer quand l'image par défaut ne convient pas.
+SEEDS = {"touring_s": 7}
+
 DARK = "black tinted windows"
 OPEN = "small black tinted canopy"
 # identifiant : (nom, classe, teinte, (vitesse, accélération, adhérence, masse) %, silhouette, détails, vitres)
@@ -113,7 +116,7 @@ def write():
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
         data = {"name": name, "class": kind, "shell": ident, "length": length, "wheel": wheel, "wheelWidth": width, "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
-        sources[ident] = {"prompt": BODY.format(what=what, detail=detail, glass=glass), "faces": 16000}
+        sources[ident] = {"prompt": BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}
     (ROOT / "Tools" / "assets" / "cars.json").write_text(json.dumps(sources, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     print(len(CARS), "voitures")
 

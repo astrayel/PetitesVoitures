@@ -31,207 +31,257 @@
 	},
 	"dune_hopper": {
 		"prompt": "a 1/10 scale RC off-road buggy, sleek narrow cab-forward body, exposed suspension arms, high rear wing, all painted panels in solid uniform bright green, small black tinted canopy, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"sand_wasp": {
 		"prompt": "a 1/10 scale RC desert buggy, pointed nose, tubular roll cage, louvred engine cover, low rear wing, all painted panels in solid uniform bright green, small black tinted canopy, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"scorpio": {
 		"prompt": "a 1/10 scale RC tube frame sand rail buggy, long rear engine with curved exhausts like a scorpion tail, thin front, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"mudlark": {
 		"prompt": "a 1/10 scale RC short course truck, boxy pickup race body, big fenders and mud flaps, spare tire, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"baja_kid": {
 		"prompt": "a 1/10 scale RC baja desert race car, rounded beetle-like cabin, roof light bar, exposed rear engine, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"gecko": {
 		"prompt": "a 1/10 scale RC lightweight buggy, short wheelbase, smooth rounded body, twin roof scoops, all painted panels in solid uniform bright green, small black tinted canopy, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"thornback": {
 		"prompt": "a 1/10 scale RC truggy, aggressive angular body with fins along the roof, tall rear wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"pebble": {
 		"prompt": "a 1/10 scale RC mini off-road buggy, egg-shaped compact body, round headlights, front bull bar, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"ridgeback": {
 		"prompt": "a 1/10 scale RC trophy truck, long travel race truck body, sloped hood, rear spare wheels, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"rally_hatch": {
 		"prompt": "a 1/10 scale RC rally hatchback, compact five-door body with wide fenders, roof scoop, large roof spoiler, round fog lights, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"gravel_king": {
 		"prompt": "a 1/10 scale RC rally sedan, four-door saloon with bonnet scoop, tall trunk wing, mud flaps, light pod, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"snowdrift": {
 		"prompt": "a 1/10 scale RC rally coupe, two-door fastback with flared arches, four round front rally lamps, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"tarmac_fox": {
 		"prompt": "a 1/10 scale RC low rally car, wide aerodynamic hatch, multi-element rear wing, side vents, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"group_b": {
 		"prompt": "a 1/10 scale RC 1980s homologation rally car, square boxy body, huge flared arches, big front spoiler, tall square rear wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"moss": {
 		"prompt": "a 1/10 scale RC rally raid wagon, raised estate body, roof rack with spare wheel, bull bar, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"alpine_goat": {
 		"prompt": "a 1/10 scale RC small rear-engine rally berlinette, low curvy two-seater coupe, four headlights, rear louvres, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"ember": {
 		"prompt": "a 1/10 scale RC rallycross supercar, extremely wide hatchback body, massive double rear wing, deep front splitter, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"pinecone": {
 		"prompt": "a 1/10 scale RC classic three-box rally saloon, upright square lines, round lamps, small ducktail, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"stiletto": {
 		"prompt": "a 1/10 scale RC le mans prototype, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"apex": {
 		"prompt": "a 1/10 scale RC GT race car, low wide grand tourer, long bonnet, swan neck rear wing, side exhausts, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"needle": {
 		"prompt": "a 1/10 scale RC land speed streamliner, very long low teardrop body, small tail fin, all painted panels in solid uniform bright green, small black tinted canopy, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"grid_one": {
 		"prompt": "a 1/10 scale RC formula single-seater race car, open wheels, front and rear wings, sidepods, halo, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"night_owl": {
 		"prompt": "a 1/10 scale RC wedge-shaped 1980s supercar, sharp angular low body, side strakes, pop-up headlights, tall rear wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"touring_s": {
-		"seed": 7,
 		"prompt": "a 1/10 scale RC touring race car, four-door saloon lowered body, wide splitter, trunk wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 7
 	},
 	"drift_koi": {
 		"prompt": "a 1/10 scale RC drift coupe, Japanese style two-door coupe, wide bolt-on fenders, large duckbill and wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"comet": {
 		"prompt": "a 1/10 scale RC futuristic electric hypercar, smooth canopy, closed front, light strips, active rear wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"clubman": {
 		"prompt": "a 1/10 scale RC lightweight open roadster race car, narrow nose, cycle front fenders, roll bar, exposed exhaust, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"mastodon": {
 		"prompt": "a 1/10 scale RC monster truck, classic pickup truck body raised high, chrome bull bar, roll bar with lights, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"bigfang": {
 		"prompt": "a 1/10 scale RC monster truck, crocodile themed body with teeth along the front and scales on the roof, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"hearse": {
 		"prompt": "a 1/10 scale RC monster truck, old hearse wagon body with curtains and chrome grille, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"schoolbus": {
 		"prompt": "a 1/10 scale RC monster truck, short school bus body, round roof, front hood, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"bulldog": {
 		"prompt": "a 1/10 scale RC rock crawler truck, square four-wheel-drive body, exo roll cage, front winch, snorkel, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"van_go": {
 		"prompt": "a 1/10 scale RC monster truck, 1970s panel van body with round side windows and flat nose, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"icebreaker": {
 		"prompt": "a 1/10 scale RC six-window expedition truck, tall arctic explorer body, roof rack, searchlights, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"firehouse": {
 		"prompt": "a 1/10 scale RC monster truck, fire engine body with ladder on the roof and light bar, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"boulevard": {
 		"prompt": "a 1/10 scale RC 1950s cruiser convertible, long body with large tail fins, chrome bumpers, white interior, all painted panels in solid uniform bright green, wrapped windscreen, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"muscle_68": {
 		"prompt": "a 1/10 scale RC 1960s muscle car, fastback coupe, long bonnet with blower intake, chrome bumpers, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"hot_rod": {
 		"prompt": "a 1/10 scale RC hot rod, 1930s chopped coupe, exposed V8 engine with chrome pipes, open front wheels, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"bubble": {
 		"prompt": "a 1/10 scale RC 1950s microcar, tiny egg-shaped bubble car, front opening door, round lamps, all painted panels in solid uniform bright green, large glass bubble with dark tint, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"deux_pattes": {
 		"prompt": "a 1/10 scale RC 1950s French economy car, arched roofline, corrugated bonnet, separate round fenders and lamps, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"estafette": {
 		"prompt": "a 1/10 scale RC 1960s delivery van, corrugated metal sides, snub nose, sliding door, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"roadster": {
 		"prompt": "a 1/10 scale RC 1930s sports roadster, long louvred bonnet, flowing separate fenders, spare wheel on the back, all painted panels in solid uniform bright green, small flat windscreen, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"lowrider": {
 		"prompt": "a 1/10 scale RC 1960s lowrider coupe, very low long body, chrome trims, two-door hardtop, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"duck_tub": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a rubber duck with a duck head at the front, all painted panels in solid uniform bright green, no windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"sneaker_gt": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a canvas sneaker shoe with white laces and rubber sole, all painted panels in solid uniform bright green, no windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"sub_marine": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a small submarine with round portholes and a periscope, all painted panels in solid uniform bright green, dark round portholes, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"saucer": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a retro flying saucer with a glass dome and rivets, all painted panels in solid uniform bright green, dark glass dome, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"cheese": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a wedge of cheese with holes, small windscreen, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"shark": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a shark with a dorsal fin, gills and a toothy grin at the front, all painted panels in solid uniform bright green, no windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"teapot": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a round teapot with a spout at the front and a handle at the back, all painted panels in solid uniform bright green, no windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	},
 	"rocket": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a 1950s cartoon rocket lying down with three tail fins, all painted panels in solid uniform bright green, dark round portholes, four wheels with black tires and plain white rims, no text, no logo, no driver",
-		"faces": 16000
+		"faces": 16000,
+		"seed": 42
 	}
 }
