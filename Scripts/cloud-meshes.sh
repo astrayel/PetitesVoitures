@@ -58,7 +58,7 @@ runpod_provider() {
 					name: $name, image: "runpod/pytorch:3.1.1-cu1290-torch2130-ubuntu2404", gpu: {id: $gpu, count: 1, minCudaVersion: "12.9"}, disk: 40,
 					ports: ["22/tcp"], env: {PUBLIC_KEY: $key, SSH_PUBLIC_KEY: $key}, stopAt: $stop, restarts: {policy: "NEVER", terminateOnExit: true}}' \
 					| api POST '' -d @- 2> /dev/null) && break 2
-				[[ $pod == *'no longer any instances'* ]] || { echo "$pod" >&2; return 1; }
+				[[ $pod =~ 'no longer any instances'|'not have the resources' ]] || { echo "$pod" >&2; return 1; }
 				pod=
 			done < <(tr , '\n' <<< "${gpu:-NVIDIA GeForce RTX 4090}")
 			sleep 20
