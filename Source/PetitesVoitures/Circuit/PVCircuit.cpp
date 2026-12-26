@@ -181,11 +181,12 @@ void APVCircuit::Build()
 		Sky->SetLightColor(FLinearColor(0.35f, 0.45f, 0.8f));
 	}
 	Sky->RegisterComponent();
-	if (Data.Fog > 0.f)
+	if (Data.Fog > 0.f || Data.NightGlow <= 0.f)
 	{
+		// Le jour, une brume légère fond l'horizon : au-delà du décor, le sol de l'atmosphère est noir.
 		UExponentialHeightFogComponent* Fog = Add(NewObject<UExponentialHeightFogComponent>(this));
-		Fog->SetFogDensity(Data.Fog);
-		Fog->SetVolumetricFog(true);
+		Fog->SetFogDensity(FMath::Max(Data.Fog, 0.004f));
+		Fog->SetVolumetricFog(Data.Fog > 0.f);
 		Fog->RegisterComponent();
 	}
 

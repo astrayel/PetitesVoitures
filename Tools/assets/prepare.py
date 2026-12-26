@@ -1,7 +1,8 @@
 """Normalise les sources en un maillage par objet, prêt pour Unreal : blender -b -P Tools/assets/prepare.py [-- Nom ...]
 
 Résultat dans Saved/Assets/ready/<Nom>.glb : objet fusionné, base au sol, axes alignés, façade vers +X.
-"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder ; "foliage" épargne le feuillage. Les vitres sont retirées.
+"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder ; "foliage" éclaircit les feuilles au lieu de les fondre. Vitres et flammes sont retirées.
+Une matière découpée (cutouts.py) devient Cut_<images>, qu'import_unreal.py remplace.
 """
 import json
 import math
@@ -11,11 +12,15 @@ from pathlib import Path
 
 import bpy
 import bmesh
+import numpy as np
 from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from cutouts import CLEAR, cutouts  # noqa: E402
+
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
-MAX_FACES = 60000
+MAX_FACES, MAX_WOOD, MAX_LEAVES = 60000, 150000, 600000
 
 
 def load(source):
@@ -61,7 +66,8 @@ def merge(source, keep=""):
 def export(item, name, folder):
     item.name = item.data.name = name
     for index, slot in enumerate(s for s in item.material_slots if s.material):
-        slot.material.name = f"{name}_{index}"
+        if not slot.material.name.startswith("Cut_"):
+            slot.material.name = f"{name}_{index}"
     bpy.ops.object.select_all(action="DESELECT")
     item.select_set(True)
     target = SOURCES / folder / f"{name}.glb"
@@ -69,19 +75,89 @@ def export(item, name, folder):
     bpy.ops.export_scene.gltf(filepath=str(target), use_selection=True, export_image_format="JPEG", export_animations=False)
 
 
-def prepare(name, prop, source):
-    item = merge(source, prop.get("keep", ""))
-    limit = 400000 if prop.get("foliage") else MAX_FACES
+def prune(item, slots):
+    """Enlève les faces de ces matières."""
+    mesh = bmesh.new()
+    mesh.from_mesh(item.data)
+    bmesh.ops.delete(mesh, geom=[face for face in mesh.faces if face.material_index in slots], context="FACES")
+    mesh.to_mesh(item.data)
+    mesh.free()
+
+
+def decimate(item, limit):
     if len(item.data.polygons) > limit:
         item.modifiers.new("Decimate", "DECIMATE").ratio = limit / len(item.data.polygons)
+        bpy.context.view_layer.objects.active = item
         bpy.ops.object.modifier_apply(modifier="Decimate")
-    glass = {i for i, slot in enumerate(item.material_slots) if slot.material and slot.material.name.endswith("glass")}
-    if glass:
-        mesh = bmesh.new()
-        mesh.from_mesh(item.data)
-        bmesh.ops.delete(mesh, geom=[face for face in mesh.faces if face.material_index in glass], context="FACES")
-        mesh.to_mesh(item.data)
-        mesh.free()
+
+
+def thin(item, limit):
+    """Ne garde qu'une part des feuilles, agrandies d'autant : une décimation les réduirait en miettes."""
+    data = item.data
+    if len(data.polygons) <= limit:
+        return
+    count = len(data.vertices)
+    edges = np.empty(2 * len(data.edges), np.int64)
+    data.edges.foreach_get("vertices", edges)
+    a, b = edges.reshape(-1, 2).T
+    leaf = np.arange(count)
+    while True:
+        low = np.minimum(leaf[a], leaf[b])
+        spread = leaf.copy()
+        np.minimum.at(spread, a, low)
+        np.minimum.at(spread, b, low)
+        if (spread == leaf).all():
+            break
+        leaf = spread[spread]
+    _, leaf = np.unique(leaf, return_inverse=True)
+    ratio = limit / len(data.polygons)
+    kept = np.random.default_rng(1).random(leaf.max() + 1) < ratio
+    points = np.empty(3 * count, np.float32)
+    data.vertices.foreach_get("co", points)
+    points = points.reshape(-1, 3)
+    centre = np.stack([np.bincount(leaf, points[:, k]) for k in range(3)], 1) / np.bincount(leaf)[:, None]
+    points = centre[leaf] + (points - centre[leaf]) * min(1.6, ratio ** -0.5)
+    data.vertices.foreach_set("co", points.astype(np.float32).ravel())
+    mesh = bmesh.new()
+    mesh.from_mesh(data)
+    mesh.verts.ensure_lookup_table()
+    bmesh.ops.delete(mesh, geom=[mesh.verts[i] for i in np.flatnonzero(~kept[leaf])], context="VERTS")
+    mesh.to_mesh(data)
+    mesh.free()
+
+
+def split(item, slots):
+    """Détache les faces de ces matières dans un second objet."""
+    other = item.copy()
+    other.data = item.data.copy()
+    bpy.context.collection.objects.link(other)
+    prune(item, slots)
+    prune(other, set(range(len(item.material_slots))) - slots)
+    return other
+
+
+def prepare(name, prop, source):
+    item = merge(source, prop.get("keep", ""))
+    cut = cutouts(source)
+    labels = {i: slot.material.name for i, slot in enumerate(item.material_slots) if slot.material}
+    clear = {i for i, label in labels.items() if CLEAR.search(label)}
+    if clear:
+        prune(item, clear)
+    leaves = {i for i, label in labels.items() if label in cut}
+    if prop.get("foliage") and leaves:
+        crown = split(item, leaves)
+        thin(crown, MAX_LEAVES)
+        decimate(item, MAX_WOOD)
+        bpy.ops.object.select_all(action="DESELECT")
+        crown.select_set(True)
+        item.select_set(True)
+        bpy.context.view_layer.objects.active = item
+        bpy.ops.object.join()
+    else:
+        decimate(item, MAX_FACES)
+    for slot in item.material_slots:
+        if slot.material and slot.material.name in cut:
+            slot.material.name = f"Cut_{cut[slot.material.name]}"
     vertices = item.data.vertices
     turn = math.radians(90 + prop.get("turn", 0))
     if "prompt" in prop:
@@ -97,5 +173,7 @@ if __name__ == "__main__":
     names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for name, prop in json.loads((HERE / "props.json").read_text(encoding="utf-8")).items():
         source = next((SOURCES / "props" / name).glob("scene.*"), None)
-        if source and (name in names or not names and not (SOURCES / "ready" / f"{name}.glb").exists()):
+        ready = SOURCES / "ready" / f"{name}.glb"
+        inputs = [source, *(file for stem in cutouts(source).values() for file in (SOURCES / "textures" / f"Cut_{stem}").glob("*"))] if source else []
+        if source and (name in names or not names and not (ready.exists() and ready.stat().st_mtime > max(file.stat().st_mtime for file in inputs))):
             prepare(name, prop, source)

@@ -11,6 +11,7 @@ import unreal
 
 HERE = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())) / "Tools" / "assets"
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
+CONTENT = HERE.parents[1] / "Content"
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 graph = unreal.MaterialEditingLibrary
@@ -28,7 +29,7 @@ def texture(folder, role):
     path = f"/Game/Materials/Textures/{folder.name}_{role}"
     if not assets.does_asset_exist(path):
         result = import_file(next(folder.glob(f"{role}.*")), "/Game/Materials/Textures", f"{folder.name}_{role}")[0]
-        kinds = {"normal": unreal.TextureCompressionSettings.TC_NORMALMAP, "arm": unreal.TextureCompressionSettings.TC_MASKS}
+        kinds = {"normal": unreal.TextureCompressionSettings.TC_NORMALMAP, "arm": unreal.TextureCompressionSettings.TC_MASKS, "alpha": unreal.TextureCompressionSettings.TC_MASKS}
         if role in kinds:
             result.set_editor_properties({"compression_settings": kinds[role], "srgb": False})
         assets.save_loaded_asset(result)
@@ -220,6 +221,37 @@ def surfaces():
         unreal.log(f"PV surface {file.stem} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm")
 
 
+def cutout(label, foliage):
+    """Instance de M_Cutout pour une matière découpée : Nanite refuse celles que l'import tire du glTF."""
+    output, sampler = unreal.MaterialProperty, unreal.MaterialSamplerType
+    folder = SOURCES / "textures" / label
+    parent = f"/Game/Materials/M_Cutout{'_Leaf' if foliage else ''}"
+    if not assets.does_asset_exist(parent):
+        material = create(parent.rsplit("/", 1)[-1], unreal.Material, unreal.MaterialFactoryNew())
+        add, link, scalar, _ = drawing(material)
+        material.set_editor_properties({"two_sided": True, "blend_mode": unreal.BlendMode.BLEND_MASKED, "opacity_mask_clip_value": 0.35})
+        color, arm, normal, alpha = (
+            add(unreal.MaterialExpressionTextureSampleParameter2D, -700, 300 * i, parameter_name=role, texture=texture(folder, role), sampler_type=kind)
+            for i, (role, kind) in enumerate((("color", sampler.SAMPLERTYPE_COLOR), ("arm", sampler.SAMPLERTYPE_MASKS), ("normal", sampler.SAMPLERTYPE_NORMAL), ("alpha", sampler.SAMPLERTYPE_MASKS))))
+        for node, pin, target in ((color, "RGB", output.MP_BASE_COLOR), (arm, "R", output.MP_AMBIENT_OCCLUSION), (arm, "G", output.MP_ROUGHNESS),
+                                  (normal, "RGB", output.MP_NORMAL), (alpha, "R", output.MP_OPACITY_MASK)):
+            graph.connect_material_property(node, pin, target)
+        if foliage:
+            material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+            through = add(unreal.MaterialExpressionMultiply, -300, -200)
+            link(color, through, "A", "RGB")
+            link(scalar("Through", -500, -200, 0.6), through, "B")
+            graph.connect_material_property(through, "", output.MP_SUBSURFACE_COLOR)
+        shareable(material)
+    instance = create(label, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    graph.set_material_instance_parent(instance, assets.load_asset(parent))
+    for role in ("color", "arm", "normal", "alpha"):
+        graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role))
+    graph.update_material_instance(instance)
+    assets.save_loaded_asset(instance)
+    return instance
+
+
 def props():
     meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     described = json.loads((HERE / "props.json").read_text(encoding="utf-8"))
@@ -227,7 +259,9 @@ def props():
         name = file.stem
         path = f"/Game/Props/{name}"
         if assets.does_asset_exist(path):
-            continue
+            if (CONTENT / "Props" / f"{name}.uasset").stat().st_mtime > file.stat().st_mtime:
+                continue
+            assets.delete_asset(path)
         parts = import_file(file, f"/Game/Props/Parts/{name}")
         mesh = next((part for part in parts if isinstance(part, unreal.StaticMesh)), None)
         if not mesh:
@@ -236,10 +270,17 @@ def props():
         assets.rename_loaded_asset(mesh, path)
         mesh = assets.load_asset(path)
         meshes.remove_collisions(mesh)
-        if not described.get(name, {}).get("foliage"):
+        foliage = described.get(name, {}).get("foliage", False)
+        for index, slot in enumerate(mesh.get_editor_property("static_materials")):
+            label = str(slot.get_editor_property("material_slot_name"))
+            if label.startswith("Cut_"):
+                mesh.set_material(index, cutout(label, foliage))
+        if not foliage:
             meshes.set_convex_decomposition_collisions(mesh, 14, 24, 100000)
         nanite = mesh.get_editor_property("nanite_settings")
         nanite.enabled = True
+        if foliage:
+            nanite.set_editor_property("shape_preservation", unreal.NaniteShapePreservation.PRESERVE_AREA)
         meshes.set_nanite_settings(mesh, nanite, True)
         assets.save_loaded_asset(mesh)
         bounds = mesh.get_bounding_box()

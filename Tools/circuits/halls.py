@@ -17,7 +17,7 @@ def rooms(c, cells, size, route, height, looks, floors, door=190, thickness=20):
     path = mesh.spline(route, 10.0)
     for i in range(nx):
         for j in range(ny):
-            c.box(i * w, j * d, (i + 1) * w, (j + 1) * d, -10, 0, floors[(i + j * nx) % len(floors)])
+            c.floor(i * w, j * d, (i + 1) * w, (j + 1) * d, floors[(i + j * nx) % len(floors)])
 
     def crossings(axis, level, low, high):
         before, after = path[:-1, axis] - level, path[1:, axis] - level
@@ -39,7 +39,7 @@ def rooms(c, cells, size, route, height, looks, floors, door=190, thickness=20):
                 ends = ((k * span, low), (k * span, high)) if axis == 0 else ((low, k * span), (high, k * span))
                 cell = (min(k, nx - 1) + j * nx) if axis == 0 else (j + min(k, ny - 1) * nx)
                 c.wall(*ends, looks[cell % len(looks)], crossings(axis, k * span, low, high), height=height, thickness=thickness, skirting="Oak")
-    c.box(-20, -20, nx * w + 20, ny * d + 20, height, height + 12, "Ceiling")
+    c.ceiling(-20, -20, nx * w + 20, ny * d + 20, height)
 
 
 def bookcase(c, x, y, length, yaw=0.0, look="Books_Old", height=260.0, wood="Walnut"):
@@ -75,8 +75,7 @@ def library(name, seed, route, cells=(3, 2), night=False, look="Books_Old", floo
                     if free(cx + k * 60, cy + k * 90, 60):
                         c.add("Library_Chair", (cx + k * 60, cy + k * 90, 0), 92, yaw=-90 * k, mass=4)
             c.add("Chandelier" if not night else "Hanging_Lamp", (cx, cy, height - 130), 130, solid=False)
-            if not night or (i + j) % 2 == 0:
-                c.lamp(cx, cy, height - 150, 1600 if night else 7000, 2500 if night else 3000, 1100)
+            c.lamp(cx, cy, height - 150, (2200, 900)[(i + j) % 2] if night else 7000, 2500 if night else 3000, 1100)
             for dx, wy, yaw in ((-450, 14, 90), (450, 14, 90), (-450, -14, -90), (450, -14, -90)):
                 y = j * size[1] + wy if wy > 0 else (j + 1) * size[1] + wy
                 if free(cx + dx, y, 130):
