@@ -77,8 +77,8 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 
 float FPVRoute::Restart(float Distance) const
 {
-	// Plus raide que 30 degrés : looping ou rampe de lancement. Sa plaque d'accélération, 60 cm avant, doit rester devant.
-	constexpr float RunUp = 180.f;
+	// Plus raide que 30 degrés : looping ou rampe de lancement. Sa plaque d'accélération, 140 cm avant, doit rester devant.
+	constexpr float RunUp = 260.f;
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{

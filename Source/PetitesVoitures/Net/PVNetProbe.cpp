@@ -107,8 +107,8 @@ void UPVNetProbe::Report()
 		FHitResult Under;
 		const FVector At = It->GetActorLocation();
 		GetWorld()->LineTraceSingleByChannel(Under, At + FVector(0., 0., 30.), At - FVector(0., 0., 60.), ECC_Vehicle, FCollisionQueryParams(NAME_None, false, *It));
-		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s loc=%s v=%.2f lap=%d rank=%d best=%.2f total=%.0f offset=%.0f wheels=%d up=%.2f sol=%s:%.1f resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
-			Racer ? *Racer->GetPlayerName() : TEXT("?"), *It->GetActorLocation().ToCompactString(), It->GetVelocity().Size(),
+		UE_LOG(LogPV, Display, TEXT("PVCAR t=%.1f %s %s loc=%s v=%.2f lap=%d rank=%d best=%.2f total=%.0f offset=%.0f wheels=%d up=%.2f sol=%s:%.1f resim=%d inputs=%d"), GetWorld()->GetTimeSeconds(),
+			Racer ? *Racer->GetPlayerName() : TEXT("?"), Racer ? *Racer->Loadout.Car.ToString() : TEXT(""), *It->GetActorLocation().ToCompactString(), It->GetVelocity().Size(),
 			Racer ? Racer->Lap : -1, Racer ? Racer->Rank : 0, Racer ? Racer->BestLap : 0.f, It->GetProgress().Total, It->GetProgress().Offset, It->GetGroundedWheels(), It->GetActorUpVector().Z, *GetNameSafe(Under.GetComponent()), Under.ImpactPoint.Z,
 			It->GetResimulatedSteps(), It->GetAppliedInputs());
 	}
