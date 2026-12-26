@@ -3,17 +3,22 @@
     python fetch.py polyhaven          objets et textures CC0
     python fetch.py images [Nom ...]   images des objets à générer
     python fetch.py meshes [Nom ...]   objets 3D à partir des images
+    python fetch.py sounds [Nom ...]   bruitages et musiques
+Variable COMFY_SERVER : autre serveur que celui par défaut, par exemple un second sans carte graphique pour les bruitages.
 """
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
 
 import generate_image
 import generate_mesh
+import generate_sound
 from comfy_client import DEFAULT_SERVER, run, upload
 
 HERE = Path(__file__).resolve().parent
+SERVER = os.environ.get("COMFY_SERVER", DEFAULT_SERVER)
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
 MAPS = {"Diffuse": "color", "nor_dx": "normal", "arm": "arm"}
 
@@ -63,16 +68,23 @@ def images(only):
         target = SOURCES / "images" / f"{name}.png"
         if not target.exists():
             prompt = prop["prompt"] + generate_image.OBJECT_STYLE
-            run(DEFAULT_SERVER, generate_image.build_graph(prompt, f"images/{name}", 1024, 1024, prop.get("seed", 42)), target)
+            run(SERVER, generate_image.build_graph(prompt, f"images/{name}", 1024, 1024, prop.get("seed", 42)), target)
 
 
 def meshes(only):
     for name, prop in generated(only).items():
         image, target = SOURCES / "images" / f"{name}.png", SOURCES / "props" / name / "scene.glb"
         if image.exists() and not target.exists():
-            graph = generate_mesh.build_graph(upload(DEFAULT_SERVER, image), f"3d/{name}", prop.get("faces", 12000), prop.get("texture", 2048),
+            graph = generate_mesh.build_graph(upload(SERVER, image), f"3d/{name}", prop.get("faces", 12000), prop.get("texture", 2048),
                                               1024 if prop.get("faces", 12000) > 8000 else 512, 42)
-            run(DEFAULT_SERVER, graph, target)
+            run(SERVER, graph, target)
+
+
+def sounds(only):
+    for name, sound in manifest("sounds").items():
+        target = SOURCES / "sounds" / f"{name}.wav"
+        if (not only or name in only) and not target.exists():
+            generate_sound.generate(SERVER, sound["prompt"], target, sound["seconds"], sound.get("music", False), sound.get("loop", False), sound.get("seed", 42))
 
 
 if __name__ == "__main__":
@@ -80,4 +92,4 @@ if __name__ == "__main__":
     if step == "polyhaven":
         polyhaven()
     else:
-        {"images": images, "meshes": meshes}[step](names)
+        {"images": images, "meshes": meshes, "sounds": sounds}[step](names)
