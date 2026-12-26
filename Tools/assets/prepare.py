@@ -9,8 +9,8 @@ import re
 import sys
 from pathlib import Path
 
-import bmesh
 import bpy
+import bmesh
 from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
@@ -39,9 +39,10 @@ def square_up(points):
     return min((math.radians(a / 2) for a in range(-90, 90)), key=lambda a: area(a) * (1 + 0.02 * abs(a)))
 
 
-def prepare(name, prop, source):
+def merge(source, keep=""):
+    """Charge une source et la fond en un seul objet, transformations appliquées."""
     load(source)
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.polygons and re.search(prop.get("keep", ""), o.name)]
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.polygons and re.search(keep, o.name)]
     bpy.ops.object.select_all(action="DESELECT")
     for item in meshes:
         world = item.matrix_world.copy()
@@ -54,7 +55,22 @@ def prepare(name, prop, source):
         bpy.ops.object.join()
     item = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return item
 
+
+def export(item, name, folder):
+    item.name = item.data.name = name
+    for index, slot in enumerate(s for s in item.material_slots if s.material):
+        slot.material.name = f"{name}_{index}"
+    bpy.ops.object.select_all(action="DESELECT")
+    item.select_set(True)
+    target = SOURCES / folder / f"{name}.glb"
+    target.parent.mkdir(exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(target), use_selection=True, export_image_format="JPEG", export_animations=False)
+
+
+def prepare(name, prop, source):
+    item = merge(source, prop.get("keep", ""))
     limit = 400000 if prop.get("foliage") else MAX_FACES
     if len(item.data.polygons) > limit:
         item.modifiers.new("Decimate", "DECIMATE").ratio = limit / len(item.data.polygons)
@@ -73,19 +89,13 @@ def prepare(name, prop, source):
     item.data.transform(Matrix.Rotation(turn, 4, "Z"))
     low, high = (Vector(f(v.co[i] for v in vertices) for i in range(3)) for f in (min, max))
     item.data.transform(Matrix.Translation((-(low.x + high.x) / 2, -(low.y + high.y) / 2, -low.z)))
-    item.name = item.data.name = name
-    for index, slot in enumerate(item.material_slots):
-        slot.material.name = f"{name}_{index}"
-    bpy.ops.object.select_all(action="DESELECT")
-    item.select_set(True)
-    target = SOURCES / "ready" / f"{name}.glb"
-    target.parent.mkdir(exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(target), use_selection=True, export_image_format="JPEG", export_animations=False)
+    export(item, name, "ready")
     print("PRET", name, len(item.data.polygons), "faces", [round(100 * v) for v in high - low], "cm", flush=True)
 
 
-names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for name, prop in json.loads((HERE / "props.json").read_text(encoding="utf-8")).items():
-    source = next((SOURCES / "props" / name).glob("scene.*"), None)
-    if source and (name in names or not names and not (SOURCES / "ready" / f"{name}.glb").exists()):
-        prepare(name, prop, source)
+if __name__ == "__main__":
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for name, prop in json.loads((HERE / "props.json").read_text(encoding="utf-8")).items():
+        source = next((SOURCES / "props" / name).glob("scene.*"), None)
+        if source and (name in names or not names and not (SOURCES / "ready" / f"{name}.glb").exists()):
+            prepare(name, prop, source)

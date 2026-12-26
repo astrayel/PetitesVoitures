@@ -144,6 +144,8 @@ void APVCar::Dress()
 		const FString Text = Name.ToString();
 		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Cars/%s.%s"), *Text, *Text)))
 		{
+			// Les teintes de la voiture précédente masqueraient les matériaux de celle-ci.
+			Component->EmptyOverrideMaterials();
 			Component->SetStaticMesh(Mesh);
 			Component->SetRelativeScale3D(Scale(Mesh->GetBoundingBox().GetSize()));
 			return true;

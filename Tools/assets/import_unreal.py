@@ -4,6 +4,7 @@ Reprenable : seul ce qui manque est importé. Un maillage devient /Game/Props/<N
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import unreal
@@ -39,13 +40,9 @@ def create(name, kind, factory):
     return assets.load_asset(path) if assets.does_asset_exist(path) else tools.create_asset(name, "/Game/Materials", kind, factory)
 
 
-def master(name, panel):
-    """M_World projette selon les axes du monde : murs et sols, de simples blocs, n'ont pas besoin d'UV.
-    M_Panel étale son image sur chaque face : affiches, rayonnages, façades, écrans."""
-    material = create(name, unreal.Material, unreal.MaterialFactoryNew())
+def drawing(material):
+    """Outils de tracé d'un graphe de matériau, vidé au préalable."""
     graph.delete_all_material_expressions(material)
-    folder = SOURCES / "textures" / "white_stucco"
-    output, sampler = unreal.MaterialProperty, unreal.MaterialSamplerType
 
     def add(kind, x, y, **properties):
         node = graph.create_material_expression(material, kind, x, y)
@@ -64,6 +61,60 @@ def master(name, panel):
         for source, pin in ((a, "A"), (b, "B"), (alpha, "Alpha")):
             link(source, node, pin)
         return node
+
+    return add, link, scalar, blend
+
+
+def shareable(material):
+    material.set_editor_property("used_with_instanced_static_meshes", True)
+    material.set_editor_property("used_with_nanite", True)
+    graph.recompile_material(material)
+    assets.save_loaded_asset(material)
+    return material
+
+
+def car_master():
+    """M_Car : les panneaux générés en vert vif prennent la peinture du joueur, nuances comprises ; "Cover" peint tout (jantes)."""
+    material = create("M_Car", unreal.Material, unreal.MaterialFactoryNew())
+    add, link, scalar, _ = drawing(material)
+    output, sampler = unreal.MaterialProperty, unreal.MaterialSamplerType
+    images = {"color": ("/Engine/EngineResources/WhiteSquareTexture", sampler.SAMPLERTYPE_COLOR),
+              "arm": (None, sampler.SAMPLERTYPE_MASKS),
+              "normal": ("/Engine/EngineMaterials/DefaultNormal", sampler.SAMPLERTYPE_NORMAL)}
+    color, arm, normal = (add(unreal.MaterialExpressionTextureSampleParameter2D, -900, 300 * i, parameter_name=role, texture=assets.load_asset(path) if path else texture(SOURCES / "textures" / "white_stucco", role), sampler_type=kind)
+                          for i, (role, (path, kind)) in enumerate(images.items()))
+    vectors = [add(unreal.MaterialExpressionVectorParameter, -900, -600 + 200 * i, parameter_name=name, default_value=unreal.LinearColor(1, 1, 1, 1))
+               for i, name in enumerate(("Tint", "Paint"))]
+    values = [scalar(name, -600, 100 * i, value) for i, (name, value) in enumerate((("Cover", 0), ("Plain", 0), ("Rough", 1), ("Metal", 0), ("PaintRoughness", 0.25), ("PaintMetallic", 0)))]
+    sources = dict(zip(("Tint", "Paint", "Cover", "Plain", "Rough", "Metal", "PaintRoughness", "PaintMetallic"), vectors + values), Color=color, Arm=arm)
+
+    def custom(y, kind, code):
+        inputs = [name for name in sources if re.search(rf"\b{name}\b", KEY + code)]
+        node = add(unreal.MaterialExpressionCustom, -200, y, code=KEY + code, output_type=kind,
+                   inputs=[unreal.CustomInput(input_name=name) for name in inputs])
+        for name in inputs:
+            link(sources[name], node, name, "RGB" if sources[name] in (color, arm) else "")
+        return node
+
+    KEY = "float Rest = max(Color.r, Color.b); float Key = max(Cover, smoothstep(0.35, 0.65, (Color.g - Rest) / max(Color.g, 0.02)));\n"
+    single, triple = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    # Hors peinture, le reflet vert des bords est ramené au neutre.
+    graph.connect_material_property(custom(-400, triple, "float Shade = lerp(clamp(Color.g / 0.4, 0.4, 1.1), 1, Cover);\n"
+        "return lerp(float3(Color.r, min(Color.g, lerp(Color.g, Rest, saturate(Key * 4))), Color.b) * Tint.rgb, Paint.rgb * Shade, Key);"), "", output.MP_BASE_COLOR)
+    graph.connect_material_property(custom(0, single, "return lerp(lerp(Arm.g, Rough, Plain), PaintRoughness, Key);"), "", output.MP_ROUGHNESS)
+    graph.connect_material_property(custom(200, single, "return lerp(lerp(Arm.b, Metal, Plain), PaintMetallic, Key);"), "", output.MP_METALLIC)
+    graph.connect_material_property(normal, "RGB", output.MP_NORMAL)
+    return shareable(material)
+
+
+def master(name, panel):
+    """M_World projette selon les axes du monde : murs et sols, de simples blocs, n'ont pas besoin d'UV.
+    M_Panel étale son image sur chaque face : affiches, rayonnages, façades, écrans."""
+    material = create(name, unreal.Material, unreal.MaterialFactoryNew())
+    folder = SOURCES / "textures" / "white_stucco"
+    output, sampler = unreal.MaterialProperty, unreal.MaterialSamplerType
+
+    add, link, scalar, blend = drawing(material)
 
     if panel:
         place = add(unreal.MaterialExpressionTextureCoordinate, -1100, -400)
@@ -114,11 +165,7 @@ def master(name, panel):
     # Gloss : 1 donne une surface polie, vitre ou carrosserie ; Metal s'ajoute à la texture.
     graph.connect_material_property(blend(rough, add(unreal.MaterialExpressionConstant, 0, 250, r=0.06), scalar("Gloss", 0, 320), 200, 200), "", output.MP_ROUGHNESS)
     graph.connect_material_property(blend(metal, add(unreal.MaterialExpressionConstant, 0, 450, r=1.0), scalar("Metal", 0, 520), 200, 400), "", output.MP_METALLIC)
-    material.set_editor_property("used_with_instanced_static_meshes", True)
-    material.set_editor_property("used_with_nanite", True)
-    graph.recompile_material(material)
-    assets.save_loaded_asset(material)
-    return material
+    return shareable(material)
 
 
 def materials():
@@ -198,6 +245,45 @@ def props():
     assets.save_directory("/Game/Props", only_if_is_dirty=True, recursive=True)
 
 
+def cars():
+    """Carrosseries et roues de Tools/cars vers /Game/Cars, réimportées quand le modèle change ; l'origine reste celle des essieux."""
+    trims = json.loads((HERE.parent / "cars" / "trim.json").read_text(encoding="utf-8"))
+    recipe = (HERE / "import_unreal.py").read_bytes() + json.dumps(trims).encode()
+    parent = None
+    for file in sorted((SOURCES / "ready_cars").glob("*.glb")):
+        path = f"/Game/Cars/{file.stem}"
+        mark = hashlib.sha1(recipe + file.read_bytes()).hexdigest()
+        if assets.does_asset_exist(path):
+            if assets.get_metadata_tag(assets.load_asset(path), "PVSource") == mark:
+                continue
+            assets.delete_asset(path)
+        parent = parent or car_master()
+        parts = import_file(file, f"/Game/Cars/Parts/{file.stem}")
+        assets.rename_loaded_asset(next(part for part in parts if isinstance(part, unreal.StaticMesh)), path)
+        mesh = assets.load_asset(path)
+        folder = SOURCES / "textures" / file.stem
+        for index, slot in enumerate(mesh.get_editor_property("static_materials")):
+            label = str(slot.get_editor_property("material_slot_name"))
+            trim = trims.get(next((key for key in trims if label.startswith(key)), ""), {})
+            name = f"Car_{label if trim else file.stem}"
+            instance = create(name, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+            graph.set_material_instance_parent(instance, parent)
+            for role in () if trim else ("color", "arm", "normal"):
+                if any(folder.glob(f"{role}.*")):
+                    graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role))
+            graph.set_material_instance_scalar_parameter_value(instance, "Plain", 1 if trim else 0)
+            for key in ("cover", "rough", "metal") if trim else ():
+                graph.set_material_instance_scalar_parameter_value(instance, key.capitalize(), trim[key])
+            graph.set_material_instance_vector_parameter_value(instance, "Tint", unreal.LinearColor(*trim.get("tint", (1, 1, 1)), 1))
+            graph.update_material_instance(instance)
+            assets.save_loaded_asset(instance)
+            mesh.set_material(index, instance)
+        assets.set_metadata_tag(mesh, "PVSource", mark)
+        assets.save_loaded_asset(mesh)
+        bounds = mesh.get_bounding_box()
+        unreal.log(f"PV voiture {file.stem} {[round(v, 1) for v in (bounds.max - bounds.min).to_tuple()]} cm")
+
+
 def sounds():
     manifest = json.loads((HERE / "sounds.json").read_text(encoding="utf-8"))
     for file in sorted((SOURCES / "sounds").glob("*.wav")):
@@ -206,7 +292,6 @@ def sounds():
             wave.set_editor_property("looping", manifest[file.stem].get("loop", False))
             assets.save_loaded_asset(wave)
             unreal.log(f"PV son {file.stem}")
-
 
 
 
@@ -223,6 +308,7 @@ def sizes():
 
 materials()
 props()
+cars()
 surfaces()
 sounds()
 sizes()

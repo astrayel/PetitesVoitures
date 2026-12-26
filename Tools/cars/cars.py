@@ -1,4 +1,4 @@
-"""Catalogue des voitures : écrit Content/Cars/<id>.json et Tools/assets/cars.json (sources 3D à générer).
+"""Catalogue des voitures : écrit Content/Cars/<id>.json et Tools/assets/cars.json (sources 3D à générer). Roues : wheels.py.
 
 Une classe fixe le caractère, une voiture s'en écarte par (vitesse, accélération, adhérence, masse), en % ; la somme
 vitesse + accélération + adhérence reste proche de zéro pour que les 50 voitures se valent.
@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+FIT = Path(__file__).with_name("fit.json")
 BODY = ("a 1/10 scale RC {what}, {detail}, all painted panels in solid uniform bright green, {glass}, "
         "four wheels with black tires and plain white rims, no text, no logo, no driver")
 
@@ -27,17 +28,10 @@ CLASSES = {
 }
 MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
 
-WHEELS = {
-    "wheel_knobby": "an off-road RC car wheel, black rubber tire with small knobby tread blocks and a plain white dish rim",
-    "wheel_rally": "an RC rally car wheel, black rubber gravel tire and a white ten-spoke rim",
-    "wheel_slick": "an RC racing car wheel, wide smooth black slick tire and a white five-double-spoke rim",
-    "wheel_monster": "a monster truck RC wheel, very large black rubber tire with deep chevron tread and a white beadlock rim",
-    "wheel_retro": "a vintage car wheel, black rubber tire with a thin whitewall and a white steel rim with a round chrome hubcap",
-    "wheel_toy": "a chunky toy car wheel, black rubber tire and a white star-shaped five-spoke rim",
-}
-
 # Tirage à changer quand l'image par défaut ne convient pas.
 SEEDS = {"touring_s": 7}
+# Lacet à ajouter quand le modèle reconstruit regarde du mauvais côté.
+TURNS = {}
 
 DARK = "black tinted windows"
 OPEN = "small black tinted canopy"
@@ -103,7 +97,8 @@ CARS = {
 
 
 def write():
-    sources = {name: {"prompt": prompt, "faces": 6000, "texture": 1024} for name, prompt in WHEELS.items()}
+    sources = {}
+    fits = json.loads(FIT.read_text()) if FIT.exists() else {}
     folder = ROOT / "Content" / "Cars"
     folder.mkdir(parents=True, exist_ok=True)
     for ident, (name, kind, paint, (speed, pull, grip, mass), what, detail, glass) in CARS.items():
@@ -113,8 +108,12 @@ def write():
                     engineForce=round(base["engineForce"] * (1 + pull / 100) * (1 + mass / 100)), brakeForce=round(3200 * (1 + mass / 100)),
                     springStiffness=round(base["springStiffness"] * (1 + mass / 100), 1), springDamping=round(base["springDamping"] * (1 + mass / 100), 2),
                     gripFront=round(base["gripFront"] * (1 + grip / 100), 3), gripRear=round(base["gripRear"] * (1 + grip / 100), 3))
+        # Mesures du modèle, écrites par shells.py : les roues tombent dans leurs passages.
+        fit = fits.get(ident, {})
+        base.update({key: fit[key] for key in ("wheelRadius", "halfWheelBase", "halfTrack") if key in fit})
+        sag = base["mass"] * 980 / (4 * base["springStiffness"])
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
-        data = {"name": name, "class": kind, "shell": ident, "length": length, "wheel": wheel, "wheelWidth": width, "paint": {**rgb, "a": 255}, "chassis": base}
+        data = {"name": name, "class": kind, "shell": ident, "length": length, "shellHeight": round(sag - base["suspensionTravel"], 2), "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         sources[ident] = {"prompt": BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}
     (ROOT / "Tools" / "assets" / "cars.json").write_text(json.dumps(sources, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")

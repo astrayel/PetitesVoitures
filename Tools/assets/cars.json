@@ -1,34 +1,4 @@
 {
-	"wheel_knobby": {
-		"prompt": "an off-road RC car wheel, black rubber tire with small knobby tread blocks and a plain white dish rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_rally": {
-		"prompt": "an RC rally car wheel, black rubber gravel tire and a white ten-spoke rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_slick": {
-		"prompt": "an RC racing car wheel, wide smooth black slick tire and a white five-double-spoke rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_monster": {
-		"prompt": "a monster truck RC wheel, very large black rubber tire with deep chevron tread and a white beadlock rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_retro": {
-		"prompt": "a vintage car wheel, black rubber tire with a thin whitewall and a white steel rim with a round chrome hubcap",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_toy": {
-		"prompt": "a chunky toy car wheel, black rubber tire and a white star-shaped five-spoke rim",
-		"faces": 6000,
-		"texture": 1024
-	},
 	"dune_hopper": {
 		"prompt": "a 1/10 scale RC off-road buggy, sleek narrow cab-forward body, exposed suspension arms, high rear wing, all painted panels in solid uniform bright green, small black tinted canopy, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,

@@ -3,6 +3,7 @@
 	"class": "Fantaisie",
 	"shell": "shark",
 	"length": 39,
+	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
 	"wheelWidth": 3.8,
 	"paint": {
