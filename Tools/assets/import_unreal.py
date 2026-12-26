@@ -25,9 +25,9 @@ def import_file(file, folder, name=""):
     return [assets.load_asset(path) for path in task.get_editor_property("imported_object_paths")]
 
 
-def texture(folder, role):
+def texture(folder, role, renew=False):
     path = f"/Game/Materials/Textures/{folder.name}_{role}"
-    if not assets.does_asset_exist(path):
+    if renew or not assets.does_asset_exist(path):
         result = import_file(next(folder.glob(f"{role}.*")), "/Game/Materials/Textures", f"{folder.name}_{role}")[0]
         kinds = {"normal": unreal.TextureCompressionSettings.TC_NORMALMAP, "arm": unreal.TextureCompressionSettings.TC_MASKS, "alpha": unreal.TextureCompressionSettings.TC_MASKS}
         if role in kinds:
@@ -314,7 +314,7 @@ def cars():
             graph.set_material_instance_parent(instance, parent)
             for role in () if trim else ("color", "arm", "normal"):
                 if any(folder.glob(f"{role}.*")):
-                    graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role))
+                    graph.set_material_instance_texture_parameter_value(instance, role, texture(folder, role, renew=True))
             graph.set_material_instance_scalar_parameter_value(instance, "Plain", 1 if trim else 0)
             for key in ("cover", "rough", "metal") if trim else ():
                 graph.set_material_instance_scalar_parameter_value(instance, key.capitalize(), trim[key])
