@@ -382,6 +382,7 @@ def owned(material, known={}):
         if not path.startswith("/Game/"):
             copy = f"/Game/Materials/Shared/{material.get_name()}"
             mine = assets.load_asset(copy) if assets.does_asset_exist(copy) else assets.duplicate_asset(path, copy)
+            assets.save_loaded_asset(mine)
         known[path] = mine
         if isinstance(mine, unreal.MaterialInstanceConstant):
             parent = mine.get_editor_property("parent")
