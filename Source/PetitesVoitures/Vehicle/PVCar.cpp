@@ -55,12 +55,11 @@ APVCar::APVCar()
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
 	Body->SetSimulatePhysics(true);
 	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
-	UPhysicalMaterial* Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));
+	Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));
 	Slippery->Friction = 0.12f;
 	Slippery->Restitution = 0.25f;
 	Slippery->bOverrideFrictionCombineMode = true;
 	Slippery->FrictionCombineMode = EFrictionCombineMode::Min;
-	Body->SetPhysMaterialOverride(Slippery);
 	Body->BodyInstance.SetMassOverride(Chassis.Mass);
 	Body->BodyInstance.COMNudge = Chassis.CenterOfMass;
 	Body->BodyInstance.bUseCCD = true;
@@ -274,6 +273,8 @@ void APVCar::PostInitializeComponents()
 	}
 
 	Body->SetNotifyRigidBodyCollision(true);
+	// Pas dans le constructeur : le moteur n'existe pas encore pour l'objet par défaut, et l'erreur fait échouer l'empaquetage.
+	Body->SetPhysMaterialOverride(Slippery);
 	Body->OnComponentHit.AddDynamic(this, &APVCar::OnHit);
 
 	// Avant BeginPlay : UNetworkPhysicsComponent y fige ses données côté thread physique.

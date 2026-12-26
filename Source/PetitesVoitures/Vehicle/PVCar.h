@@ -10,6 +10,7 @@ class UAudioComponent;
 class UBoxComponent;
 class UInputMappingContext;
 class UNetworkPhysicsComponent;
+class UPhysicalMaterial;
 class UPointLightComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
@@ -115,6 +116,7 @@ private:
 	double NextRecover = 0.;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Body;
+	UPROPERTY() TObjectPtr<UPhysicalMaterial> Slippery;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Shell;
 	UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USpringArmComponent> Arm;

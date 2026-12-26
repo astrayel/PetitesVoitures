@@ -12,14 +12,14 @@ enum class EPVPhase : uint8 { Grid, Racing, Finished };
 UENUM()
 enum class EPVMode : uint8
 {
-	Race UMETA(DisplayName = "Course"),
-	Elimination UMETA(DisplayName = "Dernier en piste"),
-	Items UMETA(DisplayName = "Course à objets"),
-	Surprise UMETA(DisplayName = "Bonus-malus"),
-	TimeTrial UMETA(DisplayName = "Contre-la-montre"),
-	Derby UMETA(DisplayName = "Destruction"),
-	Flag UMETA(DisplayName = "Capture du drapeau"),
-	Count UMETA(Hidden)
+	Race,
+	Elimination,
+	Items,
+	Surprise,
+	TimeTrial,
+	Derby,
+	Flag,
+	Count
 };
 
 /** Modes joués dans une arène ouverte, sans suivre la piste. */

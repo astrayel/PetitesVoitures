@@ -29,23 +29,23 @@ struct FPVCarData
 UENUM()
 enum class EPVFinish : uint8
 {
-	Gloss UMETA(DisplayName = "Brillant"), Matte UMETA(DisplayName = "Mat"), Metal UMETA(DisplayName = "Métallisé"),
-	Pearl UMETA(DisplayName = "Nacré"), Chrome UMETA(DisplayName = "Chromé")
+	Gloss, Matte, Metal,
+	Pearl, Chrome
 };
 
 /** État passager d'une voiture : modifie sa fiche physique sur toutes les machines. */
 UENUM()
 enum class EPVEffect : uint8
 {
-	None UMETA(DisplayName = ""),
-	Boost UMETA(DisplayName = "Turbo"),
-	Grip UMETA(DisplayName = "Pneus collants"),
-	Shield UMETA(DisplayName = "Bouclier"),
+	None,
+	Boost,
+	Grip,
+	Shield,
 	/** À partir d'ici, effets subis, arrêtés par le bouclier. */
-	Slick UMETA(DisplayName = "Huile"),
-	Slow UMETA(DisplayName = "Pile faible"),
-	Mirror UMETA(DisplayName = "Direction inversée"),
-	Stunned UMETA(DisplayName = "Court-circuit")
+	Slick,
+	Slow,
+	Mirror,
+	Stunned
 };
 
 /** Choix du joueur, envoyé au serveur à la connexion puis répliqué. */

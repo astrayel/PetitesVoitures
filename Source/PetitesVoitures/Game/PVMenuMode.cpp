@@ -31,6 +31,15 @@ void APVMenuMode::Open(const UObject* World)
 void APVMenuMode::StartPlay()
 {
 	Super::StartPlay();
+	// -PVCircuit=<nom>[?Bots=5...] : droit en course au lancement ; le menu revient ensuite.
+	static bool bLaunched = false;
+	FString Id;
+	if (!bLaunched && FParse::Value(FCommandLine::Get(), TEXT("PVCircuit="), Id))
+	{
+		bLaunched = true;
+		UGameplayStatics::OpenLevel(this, TEXT("/Engine/Maps/Entry"), true, TEXT("Circuit=") + Id);
+		return;
+	}
 	GetWorld()->SpawnActor<APVCircuit>()->Open(TEXT("_garage"));
 	Camera = GetWorld()->SpawnActor<ACameraActor>();
 	UCameraComponent* Lens = Camera->GetCameraComponent();

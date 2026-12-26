@@ -11,14 +11,14 @@ struct FPVPiece;
 UENUM()
 enum class EPVItem : uint8
 {
-	None UMETA(DisplayName = ""),
-	Boost UMETA(DisplayName = "Accélérateur"),
-	Rocket UMETA(DisplayName = "Fusée"),
-	Oil UMETA(DisplayName = "Huile"),
-	Marbles UMETA(DisplayName = "Billes"),
-	Pulse UMETA(DisplayName = "Onde électrique"),
-	Shield UMETA(DisplayName = "Bouclier"),
-	Count UMETA(Hidden)
+	None,
+	Boost,
+	Rocket,
+	Oil,
+	Marbles,
+	Pulse,
+	Shield,
+	Count
 };
 
 /** Objet de jeu posé ou lancé. Le serveur décide de tout ; les clients n'en voient que la forme et la position. */

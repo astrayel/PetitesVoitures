@@ -6,6 +6,9 @@
 #include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
+#include "Race/PVItems.h"
+#include "Race/PVRace.h"
+#include "Settings/PVSettings.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -18,6 +21,46 @@ namespace
 	{
 		return FSlateFontInfo(FPaths::ProjectContentDir() / TEXT("Fonts") / File, Size);
 	}
+
+	/** Le nombre de noms est vérifié à la compilation contre la dernière valeur. */
+	template<auto Last, int32 Count>
+	FText Named(decltype(Last) Value, const FText (&Names)[Count])
+	{
+		static_assert(Count == int32(Last) + 1);
+		return Names[FMath::Clamp(int32(Value), 0, Count - 1)];
+	}
+}
+
+FText PVStyle::NameOf(EPVMode Value)
+{
+	static const FText Names[] = { INVTEXT("Course"), INVTEXT("Dernier en piste"), INVTEXT("Course à objets"), INVTEXT("Bonus-malus"), INVTEXT("Contre-la-montre"),
+		INVTEXT("Destruction"), INVTEXT("Capture du drapeau") };
+	return Named<EPVMode::Flag>(Value, Names);
+}
+
+FText PVStyle::NameOf(EPVItem Value)
+{
+	static const FText Names[] = { FText(), INVTEXT("Accélérateur"), INVTEXT("Fusée"), INVTEXT("Huile"), INVTEXT("Billes"), INVTEXT("Onde électrique"), INVTEXT("Bouclier") };
+	return Named<EPVItem::Shield>(Value, Names);
+}
+
+FText PVStyle::NameOf(EPVEffect Value)
+{
+	static const FText Names[] = { FText(), INVTEXT("Turbo"), INVTEXT("Pneus collants"), INVTEXT("Bouclier"), INVTEXT("Huile"), INVTEXT("Pile faible"),
+		INVTEXT("Direction inversée"), INVTEXT("Court-circuit") };
+	return Named<EPVEffect::Stunned>(Value, Names);
+}
+
+FText PVStyle::NameOf(EPVFinish Value)
+{
+	static const FText Names[] = { INVTEXT("Brillant"), INVTEXT("Mat"), INVTEXT("Métallisé"), INVTEXT("Nacré"), INVTEXT("Chromé") };
+	return Named<EPVFinish::Chrome>(Value, Names);
+}
+
+FText PVStyle::NameOf(EPVUpscaler Value)
+{
+	static const FText Names[] = { INVTEXT("AMD FSR"), INVTEXT("TSR"), INVTEXT("Aucune") };
+	return Named<EPVUpscaler::Native>(Value, Names);
 }
 
 FSlateFontInfo PVStyle::Title(int32 Size) { return Font(TEXT("BarlowCondensed-BoldItalic.ttf"), Size); }

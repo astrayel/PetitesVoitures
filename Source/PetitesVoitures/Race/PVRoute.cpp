@@ -1,5 +1,8 @@
 #include "Race/PVRoute.h"
 
+/** Pente (30 degrés) au-delà de laquelle un tronçon est un looping ou une rampe de lancement. */
+static constexpr double LaunchSlope = 0.5;
+
 void FPVRoute::Build(const TArray<FVector>& Control)
 {
 	Points.Reset();
@@ -77,12 +80,12 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 
 float FPVRoute::Restart(float Distance) const
 {
-	// Plus raide que 30 degrés : looping ou rampe de lancement. Sa plaque d'accélération, 140 cm avant, doit rester devant.
+	// La plaque d'accélération d'un looping ou d'une rampe, 140 cm avant, doit rester devant.
 	constexpr float RunUp = 260.f;
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{
-		Flat = FMath::Abs(Direction(Back).Z) > 0.5 ? 0.f : Flat + Step;
+		Flat = FMath::Abs(Direction(Back).Z) > LaunchSlope ? 0.f : Flat + Step;
 		if (Flat >= RunUp + 2.f * Step)
 		{
 			return Back + Step;
@@ -113,21 +116,32 @@ static float Aim(float Angle, float Speed)
 FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill)
 {
 	const float Here = float(Progress.Total);
-	const float Aimed = Here + 50.f + Speed * 0.22f;
+	// Dans un looping, viser court : au-delà d'un quart de tour, le point visé repasse derrière la voiture.
+	const auto IsSteep = [&Route](float At) { return FMath::Abs(Route.Direction(At).Z) > LaunchSlope; };
+	const bool bLooping = IsSteep(Here) || IsSteep(Here - 80.f) || IsSteep(Here + 80.f);
+	const float Aimed = Here + (bLooping ? 80.f : 50.f + Speed * 0.22f);
 	// Au départ chacun garde son couloir, puis rejoint la trajectoire en 6 m : sinon les deux files se percutent dès le feu vert.
 	const FVector Right = (FVector::UpVector ^ Route.Direction(Here)).GetSafeNormal();
 	const double Lane = ((Car.GetLocation() - Route.At(Here)) | Right) * FMath::GetMappedRangeValueClamped(FVector2D(100., 600.), FVector2D(1., 0.), Progress.Total);
 	const FVector Local = Car.InverseTransformPosition(Route.At(Aimed) + Right * FMath::Clamp(Lane, -30., 30.));
 
 	// Vitesse admissible du virage le plus serré dans la distance de freinage : v² = adhérence x rayon.
-	const float Grip = FMath::Lerp(450.f, 1000.f, Skill);
+	const float Grip = FMath::Lerp(450.f, 850.f, Skill);
 	float Allowed = FMath::Lerp(900.f, 1800.f, Skill);
+	bool bLaunch = false;
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
-		// Autour de la verticale seulement : une bosse ou un looping se passe à fond.
+		// Une bosse, un looping se passent à fond : seuls comptent les virages qui les précèdent.
+		bLaunch = IsSteep(Here + Ahead);
+		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
 		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * 900.f * Ahead));
+	}
+	if (!bLaunch)
+	{
+		// Même loi pour l'arc qui ramène à la trajectoire : une voiture au large lève le pied au lieu de tirer droit.
+		Allowed = FMath::Min(Allowed, FMath::Max(200.f, FMath::Sqrt(Grip * float(Local.SizeSquared2D() / FMath::Max(2. * FMath::Abs(Local.Y), 1.)))));
 	}
 
 	FPVControls Out;

@@ -57,6 +57,13 @@ def roofs(name, ident, city, plots, route, seed, night=False, bridge="Planks", *
         flat, along = 3.5 / len(span), np.linspace(0, 1, len(span))
         t = np.clip(along / (1 - flat) if z1 > z0 else (along - flat) / (1 - flat), 0, 1)
         span[:, 2] = z0 + (z1 - z0) * t + 3
+        # Entonnoir avant l'entrée : une voiture arrivée trop au large glisse vers la passerelle au lieu de se coincer contre l'acrotère.
+        ahead = path[min(a + 1, len(path) - 1), :2] - path[a, :2]
+        ahead /= np.linalg.norm(ahead)
+        for side in (-1, 1):
+            out = side * np.array([-ahead[1], ahead[0]])
+            run = out * 85 - ahead * 110
+            c.add("Box", (*(path[a, :2] + out * 72 + run / 2), z0), (float(np.linalg.norm(run)), 8, 22), "Oak", yaw=math.degrees(math.atan2(run[1], run[0])))
         c.ribbon(f"bridge{count}", span, 130, bridge, thickness=5, rim=9, rim_width=5, rim_material="Oak")
         heights[a:b + 1] = span[:, 2]
         gates.append((path[a, :2], path[b, :2]))
