@@ -128,7 +128,8 @@ def toys(c, low, high, seed, kinds, count=26, margin=170):
 
 
 TOYS = [("Toy_Castle", 60, 0), ("Teddy_Bear", 45, 0.7), ("Toy_Robot", 34, 0.6), ("Wooden_Block", 14, 0.2), ("Beach_Ball", 40, 0.2), ("Plastic_Dino", 26, 0.4), ("Toy_Crane", 70, 0),
-        ("Rubber_Duck", 16, 0.1), ("Skittle", 26, 0.4), ("Game_Dice", 15, 0.2), ("Toy_Ball", 22, 0.15), ("Tin_Bus", 18, 0.5)]
+        ("Rubber_Duck", 16, 0.1), ("Skittle", 26, 0.4), ("Game_Dice", 15, 0.2), ("Toy_Ball", 22, 0.15), ("Tin_Bus", 18, 0.5),
+        ("Craft_Horse", 0, 0), ("Craft_Train_01", 0, 0.4), ("Craft_DollHouse", 0, 2), ("Craft_Plane_Toy_02", 0, 0.2), ("Craft_SmallShip", 0, 0.3), ("Craft_Duck_Toy", 0, 0.3)]
 
 
 def bedroom():
@@ -146,7 +147,7 @@ def bedroom():
     c.add("Doll_House", (x0 + 70, y1 - 60, 0), 110, yaw=-60)
     c.add("Toy_Chest", (x0 + 60, y0 + 160, 0), 55)
     for i in range(3):
-        c.add("Bookcase", (x0 + 400 + i * 160, y1 - 30, 0), yaw=-90)
+        c.shelf("Home_Library03", x0 + 400 + i * 160, y1 - 20, yaw=-90, goods=["Craft_Duck_Toy", "Craft_Doll_01", "Craft_Plane_Toy_01", "Home_Toy19", *(f"Home_BookGroup0{k}" for k in range(2, 9))], seed=i, spare=0.2)
     toys(c, low, high, 5, TOYS)
     c.lights(x0, y0, x1, y1, 270, 3, 2, lumens=5000, kelvin=3000, tube=(50, 50), radius=900)
     c.save("toy_bedroom")
@@ -194,10 +195,11 @@ def workshop():
     for i, (prop, size) in enumerate((("Vice", 26), ("Drill", 24), ("Toolbox", 26), ("Oil_Can", 20), ("Drill_Press", 80), ("Spray_Cans", 20))):
         c.add(prop, (x0 + 90 + i * 110, y1 - 48, 90), size, yaw=-90 + i * 17)
     for i in range(3):
-        c.add("Steel_Shelves", (x1 - 400 - i * 190, y1 - 45, 0), 190, yaw=-90)
+        c.shelf("Home_Shelves02", x1 - 400 - i * 130, y1 - 45, yaw=-90, goods=["Craft_PaintCan_01", "Craft_PaintCan_02", "Craft_PaintCan_03", "Craft_CardboardBox_01", "Depot_BucketPlastic_B", "Store_Bleach1"], seed=i, spare=0.25)
+    c.add("Craft_ToolBoard", (x0 + 560, y1 - 10, 120), yaw=-90, solid=False)
     c.panel(x0 + 400, y1 - 8, 130, 160, 110, "Poster_Race", yaw=-90, frame="Steel_Dark")
     parts = [("Tire", 22, 2.5), ("Tool_Chest", 90, 0), ("Metal_Barrel", 88, 0), ("Jerrycan", 40, 1.5), ("Cardboard_Box", 40, 1), ("Traffic_Cone", 45, 0.7), ("Generator", 60, 0), ("Oil_Can", 20, 0.4), ("Bicycle_Kid", 60, 3),
-             ("Gas_Tank", 45, 0), ("Air_Pump", 40, 0.8), ("Skateboard", 13, 1.2), ("Welding_Cart", 110, 0), ("Wheel_Rim", 20, 2)]
+             ("Gas_Tank", 45, 0), ("Craft_Drill", 0, 0), ("Craft_Ladder", 0, 4), ("Skateboard", 13, 1.2), ("Welding_Cart", 110, 0), ("Wheel_Rim", 20, 2)]
     toys(c, low, high, 13, parts, 28)
     c.lights(x0, y0, x1, y1, 330, 3, 2, lumens=8000, kelvin=5000, tube=(130, 16), radius=1100)
     c.save("toy_garage")
