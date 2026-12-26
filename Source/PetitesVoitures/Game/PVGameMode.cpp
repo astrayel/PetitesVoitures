@@ -13,6 +13,7 @@
 #include "Race/PVItems.h"
 #include "Race/PVRace.h"
 #include "Race/PVRules.h"
+#include "Settings/PVSettings.h"
 #include "UI/PVHud.h"
 #include "Vehicle/PVCar.h"
 
@@ -54,6 +55,9 @@ void APVGameMode::InitGameState()
 	APVRace* Race = GetGameState<APVRace>();
 	Race->Mode = EPVMode(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Mode"), 0), 0, int32(EPVMode::Count) - 1));
 	Rules = UPVRules::Create(*this, Race->Mode);
+	int32 Handling = UGameplayStatics::GetIntOption(OptionsString, TEXT("Handling"), GetNetMode() == NM_DedicatedServer ? 0 : UPVSettings::Get()->Handling);
+	FParse::Value(FCommandLine::Get(), TEXT("PVHandling="), Handling);
+	Race->SetHandling(Handling);
 	Race->Laps = uint8(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Laps"), Circuit->GetData().Laps), 1, 99));
 }
 

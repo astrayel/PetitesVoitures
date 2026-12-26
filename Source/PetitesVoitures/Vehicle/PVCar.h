@@ -52,6 +52,12 @@ public:
 	/** Serveur : bruitage entendu par tous à l'endroit de la voiture. */
 	UFUNCTION(NetMulticast, Unreliable) void Announce(FName Sound);
 	float GetMass() const { return Chassis.Mass; }
+	/** Fiche physique : voiture, réglages, conduite de la course, effet en cours. */
+	UFUNCTION() void UpdateChassis();
+	const FPVControls& GetControls() const { return Sent; }
+	float GetAskedSteer() const { return Controls.Steer; }
+	const float* GetLoads() const { return Loads; }
+	const float* GetSuspension() const { return Suspension; }
 	void NextCamera() { ++CameraView; PlaceCamera(); }
 
 	int32 GetGroundedWheels() const { return GroundedWheels; }
@@ -76,15 +82,16 @@ private:
 	/** Tourne, braque et place les roues d'après WheelSpeed, Steer et Suspension. */
 	void PlaceWheels(float DeltaTime);
 	void UpdateSound();
-	/** Fiche physique : voiture, réglages, effet en cours. */
-	UFUNCTION() void UpdateChassis();
 	UFUNCTION() void OnHit(UPrimitiveComponent* Self, AActor* Other, UPrimitiveComponent* OtherComponent, FVector Impulse, const FHitResult& Hit);
 	UFUNCTION(Server, Reliable) void ServerUseItem();
 	void PushControls();
 	void PullSimulation(float DeltaTime);
 	/** Commandes du pilote : joueur, ou pilote automatique pour un bot et avec -PVAutoDrive. Neutres avant le départ. */
 	FPVControls ReadControls();
+	/** Le pilote demande, la voiture suit : rampes propres au clavier et au stick. */
+	FPVControls Smooth(float DeltaTime);
 	UFUNCTION(Server, Reliable) void ServerRecover();
+	UFUNCTION(Server, Reliable) void ServerNextHandling();
 
 	UPROPERTY(ReplicatedUsing = Dress) FPVLoadout Loadout;
 	UPROPERTY(ReplicatedUsing = UpdateChassis) EPVEffect Effect = EPVEffect::None;
@@ -92,7 +99,12 @@ private:
 	FPVChassis Stock;
 	FPVChassis Chassis;
 	TSharedPtr<const FPVChassis> PendingChassis;
+	/** Commandes demandées, puis envoyées à la simulation. */
 	FPVControls Controls;
+	FPVControls Sent;
+	float KeySteer = 0.f;
+	float StickSteer = 0.f;
+	float Loads[4] = {};
 	FPVCarSim* Sim = nullptr;
 	float WheelSpeed[4] = {};
 	float WheelAngle[4] = {};

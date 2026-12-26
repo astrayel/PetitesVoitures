@@ -51,6 +51,19 @@ struct FPVChassis
 	/** Accélération angulaire en l'air et pour se remettre sur les roues, rad/s². */
 	UPROPERTY() float AirControl = 12.f;
 	UPROPERTY() float RightingAccel = 60.f;
+
+	/** Pesanteur ressentie, en g : le surplus est ajouté par le modèle, suivant la piste quand les roues la touchent. */
+	UPROPERTY() float Gravity = 1.f;
+	/** Inertie, en multiple de celle de la boîte pleine. */
+	UPROPERTY() float Inertia = 1.f;
+	/** Rebond contre les obstacles, 0 à 1. */
+	UPROPERTY() float Bounce = 0.25f;
+	/** Amortissement des rotations roues en l'air, 1/s. */
+	UPROPERTY() float AirDamping = 0.f;
+
+	/** Accélération latérale tenable et freinage, cm/s². */
+	float GetCornering() const { return TurnGrip * FMath::Min(GripFront, GripRear) * 980.f * Gravity; }
+	float GetBraking() const { return FMath::Min(BrakeForce / Mass, FMath::Min(GripFront, GripRear) * 980.f * Gravity); }
 };
 
 struct FPVControls
@@ -84,6 +97,8 @@ struct FPVStepResult
 	float SuspensionLength[4] = {};
 	/** Vitesse de la bande de roulement, cm/s : nulle roue bloquée, entraînée par les gaz roue en l'air. Visuel et son. */
 	float WheelSpeed[4] = {};
+	/** Appui de chaque roue, en fraction du quart du poids réel. */
+	float Load[4] = {};
 	int32 GroundedWheels = 0;
 };
 

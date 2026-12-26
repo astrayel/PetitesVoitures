@@ -113,7 +113,7 @@ static float Aim(float Angle, float Speed)
 	return FMath::Clamp(Angle * (2.f + Speed / 300.f), -1.f, 1.f);
 }
 
-FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill)
+FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FPVChassis& Chassis, const FTransform& Car, float Speed, double Now, float Skill)
 {
 	const float Here = float(Progress.Total);
 	// Dans un looping, viser court : au-delà d'un quart de tour, le point visé repasse derrière la voiture.
@@ -126,8 +126,9 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	const FVector Local = Car.InverseTransformPosition(Route.At(Aimed) + Right * FMath::Clamp(Lane, -30., 30.));
 
 	// Vitesse admissible du virage le plus serré dans la distance de freinage : v² = adhérence x rayon.
-	const float Grip = FMath::Lerp(450.f, 850.f, Skill);
-	float Allowed = FMath::Lerp(900.f, 1800.f, Skill);
+	const float Grip = Chassis.GetCornering() * FMath::Lerp(0.36f, 0.68f, Skill);
+	const float Braking = Chassis.GetBraking() * 0.7f;
+	float Allowed = Chassis.TopSpeed * FMath::Lerp(0.5f, 1.f, Skill);
 	bool bLaunch = false;
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
@@ -136,7 +137,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
-		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * 900.f * Ahead));
+		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * Braking * Ahead));
 	}
 	if (!bLaunch)
 	{

@@ -44,12 +44,12 @@ bool FPVAutopilotTest::RunTest(const FString&)
 	FPVProgress Progress;
 	Progress.Update(Route, { 800, 0, 0 });
 	Progress.Reset(Route.Locate({ 800, 0, 0 }, 800.f, 400.f));
-	const auto Steer = [&](const FTransform& Car) { return FPVAutopilot().Drive(Route, Progress, Car, 100.f, 0.1, 0.7f).Steer; };
+	const auto Steer = [&](const FTransform& Car) { return FPVAutopilot().Drive(Route, Progress, FPVChassis(), Car, 100.f, 0.1, 0.7f).Steer; };
 	TestTrue(TEXT("Corrige à droite quand il est à gauche"), Steer(FTransform(FRotator::ZeroRotator, { 800, -60, 0 })) > 0.2f);
 	TestTrue(TEXT("Corrige à gauche quand il est à droite"), Steer(FTransform(FRotator::ZeroRotator, { 800, 60, 0 })) < -0.2f);
 
 	Progress.Reset(Route.Locate({ 2850, 0, 0 }, 2850.f, 400.f));
-	TestTrue(TEXT("Freine avant l'épingle"), FPVAutopilot().Drive(Route, Progress, FTransform(FVector(2850, 0, 0)), 1500.f, 0.1, 0.7f).Throttle < 0.f);
+	TestTrue(TEXT("Freine avant l'épingle"), FPVAutopilot().Drive(Route, Progress, FPVChassis(), FTransform(FVector(2850, 0, 0)), 1500.f, 0.1, 0.7f).Throttle < 0.f);
 	return true;
 }
 

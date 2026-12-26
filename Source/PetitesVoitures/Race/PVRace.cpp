@@ -1,6 +1,8 @@
 #include "Race/PVRace.h"
 
+#include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
+#include "Vehicle/PVCar.h"
 
 void APVRace::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -12,6 +14,21 @@ void APVRace::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 	DOREPLIFETIME(APVRace, Deadline);
 	DOREPLIFETIME(APVRace, RedScore);
 	DOREPLIFETIME(APVRace, BlueScore);
+	DOREPLIFETIME(APVRace, Handling);
+}
+
+void APVRace::SetHandling(int32 Index)
+{
+	Handling = uint8(FMath::Clamp(Index, 0, FPVHandling::All().Num() - 1));
+	RefreshCars();
+}
+
+void APVRace::RefreshCars()
+{
+	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
+	{
+		It->UpdateChassis();
+	}
 }
 
 void APVRacer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

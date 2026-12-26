@@ -19,7 +19,7 @@ namespace
 		void Run(const FPVControls& Controls, float Seconds, float Dt = 1.f / 60.f)
 		{
 			const FVector E = Chassis.HalfExtent * 2.f;
-			const FVector Inertia = FVector(E.Y * E.Y + E.Z * E.Z, E.X * E.X + E.Z * E.Z, E.X * E.X + E.Y * E.Y) * (Chassis.Mass / 12.f);
+			const FVector Inertia = FVector(E.Y * E.Y + E.Z * E.Z, E.X * E.X + E.Z * E.Z, E.X * E.X + E.Y * E.Y) * (Chassis.Inertia * Chassis.Mass / 12.f);
 			for (float T = 0.f; T < Seconds; T += Dt)
 			{
 				Last = PVVehicleModel::Step(Chassis, Body, Controls, Dt, Steer,
@@ -111,6 +111,44 @@ PV_TEST(ForgivesATap)
 		const float Heading = Rig.Body.Rotation.Rotator().Yaw;
 		TestTrue(*FString::Printf(TEXT("cap %.1f° à %.0f cm/s"), Heading, Speed), Heading > 0.3f && Heading < 9.f);
 		TestTrue(TEXT("lacet éteint"), FMath::Abs(Rig.Body.AngularVelocity.Z) < 0.2f);
+	}
+	return true;
+}
+
+/** Chaque conduite freine plus fort qu'elle n'accélère et tourne à toute vitesse ; les mesures vont au journal. */
+PV_TEST(Handlings)
+{
+	for (const FPVHandling& Handling : FPVHandling::All())
+	{
+		const auto Launch = [&](float Speed)
+		{
+			FFlatRig Rig;
+			Handling.Apply(Rig.Chassis);
+			Rig.Run({}, 1.f);
+			Rig.Body.Velocity.X = Speed;
+			return Rig;
+		};
+		const auto Until = [](FFlatRig& Rig, const FPVControls& Controls, TFunctionRef<bool(float)> Done)
+		{
+			float Time = 0.f;
+			while (!Done(Rig.Body.Velocity.X) && Time < 10.f) { Rig.Run(Controls, 1.f / 60.f); Time += 1.f / 60.f; }
+			return Time;
+		};
+		FFlatRig Rig = Launch(0.f);
+		const float Gain = Until(Rig, { .Throttle = 1.f }, [](float Speed) { return Speed >= 800.f; });
+		Rig = Launch(800.f);
+		const float Start = Rig.Body.Position.X;
+		const float Stop = Until(Rig, { .Throttle = -1.f }, [](float Speed) { return Speed <= 30.f; });
+		FString Text = FString::Printf(TEXT("%s : 0-8 m/s %.2f s, 8-0 %.2f s en %.0f cm"), Handling.Name, Gain, Stop, Rig.Body.Position.X - Start);
+		TestTrue(*(Text + TEXT(" : freine plus fort")), Stop < Gain);
+		for (const float Speed : { 400.f, 800.f, 1200.f })
+		{
+			Rig = Launch(Speed);
+			Rig.Run({ .Steer = 1.f, .Throttle = 0.5f }, 1.f);
+			Text += FString::Printf(TEXT(", %.0f° en 1 s à %.0f"), Rig.Body.Rotation.Rotator().Yaw, Speed / 100.f);
+			TestTrue(TEXT("reste sur ses roues"), Rig.UpZ() > 0.9f);
+		}
+		AddInfo(Text);
 	}
 	return true;
 }

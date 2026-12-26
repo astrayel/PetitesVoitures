@@ -43,7 +43,7 @@ struct FPVProgress
 struct FPVAutopilot
 {
 	/** Skill de 0 à 1 : fraction de l'adhérence exploitée en virage et vitesse de pointe. */
-	FPVControls Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill);
+	FPVControls Drive(const FPVRoute& Route, const FPVProgress& Progress, const FPVChassis& Chassis, const FTransform& Car, float Speed, double Now, float Skill);
 	/** Droit sur un point, sans suivre la piste. */
 	FPVControls Reach(const FVector& Goal, const FTransform& Car, float Speed, double Now);
 

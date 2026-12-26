@@ -7,6 +7,8 @@
 #include "Game/PVPlayer.h"
 #include "Race/PVRace.h"
 #include "Race/PVReplay.h"
+#include "Race/PVTelemetry.h"
+#include "Settings/PVSettings.h"
 #include "Vehicle/PVCar.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -34,6 +36,22 @@ const APVRacer* SPVRaceView::Self() const
 {
 	const APlayerController* Player = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
 	return Player ? Player->GetPlayerState<APVRacer>() : nullptr;
+}
+
+FText SPVRaceView::Handling() const
+{
+	const APVPlayer* Player = World.IsValid() ? World->GetFirstPlayerController<APVPlayer>() : nullptr;
+	if (!Player || !Player->GetPawn() || !Race() || Race()->bReplay)
+	{
+		return FText::GetEmpty();
+	}
+	if (World->GetSubsystem<UPVTelemetry>()->IsJustMarked())
+	{
+		return INVTEXT("C'EST NOTÉ");
+	}
+	const UPVSettings* Settings = UPVSettings::Get();
+	return FText::Format(INVTEXT("Conduite {0}   {1} : changer   {2} : là, ça ne va pas"), Str(Race()->GetHandling().Name),
+		UPVSettings::GetKeyName(Settings->GetKey(EPVCommand::NextHandling, false)), UPVSettings::GetKeyName(Settings->GetKey(EPVCommand::Mark, false)));
 }
 
 FText SPVRaceView::Watching() const
@@ -269,6 +287,10 @@ void SPVRaceView::Construct(const FArguments& Args)
 			[
 				PVStyle::Text(TAttribute<FText>::CreateSP(this, &SPVRaceView::Watching), PVStyle::Label(20))
 			]
+		]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 24.f, 0.f, 0.f)
+		[
+			PVStyle::Text(TAttribute<FText>::CreateSP(this, &SPVRaceView::Handling), PVStyle::Label(20))
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 190.f, 0.f, 0.f)
 		[

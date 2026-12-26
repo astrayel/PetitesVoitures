@@ -33,6 +33,8 @@ private:
 	FText Status() const;
 	/** Qui est suivi, et avec quelles commandes. */
 	FText Watching() const;
+	/** Conduite en cours et touches d'essai. */
+	FText Handling() const;
 	bool ShowResults() const;
 	TArray<const APVRacer*> Ranking() const;
 	TSharedRef<SWidget> RankingLine(int32 Index);

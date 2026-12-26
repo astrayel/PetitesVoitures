@@ -397,8 +397,13 @@ void SPVMenu::OptionsScreen()
 	Row(INVTEXT("Touches du clavier"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::KeyboardScreen); }), true);
 	Row(INVTEXT("Commandes de la manette"), FSimpleDelegate::CreateLambda([this] { Open(&SPVMenu::GamepadScreen); }), true);
 	UPVSettings* Settings = UPVSettings::Get();
-	Number(TEXT("Sensibilité de la direction"), [Settings] { return FMath::RoundToInt(Settings->SteeringScale * 10.f); },
-		[Settings](int32 Value) { Settings->SteeringScale = Value / 10.f; }, 3, 10, &Percent);
+	Number(TEXT("Vivacité de la direction"), [Settings] { return FMath::RoundToInt(Settings->SteeringSpeed * 10.f); },
+		[Settings](int32 Value) { Settings->SteeringSpeed = Value / 10.f; }, 4, 20, &Percent);
+	Choice(TEXT("Conduite"), [Settings] { return Str(FPVHandling::All()[Wrap(Settings->Handling, FPVHandling::All().Num())].Name); }, [this, Settings](int32 Way)
+	{
+		Settings->Handling = Wrap(Settings->Handling + Way, FPVHandling::All().Num());
+		if (APVRace* Race = World->GetGameState<APVRace>(); Race && Race->HasAuthority()) { Race->SetHandling(Settings->Handling); }
+	});
 	Rows.Box->AddSlot().AutoHeight().Padding(0.f, 22.f, 0.f, 6.f)[PVStyle::Text(INVTEXT("Nom du pilote"), PVStyle::Label(18), FSlateColor(PVStyle::Muted))];
 	Rows.Box->AddSlot().AutoHeight()
 	[

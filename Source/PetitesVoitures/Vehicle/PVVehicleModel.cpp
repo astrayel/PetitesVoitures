@@ -22,7 +22,7 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 	// Un empattement de 28 cm vire bien plus sec que les pneus ne tiennent : le braquage s'arrête au virage tenable.
 	// S'y ajoute l'angle de dérive quand on contre-braque.
 	const float Rolling = FMath::Max(FMath::Abs(ForwardSpeed), 50.f);
-	const float Turn = FMath::Min(C.TurnRate, C.TurnGrip * FMath::Min(C.GripFront, C.GripRear) * 980.f / Rolling);
+	const float Turn = FMath::Min(C.TurnRate, C.GetCornering() / Rolling);
 	const float Drift = FMath::Atan2(Body.Velocity | Body.Rotation.GetRightVector(), Rolling);
 	const float Tenable = FMath::RadiansToDegrees(FMath::Atan(2.f * C.HalfWheelBase * Turn / Rolling) + FMath::Max(0.f, Drift * FMath::Sign(SteerState * C.MaxSteer)));
 	const float SteerAngle = SteerState * FMath::Sign(C.MaxSteer) * FMath::Min(FMath::Abs(C.MaxSteer), Tenable);
@@ -31,9 +31,10 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 	const bool bBraking = Throttle * ForwardSpeed < 0.f && FMath::Abs(ForwardSpeed) > 30.f;
 	const float QuarterMass = C.Mass * 0.25f;
 	// Au-delà, un pas d'amortissement inverserait le roulis au lieu de l'éteindre : la caisse se mettrait à osciller puis à verser.
-	const float RollInertia = C.Mass / 3.f * (FMath::Square(C.HalfExtent.Y) + FMath::Square(C.HalfExtent.Z));
+	const float RollInertia = C.Inertia * C.Mass / 3.f * (FMath::Square(C.HalfExtent.Y) + FMath::Square(C.HalfExtent.Z));
 	const float Damping = FMath::Min(C.SpringDamping, 1.2f * RollInertia / (4.f * FMath::Square(C.HalfTrack) * DeltaTime));
 
+	FVector Ground = FVector::ZeroVector;
 	for (int32 Wheel = 0; Wheel < 4; ++Wheel)
 	{
 		const bool bFront = Wheel < 2;
@@ -50,6 +51,7 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 			continue;
 		}
 		++Out.GroundedWheels;
+		Ground += Hit.Normal;
 
 		const float Length = FMath::Clamp(Hit.Distance - 2.f * C.WheelRadius, 0.f, C.SuspensionTravel);
 		Out.SuspensionLength[Wheel] = Length;
@@ -57,6 +59,7 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		const FVector PointVelocity = Body.Velocity + (Body.AngularVelocity ^ (Hit.Point - WorldCoM));
 		const float Load = FMath::Max(0.f, C.SpringStiffness * (C.SuspensionTravel - Length)
 			- Damping * (PointVelocity | Hit.Normal));
+		Out.Load[Wheel] = Load / (QuarterMass * 980.f);
 
 		const FVector Heading = Body.Rotation.RotateVector(FRotator(0.f, bFront ? SteerAngle : 0.f, 0.f).Vector());
 		const FVector Long = FVector::VectorPlaneProject(Heading, Hit.Normal).GetSafeNormal();
@@ -121,6 +124,9 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		Out.Torque += (Arm ^ Suspension) + (RaisedArm ^ (Lateral + Longitudinal));
 	}
 
+	// Lancée, la voiture est plaquée sur la piste, même en looping ; à l'arrêt ou en l'air, elle tombe.
+	const float Held = FMath::Clamp(FMath::Abs(ForwardSpeed) / 400.f - 0.5f, 0.f, 1.f);
+	Out.Force -= FMath::Lerp(FVector::UpVector, Ground.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector), Held) * ((C.Gravity - 1.f) * 980.f * C.Mass);
 	if (Out.GroundedWheels > 0)
 	{
 		Out.Force += Forward * (C.Thrust * C.Mass * FMath::Max(0.f, Throttle) * (1.f - SpeedRatio));
@@ -143,7 +149,7 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		}
 		else
 		{
-			Out.AngularAccel = Right * -Throttle * C.AirControl * 0.5f + Up * SteerState * C.AirControl * 0.5f;
+			Out.AngularAccel = Right * -Throttle * C.AirControl * 0.5f + Up * SteerState * C.AirControl * 0.5f - Body.AngularVelocity * C.AirDamping;
 		}
 	}
 	return Out;

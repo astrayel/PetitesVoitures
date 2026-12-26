@@ -144,6 +144,7 @@ void FPVCarSim::OnPreSimulate_Internal()
 	Output.ResimulatedSteps = ResimulatedSteps;
 	Output.AppliedInputs = AppliedInputs;
 	FMemory::Memcpy(Output.SuspensionLength, Result.SuspensionLength, sizeof(Output.SuspensionLength));
+	FMemory::Memcpy(Output.Load, Result.Load, sizeof(Output.Load));
 	FMemory::Memcpy(Output.WheelSpeed, Result.WheelSpeed, sizeof(Output.WheelSpeed));
 }
 
