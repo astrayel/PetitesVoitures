@@ -2,10 +2,12 @@
 
 #include "Audio/PVAudio.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "Engine/Texture2D.h"
 #include "Framework/Application/SlateApplication.h"
+#include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
-#include "Widgets/Images/SImage.h"
+#include "UObject/StrongObjectPtr.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -32,6 +34,25 @@ const FSlateBrush* PVStyle::Panel()
 const FSlateBrush* PVStyle::White()
 {
 	return FCoreStyle::Get().GetBrush("WhiteBrush");
+}
+
+const FSlateBrush* PVStyle::Picture(FName Name)
+{
+	static TMap<FName, TPair<TStrongObjectPtr<UTexture2D>, FSlateBrush>> Loaded;
+	TPair<TStrongObjectPtr<UTexture2D>, FSlateBrush>* Found = Loaded.Find(Name);
+	if (!Found)
+	{
+		Found = &Loaded.Add(Name);
+		const FString File = FPaths::ProjectContentDir() / TEXT("Thumbs") / Name.ToString() + TEXT(".png");
+		Found->Key.Reset(FPaths::FileExists(File) ? FImageUtils::ImportFileAsTexture2D(File) : nullptr);
+		if (UTexture2D* Texture = Found->Key.Get())
+		{
+			Found->Value.SetResourceObject(Texture);
+			Found->Value.ImageSize = FVector2D(Texture->GetSizeX(), Texture->GetSizeY());
+			Found->Value.DrawAs = ESlateBrushDrawType::Image;
+		}
+	}
+	return Found->Key ? &Found->Value : nullptr;
 }
 
 FText PVStyle::Time(float Seconds)
@@ -62,7 +83,6 @@ void SPVRow::Construct(const FArguments& Args)
 	OnCapture = Args._OnCapture;
 	const int32 Size = Args._Primary ? 30 : 20;
 	const TAttribute<FText> Value = Args._Value;
-	const bool bHasSwatch = Args._Swatch.IsSet() || Args._Swatch.IsBound();
 	const auto Colour = [this] { return FSlateColor(HasKeyboardFocus() ? FLinearColor::White : PVStyle::Paper); };
 
 	ChildSlot
@@ -72,27 +92,25 @@ void SPVRow::Construct(const FArguments& Args)
 		.BorderBackgroundColor_Lambda([this] { return HasKeyboardFocus() ? PVStyle::Accent : FLinearColor(1.f, 1.f, 1.f, 0.04f); })
 		.Padding(FMargin(16.f, Args._Primary ? 8.f : 5.f))
 		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				PVStyle::Text(Args._Label, Args._Primary ? PVStyle::Title(Size) : PVStyle::Label(Size), TAttribute<FSlateColor>::CreateLambda(Colour))
-			]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)
-			[
-				SNew(SBox).WidthOverride(46.f).HeightOverride(20.f).Visibility(bHasSwatch ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 				[
-					SNew(SImage).Image(PVStyle::Panel()).ColorAndOpacity(Args._Swatch)
+					PVStyle::Text(Args._Label, Args._Primary ? PVStyle::Title(Size) : PVStyle::Label(Size), TAttribute<FSlateColor>::CreateLambda(Colour))
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					PVStyle::Text(TAttribute<FText>::CreateLambda([this, Value]
+					{
+						if (bCapturing) { return FText::FromString(TEXT("Appuie sur une touche…")); }
+						const FText Shown = Value.Get(FText::GetEmpty());
+						return OnStep && !Shown.IsEmpty() ? FText::Format(INVTEXT("‹  {0}  ›"), Shown) : Shown;
+					}), PVStyle::Label(Size), TAttribute<FSlateColor>::CreateLambda(Colour))
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-			[
-				PVStyle::Text(TAttribute<FText>::CreateLambda([this, Value]
-				{
-					if (bCapturing) { return FText::FromString(TEXT("Appuie sur une touche…")); }
-					const FText Shown = Value.Get(FText::GetEmpty());
-					return OnStep && !Shown.IsEmpty() ? FText::Format(INVTEXT("‹  {0}  ›"), Shown) : Shown;
-				}), PVStyle::Label(Size), TAttribute<FSlateColor>::CreateLambda(Colour))
-			]
+			+ SVerticalBox::Slot().AutoHeight()[Args._Content.Widget]
 		]
 	];
 }
@@ -204,6 +222,73 @@ void SPVRow::OnMouseEnter(const FGeometry& Geometry, const FPointerEvent& Event)
 {
 	SCompoundWidget::OnMouseEnter(Geometry, Event);
 	FSlateApplication::Get().SetKeyboardFocus(SharedThis(this), EFocusCause::Mouse);
+}
+
+void SPVStrip::Construct(const FArguments& Args)
+{
+	Count = Args._Count;
+	Shown = FMath::Min(Count, Args._Shown > 0 ? Args._Shown : Count);
+	Height = Args._Height;
+	Current = Args._Current;
+	OnPick = Args._OnPick;
+	Image = Args._Image;
+	Tint = Args._Tint;
+}
+
+int32 SPVStrip::ItemAt(int32 Place) const
+{
+	return Shown < Count ? (Current() + Place - Shown / 2 + Count) % Count : Place;
+}
+
+float SPVStrip::Edge(int32 Place, float Width) const
+{
+	// L'élément choisi est un tiers plus large que ses voisins.
+	return Width / (Shown + 0.35f) * (Place + (Place > CurrentPlace() ? 0.35f : 0.f));
+}
+
+FReply SPVStrip::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event)
+{
+	const float X = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()).X;
+	int32 Place = 0;
+	while (Place < Shown - 1 && X >= Edge(Place + 1, Geometry.GetLocalSize().X))
+	{
+		++Place;
+	}
+	OnPick(ItemAt(Place));
+	return FReply::Handled();
+}
+
+int32 SPVStrip::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Clip, FSlateWindowElementList& Out,
+	int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+{
+	const FVector2D Size(Geometry.GetLocalSize());
+	const auto Box = [&](int32 Depth, const FVector2D& From, const FVector2D& Extent, const FSlateBrush* Brush, const FLinearColor& Colour)
+	{
+		FSlateDrawElement::MakeBox(Out, Layer + Depth, Geometry.ToPaintGeometry(Extent, FSlateLayoutTransform(From)), Brush, ESlateDrawEffect::None, Colour);
+	};
+	for (int32 Place = 0; Place < Shown; ++Place)
+	{
+		const int32 Item = ItemAt(Place);
+		const bool bChosen = Place == CurrentPlace();
+		const FVector2D From(Edge(Place, Size.X) + 1.f, bChosen ? 0.f : Size.Y * 0.12f);
+		const FVector2D Extent(Edge(Place + 1, Size.X) - From.X - 1.f, Size.Y - 2.f * From.Y);
+		const FSlateBrush* Picture = Image ? Image(Item) : nullptr;
+		if (bChosen)
+		{
+			Box(0, From, Extent, PVStyle::Panel(), PVStyle::Paper);
+		}
+		const float Rim = bChosen ? 2.f : 0.f;
+		const FLinearColor Colour = Tint ? Tint(Item) : FLinearColor(0.05f, 0.06f, 0.08f);
+		Box(1, From + FVector2D(Rim), Extent - FVector2D(2.f * Rim), PVStyle::Panel(), Colour);
+		if (Picture)
+		{
+			// Image entière, centrée, à ses proportions.
+			const FVector2D Native(Picture->ImageSize);
+			const FVector2D Fit = Native * FMath::Min((Extent.X - 6.) / Native.X, (Extent.Y - 6.) / Native.Y);
+			Box(2, From + (Extent - Fit) * 0.5, Fit, Picture, FLinearColor(1.f, 1.f, 1.f, bChosen ? 1.f : 0.75f));
+		}
+	}
+	return Layer + 2;
 }
 
 void SPVMap::Construct(const FArguments& Args)

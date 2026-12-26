@@ -35,7 +35,10 @@ private:
 	void Show();
 	void Begin(const TCHAR* Title);
 	void Row(const FText& Label, FSimpleDelegate Action, bool bPrimary = false);
-	void Choice(const TCHAR* Label, TFunction<FText()> Value, TFunction<void(int32)> Step, TFunction<FSlateColor()> Swatch = nullptr);
+	void Choice(const TCHAR* Label, TFunction<FText()> Value, TFunction<void(int32)> Step, const TSharedRef<SWidget>& Below = SNullWidget::NullWidget);
+	/** Choix parmi des éléments montrés en vignettes sous le libellé. */
+	void Pick(const TCHAR* Label, TFunction<FText()> Value, int32 Count, TFunction<int32()> Read, TFunction<void(int32)> Write, float Height, int32 Shown,
+		TFunction<const FSlateBrush*(int32)> Image, TFunction<FLinearColor(int32)> Tint = nullptr);
 	/** Choix d'une valeur entière bornée ; affichage au choix. */
 	void Number(const TCHAR* Label, TFunction<int32()> Read, TFunction<void(int32)> Write, int32 Min, int32 Max, TFunction<FText(int32)> Show = nullptr);
 	void Side(const TSharedRef<SWidget>& Widget);
