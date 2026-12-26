@@ -40,6 +40,8 @@ VIEW["hearse"] = "three-quarter front view, windshield, grille and both headligh
 NOSE_RIGHT = set("""stiletto scorpio mudlark ridgeback tarmac_fox moss alpine_goat needle drift_koi clubman boulevard hot_rod estafette roadster lowrider sub_marine""".split())
 # Rotation ajoutée, en degrés, quand les côtés ne donnent pas la direction.
 TURN = {"saucer": -45}
+# Portée, en rayons, du noir retiré avec le pneu : réduite quand l'aile porte des ouïes noires juste au-dessus.
+TYRE = {"stiletto": 1.02, "tarmac_fox": 1.05}
 
 DARK = "black tinted windows"
 OPEN = "small black tinted canopy"

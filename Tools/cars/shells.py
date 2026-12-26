@@ -147,11 +147,15 @@ def textures(name, material):
         picture.save(filepath=str(folder / f"{role}.png"))
 
 
-def open_arches(item, fit):
-    """Repousse la caisse hors du volume balayé par les roues, braquées et suspension comprimée : autour du pneu, ou vers l'intérieur si c'est plus court. En cm."""
+def open_arches(item, fit, color):
+    """Repousse la caisse hors du volume balayé par les roues, braquées et suspension comprimée : autour du pneu, ou vers l'intérieur si c'est plus court. En cm.
+
+    Les restes d'essieu et de triangles que ce déplacement étirerait en échardes sont retirés.
+    """
     places = np.empty(len(item.data.vertices) * 3)
     item.data.vertices.foreach_get("co", places)
     places = places.reshape(-1, 3) * 100
+    before = places.copy()
     radius, gap, soft = fit["wheelRadius"], 0.3, 1.0
     for front in (1, -1):
         for side in (1, -1):
@@ -170,7 +174,13 @@ def open_arches(item, fit):
             places[:, 0] = front * fit["halfWheelBase"] + x * grown
             places[:, 2] = low + z * grown
     item.data.vertices.foreach_set("co", (places / 100).ravel())
-    item.data.update()
+    mesh = bmesh.new()
+    mesh.from_mesh(item.data)
+    layer = mesh.loops.layers.uv.active
+    far = np.linalg.norm((places - before)[:, [0, 2]], axis=1) > 1.2
+    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if any(far[loop.vert.index] and not painted(color(np.array(loop[layer].uv))) for loop in f.loops)], context="FACES")
+    mesh.to_mesh(item.data)
+    mesh.free()
 
 
 def shell(name, length, source, nose_right, turn=0):
@@ -214,7 +224,7 @@ def shell(name, length, source, nose_right, turn=0):
             return any(y * side > near - 0.012 and math.hypot(x - at, z - r) < r * margin for at, r, near, side in hubs)
 
         layer = mesh.loops.layers.uv.active
-        margin = lambda tint: 0.8 if painted(tint) else 1.2 if tint.max() < 0.3 else 1.1
+        margin = lambda tint: 0.8 if painted(tint) else cars.TYRE.get(name, 1.2) if tint.max() < 0.3 else 1.1
         gone = {v for v in mesh.verts if v.link_loops and inside(v, margin(color(np.array(v.link_loops[0][layer].uv))))}
         bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if all(v in gone for v in f.verts)], context="FACES")
         # Lambeaux de pneu détachés de la caisse.
@@ -225,7 +235,7 @@ def shell(name, length, source, nose_right, turn=0):
                    halfTrack=round((inner + outer) / 2 * length, 2), wheelWidth=round((outer - inner) * length, 2))
     item.data.transform(Matrix.Scale(length / 100, 4) @ Matrix.Translation((-middle, 0, -radius)))
     if found:
-        open_arches(item, fit)
+        open_arches(item, fit, color)
     textures(name, item.data.materials[0])
     prepare.export(item, name, "ready_cars")
     print("PRET" if found else "SANS ROUES", name, fit, flush=True)
