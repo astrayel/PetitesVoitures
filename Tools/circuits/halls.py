@@ -42,18 +42,25 @@ def rooms(c, cells, size, route, height, looks, floors, door=190, thickness=20):
     c.ceiling(-20, -20, nx * w + 20, ny * d + 20, height)
 
 
-def bookcase(c, x, y, length, yaw=0.0, look="Books_Old", height=260.0, wood="Walnut"):
-    """Travée double face de livres."""
-    c.add("Box", (x, y, 0), (length + 8, 66, 12), wood, yaw=yaw)
-    c.add("Box", (x, y, 12), (length, 60, height - 12), look, yaw=yaw)
-    c.add("Box", (x, y, height), (length + 8, 66, 8), wood, yaw=yaw)
-    turn = math.radians(yaw)
-    for side in (-1, 1):
-        c.add("Box", (x + side * (length / 2 + 2) * math.cos(turn), y + side * (length / 2 + 2) * math.sin(turn), 12), (6, 66, height - 12), wood, yaw=yaw)
+BOOKS = [f"Home_BookGroup0{i}" for i in range(2, 9)]
+FILES = ["Depot_CardBoxC_01", "Depot_CardBoxC_02", "Junk_Cardboard1", "Junk_Cardboard3", "Home_StorageBox01", "Craft_CardboardBox_03", "Office_Papers1"]
+# Meuble, contenu, demi-profondeur, largeur d'une travée.
+CASES = {"books": ("Home_Library04", BOOKS, 15, 250), "files": ("Depot_Rack_04", FILES, 52, 216)}
+
+
+def bookcase(c, x, y, yaw=0.0, kind="books", seed=0, sides=(0, 180)):
+    """Travée garnie, tournée vers yaw ; double face sauf si `sides` n'en garde qu'une."""
+    name, goods, half, _ = CASES[kind]
+    if half > 40:
+        c.shelf(name, x, y, yaw=yaw, goods=goods, seed=seed, spare=0.1)
+        return
+    for side in sides:
+        turn = math.radians(yaw + side)
+        c.shelf(name, x + half * math.cos(turn), y + half * math.sin(turn), yaw=yaw + side, goods=goods, seed=seed * 2 + side)
 
 
 # --- Bibliothèque
-def library(name, seed, route, cells=(3, 2), night=False, look="Books_Old", floors=("Parquet_Dark", "Carpet_Green"), wall="Plaster_Sage"):
+def library(name, seed, route, cells=(3, 2), night=False, kind="books", floors=("Parquet_Dark", "Carpet_Green"), wall="Plaster_Sage"):
     c = Circuit(name, max_offset=260, ambience="amb_hall", sun=(-30, 60), sun_lux=0.05 if night else 9000, night=0.3 if night else 0, exposure=-0.6 if night else 0)
     size, height = (1500, 1300), 420
     rooms(c, cells, size, route, height, [wall], floors)
@@ -66,11 +73,12 @@ def library(name, seed, route, cells=(3, 2), night=False, look="Books_Old", floo
             for dx in range(-520, 521, 260):
                 for dy in (-330, 0, 330):
                     if free(cx + dx, cy + dy, 175) and (dx, dy) != (0, 0):
-                        bookcase(c, cx + dx, cy + dy, 230, 90 if (i + j) % 2 else 0, look if (i + j + dx) % 3 else "Books_New")
+                        bookcase(c, cx + dx, cy + dy, 0 if (i + j) % 2 else 90, kind, pick.randrange(9999))
             if free(cx, cy, 130):
                 c.table(cx, cy, 240, 110, 76, "Oak")
                 c.add("Desk_Lamp", (cx - 60, cy, 76), 48, yaw=40)
-                c.add("Book_Set", (cx + 60, cy, 76), 24, yaw=100)
+                c.add("Home_BookGroup03", (cx + 60, cy, 76), yaw=100)
+                c.add("Office_Book1", (cx + 5, cy + 20, 76), yaw=25, mass=0.4)
                 for k in (-1, 1):
                     if free(cx + k * 60, cy + k * 90, 60):
                         c.add("Library_Chair", (cx + k * 60, cy + k * 90, 0), 92, yaw=-90 * k, mass=4)
@@ -79,22 +87,22 @@ def library(name, seed, route, cells=(3, 2), night=False, look="Books_Old", floo
             for dx, wy, yaw in ((-450, 14, 90), (450, 14, 90), (-450, -14, -90), (450, -14, -90)):
                 y = j * size[1] + wy if wy > 0 else (j + 1) * size[1] + wy
                 if free(cx + dx, y, 130):
-                    c.panel(cx + dx, y, 10, 300, 300, look, yaw=yaw, frame="Walnut")
+                    bookcase(c, cx + dx, y, yaw, "books", pick.randrange(9999), (0,))
     scatter(c, pick, (60, 60, cells[0] * size[0] - 60, cells[1] * size[1] - 60),
             [("Globe", 60, 1.5), ("Stool", 46, 2), ("Bust", 60, 0), ("Suitcase", 40, 2), ("Ladder", 200, 0), ("Potted_Plant", 100, 0), ("Binder", 8, 0.4), ("Rocking_Chair", 100, 0)], 22, 80)
     for k in range(14):
         at = path[(k * 53 + seed * 7) % len(path)]
         side = pick.choice((-1, 1)) * pick.randrange(50, 90)
-        c.add("Box", (at[0] + side, at[1] + side * 0.4, 0), (26, 19, 5), ("Leather", "Fabric_Red", "Tarp_Blue", "Net_Green")[k % 4], yaw=pick.randrange(180), mass=0.6)
+        c.add(("Home_Book01", "Home_Book04", "Craft_Book_06", "Office_Book2")[k % 4], (at[0] + side, at[1] + side * 0.4, 0), yaw=pick.randrange(180), mass=0.6)
     return c
 
 
 def libraries():
     library("La bibliothèque", 1, rounded([(500, 300, 4), (4150, 300, 4), (4150, 1000, 4), (3300, 1000, 4), (3300, 2250, 4), (2600, 2250, 4), (2600, 1650, 4), (1850, 1650, 4), (1850, 2300, 4), (350, 2300, 4), (350, 1700, 4), (950, 1700, 4), (950, 950, 4), (300, 950, 4), (300, 300, 4)], 170)).save("library_day")
-    library("Les archives", 2, rounded([(700, 200, 4), (2750, 200, 4), (2750, 1050, 4), (1850, 1050, 4), (1850, 1700, 4), (4250, 1700, 4), (4250, 2400, 4), (200, 2400, 4), (200, 1550, 4), (1200, 1550, 4), (1200, 1000, 4), (200, 1000, 4), (200, 200, 4)], 170), night=True, look="Boxes_Stock",
+    library("Les archives", 2, rounded([(700, 200, 4), (2750, 200, 4), (2750, 1050, 4), (1850, 1050, 4), (1850, 1700, 4), (4250, 1700, 4), (4250, 2400, 4), (200, 2400, 4), (200, 1550, 4), (1200, 1550, 4), (1200, 1000, 4), (200, 1000, 4), (200, 200, 4)], 170), night=True, kind="files",
             floors=("Concrete",), wall="Block_Wall").save("library_archives")
     library("La médiathèque", 3, rounded([(3800, 2300, 4), (1800, 2300, 4), (1800, 1750, 4), (900, 1750, 4), (900, 2350, 4), (250, 2350, 4), (250, 250, 4), (1250, 250, 4), (1250, 900, 4), (2300, 900, 4), (2300, 250, 4), (5700, 250, 4), (5700, 1000, 4), (4900, 1000, 4), (4900, 2300, 4)], 170), cells=(4, 2),
-            look="Books_New", floors=("Carpet_Red", "Vinyl_Floor", "Plank_Floor"), wall="Plaster_White").save("library_media")
+            floors=("Carpet_Red", "Vinyl_Floor", "Plank_Floor"), wall="Plaster_White").save("library_media")
 
 
 # --- Musée

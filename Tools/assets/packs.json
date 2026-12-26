@@ -450,5 +450,30 @@
 		"prefix": "Depot_",
 		"take": "Props/Rack_01 Props/Rack_02 Props/Rack_03 Props/Rack_04 Props/Rack_05 Props/RackSmall_01 Props/RackSmall_02 Props/RackSmall_03 Props/RackTable_01 Props/RackTable_02",
 		"turn": -90
+	},
+	"ConstructionVehiclesPack1/Assets/*/": {
+		"prefix": "Site_",
+		"take": "AmericanTruck AsphaltPaver Backhoe Bobcat ConcretePump ConcretePump/ConcretePump_Folded Crane CrawlerCrane/CrawlerCrane_Tracks DumpTruck/AmericanDumpTruck DumpTruck/AmericanDumpTruck_Loaded DumpTruck/EuropeanDumpTruck DumpTruck/EuropeanDumpTruck_Loaded EuropeanTruck Excavator/ExcavatorTracks Excavator/ExcavatorWheels Forklift Forklift/Forklift_Extended LuffingBoomCrane MixerTruck/AmericanMixerTruck MixerTruck/EuropeanMixerTruck MobileCrane MobileCrane/MobileCrane_ArmExtended MotorGrader RotaryDrill Rubble/Rubble01 Rubble/Rubble02 SteamRoller TandemVibratoryRoller Telehandler Telehandler/Telehandler_ArmExtended TrackLoader TrackLoader/TrackLoaderRubble WheelLoader",
+		"turn": -90
+	},
+	"BackyardPack1/Assets/meshes/Chairs/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardChair01 BackyardChair02 BackyardChair03 BackyardChair04 BackyardChair05 BackyardChair06 BackyardChair07 BackyardChair08 BackyardChair09 BackyardChair10 BackyardChair12 BackyardChair13 BackyardChair14 BackyardChair15 BackyardChair16 BackyardChair17 BackyardChair18 BackyardChair19 BackyardChair20 BackyardChair21 BackyardChair22 BackyardChair23 BackyardChair24",
+		"turn": -90
+	},
+	"BackyardPack1/Assets/meshes/Sofas/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardSofa01 BackyardSofa08 BackyardSofa09 BackyardSofa10 BackyardSofa11/BackyardSofa11Corner BackyardSofa11/BackyardSofa11Single BackyardSofa12/BackyardSofa12Double BackyardSofa12/BackyardSofa12Triple BackyardSofa13 BackyardSofa14 BackyardSofa15 BackyardSofa20",
+		"turn": -90
+	},
+	"BackyardPack1/Assets/meshes/Tables/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardTable01 BackyardTable02 BackyardTable03 BackyardTable04 BackyardTable05 BackyardTable06 BackyardTable06/BackyardTable06Bench BackyardTable07 BackyardTable09 BackyardTable10 BackyardTable11 BackyardTable12 BackyardTable12/BackyardTable12_Bench BackyardTable13 BackyardTable14 BackyardTable15/BackyardTable15Crate BackyardTable15/BackyardTable15CrateClosed BackyardTable16 BackyardTable17 BackyardTable18 BackyardTable19 BackyardTable20 BackyardTable21 BackyardTable21/BackyardTable21Bench BackyardTable23 BackyardTable24",
+		"turn": -90
+	},
+	"BackyardPack2/Assets/meshes/*/": {
+		"prefix": "Yard_",
+		"take": "BackyardCampfire01 BackyardCampfire02 BackyardCampfire03 BackyardCampfire04 BackyardFirewood01/BackyardFirewood01Woodlog1 BackyardFirewood01/BackyardFirewood01Woodlog2 BackyardFirewood01/BackyardFirewood01Woodlog3 BackyardFirewood01/BackyardFirewood01Woodlog4 BackyardFirewood01/BackyardFirewood01Woodlog5 BackyardFirewood01/BackyardFirewood01WoodlogCenter BackyardFirewood01/BackyardFirewood01WoodlogCorner BackyardPizzaOven01 Barbecue01 Buoy01 Buoy02 Buoy03 Buoy04 Carport01 Carport02 Composter01 DeckChair02 Divingboard01 GardenHose01 GardenHose02 GardenHose03 GardenShed01 GardenShed02 GardenShed03 GardenStorage02 GasTank01 Jacuzzi01 Jacuzzi01/Jacuzzi01CoverClose Kennel01 KidsGame49 Ladder01 Ladder02 Lawnmower01 Lawnmower01/Lawnmower01Handle Lawnmower02 Planter01 Planter02 Planter03 Pool01 Pool01/Pool01Water Pool02 Pool02/Pool02Ladder01 Pool02/Pool02Ladder02 Pool02/Pool02Water Pool03 Pool03/Pool03Ladder Pool03/Pool03Pump Pool03/Pool03Water Pool04 Pool04/Pool04Water Pool05 Pool05/Pool05Water Pool06/Pool06Base PoolGoal01 SolarShower01 Sunshade01 Sunshade01/Sunshade01_Base Sunshade02 Sunshade02/Sunshade02_Base Sunshade03 Sunshade03/Sunshade03_Base Sunshade04 Sunshade05 Sunshade06 Sunshade07 Sunshade08 Sunshade09 Sunshade14 Sunshade15 Sunshade16 WateringCan01 WateringCan02 Wheelbarrow01",
+		"turn": -90
 	}
 }
