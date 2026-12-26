@@ -22,7 +22,11 @@ def build_graph(image, prefix, faces, texture, resolution, seed):
     mask = node("RemoveBackground", bg_removal_model=remover(), image=source(), resolution=1024)
     subject = node("ImageCropToMask", images=source(), masks=mask(), width=1024, height=1024, pad_factor=1.1, grow_mask=0, background="#000000")
     vision = node("CLIPVisionLoader", clip_name="dino_v3_L_naf_fp32.safetensors")
-    condition = node("Pixal3DConditioning", clip_vision_model=vision(), image=subject(), camera_angle_x=49.13)
+    # Une ouverture fixe penche et cisaille l'objet quand la photo a une autre focale : MoGe la mesure.
+    geometry = node("MoGeInference", moge_model=node("LoadMoGeModel", model_name="moge_2_vitl_normal_fp16.safetensors")(), image=subject(),
+                    resolution_level=9, fov_x_degrees=0.0, batch_size=1, force_projection=True, apply_mask=True, refine_steps=0)
+    opening = node("MoGeGeometryToFOV", moge_geometry=geometry(), axis="horizontal", unit="degrees")
+    condition = node("Pixal3DConditioning", clip_vision_model=vision(), image=subject(), camera_angle_x=opening())
     model = node("UNETLoader", unet_name="pixal3d_int8_convrot.safetensors", weight_dtype="default")
     shape_vae = node("VAELoader", vae_name="trellis_2_shape_vae_bf16.safetensors")
     texture_vae = node("VAELoader", vae_name="trellis_2_texture_vae_bf16.safetensors")

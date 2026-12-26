@@ -21,7 +21,7 @@
 		"springDamping": 18.9,
 		"rollCompensation": 0.8,
 		"topSpeed": 1920,
-		"engineForce": 2249,
+		"engineForce": 1928,
 		"gripFront": 1.612,
 		"gripRear": 1.601,
 		"maxSteer": 26,

@@ -14,17 +14,17 @@ BODY = ("a 1/10 scale RC {what}, {detail}, all painted panels in solid uniform b
 # rayon de roue, demi-empattement, demi-voie, débattement, raideur, vitesse, moteur, adhérences, direction, traction avant, largeur de roue, longueur
 CLASSES = {
     "Buggy": dict(wheelRadius=4.4, halfWheelBase=14, halfTrack=10.5, suspensionTravel=3.6, springStiffness=340, springDamping=16, topSpeed=1750,
-                  engineForce=2700, gripFront=1.45, gripRear=1.42, maxSteer=29, frontDrive=0.4, width=4.6, length=41, wheel="wheel_knobby"),
+                  engineForce=2300, gripFront=1.45, gripRear=1.42, maxSteer=29, frontDrive=0.4, width=4.6, length=41, wheel="wheel_knobby"),
     "Rallye": dict(wheelRadius=3.7, halfWheelBase=13.5, halfTrack=9.4, suspensionTravel=2.8, springStiffness=420, springDamping=17.5, topSpeed=1800,
-                   engineForce=2600, gripFront=1.5, gripRear=1.42, maxSteer=30, frontDrive=0.5, width=3.4, length=42, wheel="wheel_rally"),
+                   engineForce=2200, gripFront=1.5, gripRear=1.42, maxSteer=30, frontDrive=0.5, width=3.4, length=42, wheel="wheel_rally"),
     "Piste": dict(wheelRadius=3.3, halfWheelBase=13.5, halfTrack=9.8, suspensionTravel=2.4, springStiffness=520, springDamping=21, rollCompensation=0.8, topSpeed=2000,
-                  engineForce=2450, gripFront=1.58, gripRear=1.57, maxSteer=26, frontDrive=0.0, width=3.8, length=44, wheel="wheel_slick"),
+                  engineForce=2100, gripFront=1.58, gripRear=1.57, maxSteer=26, frontDrive=0.0, width=3.8, length=44, wheel="wheel_slick"),
     "Monster": dict(wheelRadius=6.2, halfWheelBase=14, halfTrack=11.5, suspensionTravel=5.0, springStiffness=300, springDamping=17, topSpeed=1600,
-                    engineForce=2950, gripFront=1.35, gripRear=1.32, maxSteer=30, frontDrive=0.5, width=6.5, length=42, wheel="wheel_monster"),
+                    engineForce=2500, gripFront=1.35, gripRear=1.32, maxSteer=30, frontDrive=0.5, width=6.5, length=42, wheel="wheel_monster"),
     "Rétro": dict(wheelRadius=3.6, halfWheelBase=13.5, halfTrack=9.0, suspensionTravel=2.8, springStiffness=380, springDamping=16, topSpeed=1720,
-                  engineForce=2650, gripFront=1.45, gripRear=1.36, maxSteer=32, frontDrive=0.1, width=3.0, length=42, wheel="wheel_retro"),
+                  engineForce=2250, gripFront=1.45, gripRear=1.36, maxSteer=32, frontDrive=0.1, width=3.0, length=42, wheel="wheel_retro"),
     "Fantaisie": dict(wheelRadius=4.0, halfWheelBase=13, halfTrack=9.6, suspensionTravel=3.2, springStiffness=400, springDamping=17, topSpeed=1750,
-                      engineForce=2700, gripFront=1.46, gripRear=1.42, maxSteer=31, frontDrive=0.4, width=3.8, length=39, wheel="wheel_toy"),
+                      engineForce=2300, gripFront=1.46, gripRear=1.42, maxSteer=31, frontDrive=0.4, width=3.8, length=39, wheel="wheel_toy"),
 }
 MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
 

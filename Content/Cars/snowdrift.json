@@ -20,7 +20,7 @@
 		"springStiffness": 420.0,
 		"springDamping": 17.5,
 		"topSpeed": 1746,
-		"engineForce": 2600,
+		"engineForce": 2200,
 		"gripFront": 1.545,
 		"gripRear": 1.463,
 		"maxSteer": 30,

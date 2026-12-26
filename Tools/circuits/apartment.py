@@ -11,14 +11,14 @@ c.route((420, 330, 4), (760, 330, 4), (1000, 300, 4), (1200, 230, 4), (1420, 330
         (170, 690, 4), (180, 430, 4))
 
 # --- Gros œuvre
-c.box(0, 0, 1000, 900, -10, 0, "Oak_Floor")
-c.box(1000, 0, 1600, 600, -10, 0, "Tiles_Checker")
-c.box(1600, 0, W, 600, -10, 0, "Oak_Floor")
-c.box(1000, 600, W, 780, -10, 0, "Oak_Floor")
-c.box(1550, 780, W, D, -10, 0, "Tiles_Blue")
-c.box(1000, 780, 1550, D, -10, 0, "Carpet_Grey")
-c.box(0, 900, 1000, D, -10, 0, "Carpet_Beige")
-c.box(-12, -12, W + 12, D + 12, H, H + 10, "Ceiling")
+c.floor(0, 0, 1000, 900, "Oak_Floor")
+c.floor(1000, 0, 1600, 600, "Tiles_Checker")
+c.floor(1600, 0, W, 600, "Oak_Floor")
+c.floor(1000, 600, W, 780, "Oak_Floor")
+c.floor(1550, 780, W, D, "Tiles_Blue")
+c.floor(1000, 780, 1550, D, "Carpet_Grey")
+c.floor(0, 900, 1000, D, "Carpet_Beige")
+c.ceiling(-12, -12, W + 12, D + 12, H)
 
 DOOR = lambda at, width=100: (at, width, 0, 210)
 WINDOW = lambda at, width=180: (at, width, 85, 225)

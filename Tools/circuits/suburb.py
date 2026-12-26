@@ -135,7 +135,7 @@ def night():
 
 
 def autumn():
-    c, pick = district("Feuilles mortes", 5, ground="Hedge", sun=(-16, 50), sun_lux=30000, fog=0.02)
+    c, pick = district("Feuilles mortes", 5, ground="Grass_Autumn", sun=(-16, 50), sun_lux=30000, fog=0.02)
     for i in range(26):
         x, y = pick.uniform(100, 5900), pick.choice((pick.uniform(-240, 240), pick.uniform(3760, 4240)))
         c.add("Sphere", (x, y, -8), (pick.randrange(90, 170), pick.randrange(90, 170), pick.randrange(16, 26)), "Dirt", solid=False)

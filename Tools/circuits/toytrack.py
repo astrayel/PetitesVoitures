@@ -157,7 +157,7 @@ def attic():
     low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 420, -40), ("t", -180, 170, -20), ("s", 420, -20), ("o", 80, -98), ("s", 260), ("t", 90, 220), ("s", None),
                           ("t", 90, 220), ("s", 860), ("t", 90, 220), ("s", 1040), ("t", 90, 220)], colors=("Plastic_Red",), rim="Plastic_Yellow", posts="Planks")
     x0, y0, x1, y1 = low[0] - 240, low[1] - 240, high[0] + 240, high[1] + 240
-    c.box(x0, y0, x1, y1, -10, 0, "Planks")
+    c.floor(x0, y0, x1, y1, "Planks", 6)
     for x in (x0, x1):
         c.wall((x, y0), (x, y1), "Brick_Red", [((y1 - y0) / 2, 170, 90, 230)], height=520, skirting="Planks")
     slope, rise = (y1 - y0) / 2, 480

@@ -305,8 +305,11 @@ void APVCar::Tick(float DeltaTime)
 	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
 	{
 		Progress.Update(Circuit->GetRoute(), GetActorLocation());
-		if (FVector::Dist(GetActorLocation(), StuckAt) > 60.)
+		// En course, seule compte l'avancée sur le tracé : aller et venir contre un rebord, c'est être coincé.
+		const APVRace* Race = GetWorld()->GetGameState<APVRace>();
+		if (Race && !IsArenaMode(Race->Mode) ? Progress.Total > StuckTotal + 60. : FVector::Dist(GetActorLocation(), StuckAt) > 60.)
 		{
+			StuckTotal = Progress.Total;
 			StuckAt = GetActorLocation();
 			StuckSince = GetWorld()->GetTimeSeconds();
 		}
@@ -465,6 +468,7 @@ void APVCar::Recover()
 		Here = Route.Restart(Here - 50.f);
 	}
 	StuckSince = Now;
+	StuckTotal = Here;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
@@ -513,7 +517,13 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	using ECommand = EPVCommand;
 	constexpr EInputActionValueType Axis = EInputActionValueType::Axis1D, Button = EInputActionValueType::Boolean;
 	Add(TEXT("Steer"), Axis, { { ECommand::SteerLeft, true }, { ECommand::SteerRight, false }, { ECommand::SteerStick, false } }, true,
-		[this, Settings](const FInputActionValue& Value) { Controls.Steer = Value.Get<float>() * Settings->SteeringSensitivity; });
+		[this, Settings](const FInputActionValue& Value)
+		{
+			// Zone morte, puis courbe douce au centre du stick ; une touche vaut toujours 1.
+			const float Raw = Value.Get<float>();
+			const float Push = FMath::Clamp((FMath::Abs(Raw) - 0.12f) / 0.85f, 0.f, 1.f);
+			Controls.Steer = FMath::Sign(Raw) * Push * Push * Settings->SteeringGain;
+		});
 	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
 		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });
 	Add(TEXT("Handbrake"), Button, { { ECommand::Handbrake, false } }, true, [this](const FInputActionValue& Value) { Controls.bHandbrake = Value.Get<bool>(); });
