@@ -36,6 +36,7 @@ private:
 	TArray<float> OwnJumps;
 	TArray<float> RemoteJumps;
 	float Elapsed = 0.f;
+	int32 Frames = 0;
 	float SinceShot = 0.f;
 	UPROPERTY() TObjectPtr<ACameraActor> Tour;
 	int32 View = 0;

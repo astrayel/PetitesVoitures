@@ -53,10 +53,13 @@ void UPVNetProbe::Tick(float DeltaTime)
 	}
 
 	Elapsed += DeltaTime;
+	++Frames;
 	if (Elapsed >= 10.f)
 	{
+		UE_LOG(LogPV, Display, TEXT("PVFPS %.1f"), Frames / Elapsed);
 		Report();
 		Elapsed = 0.f;
+		Frames = 0;
 	}
 }
 
