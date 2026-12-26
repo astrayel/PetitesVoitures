@@ -100,7 +100,11 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		Out.Torque += (Arm ^ Suspension) + (RaisedArm ^ (Lateral + Longitudinal));
 	}
 
-	if (Out.GroundedWheels == 0)
+	if (Out.GroundedWheels > 0)
+	{
+		Out.Force += Forward * (C.Thrust * C.Mass * FMath::Max(0.f, Throttle) * (1.f - SpeedRatio));
+	}
+	else
 	{
 		const FVector Right = Body.Rotation.GetRightVector();
 		if (Controls.bRight)

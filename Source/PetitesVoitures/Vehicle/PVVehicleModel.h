@@ -23,6 +23,8 @@ struct FPVChassis
 	UPROPERTY() float Adhesion = 1.5f;
 
 	UPROPERTY() float EngineForce = 2600.f;
+	/** Poussée propre, hors adhérence des pneus, cm/s² : plaques et turbo. */
+	UPROPERTY() float Thrust = 0.f;
 	UPROPERTY() float BrakeForce = 3200.f;
 	UPROPERTY() float RollingDrag = 60.f;
 	UPROPERTY() float TopSpeed = 1800.f;

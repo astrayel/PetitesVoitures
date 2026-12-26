@@ -66,7 +66,8 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 	const FString Name = Piece.Mesh.ToString();
 	const TCHAR* Folder = Name.Contains(TEXT("__")) ? TEXT("Surfaces") : TEXT("Props");
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Shape ? *Shape : *FString::Printf(TEXT("/Game/%s/%s.%s"), Folder, *Name, *Name));
-	if (!Mesh)
+	const bool bMissing = !Mesh;
+	if (bMissing)
 	{
 		UE_LOG(LogPV, Warning, TEXT("Objet absent, remplacé par un bloc : %s"), *Name);
 		Mesh = LoadObject<UStaticMesh>(nullptr, Shapes[TEXT("Box")]);
@@ -93,6 +94,11 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 	else if (Piece.Size.Z > 0.)
 	{
 		Scale = FVector(Piece.Size.Z / Bounds.GetSize().Z);
+		if (bMissing)
+		{
+			// Une hauteur de 5 m ne doit pas barrer la piste d'un cube de 5 m de côté.
+			Scale *= FVector(0.3, 0.3, 1.);
+		}
 	}
 	const FRotator Rotation(Piece.Rotation.X, Piece.Rotation.Y, Piece.Rotation.Z);
 	const FVector Base(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
