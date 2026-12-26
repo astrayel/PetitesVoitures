@@ -473,7 +473,72 @@
 	},
 	"BackyardPack2/Assets/meshes/*/": {
 		"prefix": "Yard_",
-		"take": "BackyardCampfire01 BackyardCampfire02 BackyardCampfire03 BackyardCampfire04 BackyardFirewood01/BackyardFirewood01Woodlog1 BackyardFirewood01/BackyardFirewood01Woodlog2 BackyardFirewood01/BackyardFirewood01Woodlog3 BackyardFirewood01/BackyardFirewood01Woodlog4 BackyardFirewood01/BackyardFirewood01Woodlog5 BackyardFirewood01/BackyardFirewood01WoodlogCenter BackyardFirewood01/BackyardFirewood01WoodlogCorner BackyardPizzaOven01 Barbecue01 Buoy01 Buoy02 Buoy03 Buoy04 Carport01 Carport02 Composter01 DeckChair02 Divingboard01 GardenHose01 GardenHose02 GardenHose03 GardenShed01 GardenShed02 GardenShed03 GardenStorage02 GasTank01 Jacuzzi01 Jacuzzi01/Jacuzzi01CoverClose Kennel01 KidsGame49 Ladder01 Ladder02 Lawnmower01 Lawnmower01/Lawnmower01Handle Lawnmower02 Planter01 Planter02 Planter03 Pool01 Pool01/Pool01Water Pool02 Pool02/Pool02Ladder01 Pool02/Pool02Ladder02 Pool02/Pool02Water Pool03 Pool03/Pool03Ladder Pool03/Pool03Pump Pool03/Pool03Water Pool04 Pool04/Pool04Water Pool05 Pool05/Pool05Water Pool06/Pool06Base PoolGoal01 SolarShower01 Sunshade01 Sunshade01/Sunshade01_Base Sunshade02 Sunshade02/Sunshade02_Base Sunshade03 Sunshade03/Sunshade03_Base Sunshade04 Sunshade05 Sunshade06 Sunshade07 Sunshade08 Sunshade09 Sunshade14 Sunshade15 Sunshade16 WateringCan01 WateringCan02 Wheelbarrow01",
+		"take": "BackyardCampfire01 BackyardCampfire02 BackyardCampfire03 BackyardCampfire04 BackyardFirewood01/BackyardFirewood01Woodlog1 BackyardFirewood01/BackyardFirewood01Woodlog2 BackyardFirewood01/BackyardFirewood01Woodlog3 BackyardFirewood01/BackyardFirewood01Woodlog4 BackyardFirewood01/BackyardFirewood01Woodlog5 BackyardFirewood01/BackyardFirewood01WoodlogCenter BackyardFirewood01/BackyardFirewood01WoodlogCorner BackyardPizzaOven01 Barbecue01 Buoy01 Buoy02 Buoy03 Buoy04 Carport01 Carport02 Composter01 DeckChair02 Divingboard01 GardenHose01 GardenHose02 GardenHose03 GardenShed01 GardenShed01/GardenShed01Roof GardenShed02 GardenShed03 GardenStorage02 GasTank01 Jacuzzi01 Jacuzzi01/Jacuzzi01CoverClose Kennel01 KidsGame49 Ladder01 Ladder02 Lawnmower01 Lawnmower01/Lawnmower01Handle Lawnmower02 Planter01 Planter02 Planter03 Pool01 Pool01/Pool01Water Pool02 Pool02/Pool02Ladder01 Pool02/Pool02Ladder02 Pool02/Pool02Water Pool03 Pool03/Pool03Ladder Pool03/Pool03Pump Pool03/Pool03Water Pool04 Pool04/Pool04Water Pool05 Pool05/Pool05Water Pool06/Pool06Base PoolGoal01 SolarShower01 Sunshade01 Sunshade01/Sunshade01_Base Sunshade02 Sunshade02/Sunshade02_Base Sunshade03 Sunshade03/Sunshade03_Base Sunshade04 Sunshade05 Sunshade06 Sunshade07 Sunshade08 Sunshade09 Sunshade14 Sunshade15 Sunshade16 WateringCan01 WateringCan02 Wheelbarrow01",
+		"turn": -90
+	},
+	"Museum/Meshes/": {
+		"prefix": "Museum_",
+		"take": "Banner01 Bench BlackBox01 BlackBox02 Ceiling01 Ceiling02 CeilingArc01 Column01 Exit Hebe Philosopher PillarStand01 PillarStand02 Railing01 SpotlightBig StairDetail08 StairDetail09 Stand02_withRope02 Stand03 Stand_corner Stand_front Stand_square WallTrim02 WallTrim03 window_01 window_02 window_03 window_04 window_05",
+		"turn": -90
+	},
+	"EntertainmentPack1/Assets/meshes/Entertainment/*/": {
+		"prefix": "Play_",
+		"take": "AirHockey01 AirHockey02 ArcadeGame01 Console02 Controller01 Controller02 FoosballTable01 Hoverboard01 Jukebox01 PingPongTable01 PoolTable01 PoolTable02",
+		"turn": -90
+	},
+	"EntertainmentPack1/Assets/meshes/ToysGames/*/": {
+		"prefix": "Play_",
+		"take": "KidsGame01 KidsGame02 KidsGame03 KidsGame04 KidsGame05 KidsGame06 KidsGame07 KidsGame08 KidsGame08/KidsGame08Bench KidsGame09/KidsGame09Table KidsGame10/KidsGame10Chair00 KidsGame10/KidsGame10Chair01 KidsGame10/KidsGame10Chair02 KidsGame10/KidsGame10Chair03 KidsGame10/KidsGame10Table KidsGame11 KidsGame13 KidsGame14 KidsGame15 KidsGame16 KidsGame17 KidsGame18 KidsGame19 KidsGame20 KidsGame21 KidsGame22/KidsGame22Cube KidsGame22/KidsGame22Pyramid KidsGame23 KidsGame24 KidsGame27 KidsGame28/KidsGame28Bucket KidsGame29 KidsGame31 KidsGame32 KidsGame33 KidsGame35 KidsGame38 Toy02 Toy06 Toy08 Toy09 Toy11 Toy12 Toy13 Toy14 Toy15 Toy16 Toy17 Toy18/Toy18Cube01 Toy18/Toy18Cube02 Toy18/Toy18Cube03 Toy18/Toy18Cube04 Toy18/Toy18Cube05 Toy18/Toy18Cube06 Toy18/Toy18Plate Toy19 Toy20 Toy21 Toy22 Toy23 Toy24 Toy25 Toy26 Toy27 Toy28 Toy29",
+		"turn": -90
+	},
+	"ChairsAndTablesPack1/Assets/Chairs/*/": {
+		"prefix": "Seat_",
+		"take": "Chair01 Chair02 Chair03 Chair04 Chair05 Chair06 Chair07 Chair08 Chair09 Chair10 Chair11 Chair12 Chair13 Chair14 Chair15 Chair16 Chair17 Chair18 Chair19 Chair20 Chair21 Chair22 Chair23 Chair24 Chair25 Chair26 Chair27 Chair28 Chair29 Chair30 Chair31 Chair32 Chair33 Chair34 Chair35 Chair36 Chair37 Chair38 Chair39 Chair40 Chair41 Chair42 Chair43 Chair44 Chair45 Chair46 Chair47 Chair48 Chair49 Chair50 Stool01 Stool02 Stool03 Stool04 Stool05 Stool06 Stool07 Stool08",
+		"turn": -90
+	},
+	"ChairsAndTablesPack1/Assets/Tables/*/": {
+		"prefix": "Seat_",
+		"take": "TableDining01 TableDining02 Tabledining03/TableDining03 TableDining04 Tabledining05/TableDining05 TableDining06 TableDining07 TableDining08 TableDining09 TableDining10 TableDining11 TableDining12 TableDining13 TableDining14 Tabledining15/TableDining15 TableDining16 TableDining17 TableDining18 TableDining19 TableDining20 TableDining21 TableDining22 TableDining23 TableDining24 TableDining25 Tabledining26/TableDining26 TableDining27 TableDining28 TableDining29 TableDining31 TableDining32 TableDining33 TableDining34 TableDining35 TableDining36 TableDining37 TableHigh01 TableHigh02 TableHigh03 TableHigh04 TableHigh05 TableHigh06 TableHigh07 TableHigh08 TableHigh09 TableHigh10 TableHigh11 TableHigh12 TableHigh13 TableHigh14 TableHigh15 TableLow01 TableLow02 TableLow03 TableLow04 TableLow05 TableLow06 TableLow07 TableLow08 TableLow09 TableLow10 TableLow11 TableLow12 TableLow13 TableLow14 TableLow15 TableLow16 TableLow17 TableLow18 TableLow19 TableLow20 TableLow21 TableLow22 TableLow23 TableLow24 TableLow26 TableLow27 TableLow28 TableLow29 TableLow30 TableLow31 TableLow32 TableLow33",
+		"turn": -90
+	},
+	"DecorationsPack1/Assets/meshes/Decorations/*/": {
+		"prefix": "Deco_",
+		"take": "DecoLetters01 DecoLetters02 FlipCalendar01 Hourglass01 PineappleSculpture01 TieredTray01 UmbrellaStand01 Vase01 Vase02 Vase03 Vase04 Vase05 Vase06 Vase07 Vase08 Vase09",
+		"turn": -90
+	},
+	"DecorationsPack1/Assets/meshes/KitchenWare/*/": {
+		"prefix": "Deco_",
+		"take": "BeerMug01 GlassRedWine01 Plate01 Plate02 Plate03 Plate04 Plate05 Plate06 PlateBowl01",
+		"turn": -90
+	},
+	"DecorationsPack1/Assets/meshes/Books/*/": {
+		"prefix": "Deco_",
+		"take": "Book05 Newspaper01",
+		"turn": -90
+	},
+	"FreeFurniturePack/Meshes/": {
+		"prefix": "Furn_",
+		"take": "Bathtub Bed_Drawer Bed_lamp_3 Classic_chair Classic_Leather_Armchair Classic_Leather_Sofa Classic_Leather_sofa_2 Classic_Round_Table Coffee_Table Commode Elegant_chair Elegant_chair_ottoman Modern_Bed_1 Modern_Bed_2 Modern_Office_chair Old_Chair Picture Table_Lamp Toilet TV",
+		"turn": -90
+	},
+	"HighTechPack1/Assets/meshes/*/": {
+		"prefix": "Tech_",
+		"take": "3DPrinter01 Computer01 Computer02 Computer03 Drone01 Laptop01 Laptop02 Laptop03 PCKeyboard01 PCKeyboard02 PCKeyboard03 PCMouse01 PCMouse02 PCMouse03 Printer01 Screen01 Screen02 Screen03 Screen04 Screen05 Screen06 Speaker01/Speaker01Amplifier Speaker01/Speaker01Blower Speaker01/Speaker01Woofer Speaker03 Turntable01 TV01 TV02 TV03 TV04",
+		"turn": -90
+	},
+	"MusicalPack1/Assets/meshes/*/": {
+		"prefix": "Music_",
+		"take": "AcousticGuitar01 BassGuitar01 BassGuitar01/BassGuitar01Stand01 Cajon01 Contrabass01 DrumKit03 DrumKit05 DrumKit06 DrumKit07 DrumKit08 Violin01",
+		"turn": -90
+	},
+	"TMSportPack/sport/meshes/": {
+		"prefix": "Gym_",
+		"take": "AdjustableBench01 BagGym01 BarbellRack01 Dumbbell01 Dumbbell02 Dumbbell03 Dumbbell04 DumbbellRack01 EllipticalTrainer01 EnergyDrinkVendingMachine01 Espalier01 ExerciseBall01 FitnessballStorage01 FoamBox01 KettleBell01 MedicineBall01 MedicineBallsRack01 PlyoBox01 PlyoBox02 PlyoBox03 PowerRack01 PunchingBag01 RockClimbing01 Rower01 SportsBagMen01 SportsBagWomen01 SportsWaterBottles01 SportsWaterBottles02 Trampoline01 Treadmill01 WoodenBalanceBeamTrail01 WoodenBench01 WoodenMonkeyBars01 YogaMat01",
+		"turn": -90
+	},
+	"ScienceLab/Meshes/OfficeProps/": {
+		"prefix": "Lab_",
+		"take": "BulletinBoard1 BulletinBoard2 Chair1 Chair2 Chair3 CopierMFP FilingCabinets1 FilingCabinets2 FilingCabinetsBox Monitor1 Monitor2 PaperBox PC Phone SM_WaterCooler TableFan Trashcan WallClock",
 		"turn": -90
 	}
 }

@@ -106,7 +106,7 @@ def libraries():
 
 
 # --- Musée
-CENTERS = {"dino": [("Dinosaur", 420), ("Mammoth", 330), ("Whale_Statue", 120), ("Shark_Statue", 110)], "antique": [("Horse_Statue", 210), ("Gothic_Statue", 200), ("Mummy", 200), ("Lion_Head", 90), ("Bust", 80), ("Elephant", 110)],
+CENTERS = {"dino": [("Dinosaur", 420), ("Mammoth", 330), ("Whale_Statue", 120), ("Shark_Statue", 110)], "antique": [("Museum_Hebe", 230), ("Horse_Statue", 210), ("Museum_Philosopher", 180), ("Gothic_Statue", 200), ("Mummy", 200), ("Lion_Head", 90), ("Bust", 80), ("Elephant", 110)],
            "ship": [("Pinnace", 260), ("Big_Ship", 330), ("Cannon", 110), ("Buoy", 200), ("Astronaut", 200)], "arms": [("Knight", 200), ("Totem", 330), ("Cannon", 110), ("Horse_Head", 100), ("Katanas", 90)]}
 
 
@@ -126,17 +126,24 @@ def museum(name, seed, theme, route, cells=(4, 2), night=False):
             x, y = cx + best[0], cy + best[1]
             prop, tall = CENTERS[theme][show % len(CENTERS[theme])]
             show += 1
-            c.add("Box", (x, y, 0), (240, 200, 24), "Marble")
-            c.add(prop, (x, y, 24), tall, yaw=pick.randrange(4) * 90 + 20)
-            for sx in (-1, 1):
-                for sy in (-1, 1):
-                    if free(x + sx * 165, y + sy * 145, 45):
-                        c.add("Rope_Post", (x + sx * 165, y + sy * 145, 0), 95, mass=4)
+            stand = 70 if tall < 260 else 30
+            c.add(("Museum_PillarStand01", "Museum_PillarStand02")[show % 2], (x, y, 0), (240, 240, stand))
+            c.add(prop, (x, y, stand), tall, yaw=pick.randrange(4) * 90 + 20)
+            # Cordons sur les côtés où la piste laisse la place.
+            for dx, dy, yaw in ((0, -165, 0), (0, 165, 0), (-165, 0, 90), (165, 0, 90)):
+                if free(x + dx, y + dy, 130):
+                    c.add("Museum_Stand03", (x + dx, y + dy, 0), yaw=yaw, mass=8)
+            for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                spot = cx + dx * (size[0] / 2 - 75), cy + dy * (size[1] / 2 - 75)
+                if free(*spot, 90):
+                    c.add("Museum_Column01", (*spot, 0), height)
+            if x - cx > -150 and free(cx - 480, cy, 190):
+                c.add("Museum_Bench", (cx - 480, cy, 0), yaw=180)
             for k in range(4):
                 wx = i * size[0] + (170 if k % 2 else size[0] - 170)
                 wy = j * size[1] + (150 if k < 2 else size[1] - 150)
                 if free(wx, wy, 110):
-                    c.add("Box", (wx, wy, 0), (50, 50, 70), "Marble")
+                    c.add("Museum_StairDetail09", (wx, wy, 0), 70)
                     vase = ("Vase", "Antique_Vase", "Brass_Vase", "Vase_Tall")[(k + show) % 4]
                     c.add(vase, (wx, wy, 70), 48, mass=1.2, breaks=130)
             for dx, edge, yaw in ((-320, 14, 90), (320, 14, 90), (-320, -14, -90), (320, -14, -90)):
@@ -147,7 +154,7 @@ def museum(name, seed, theme, route, cells=(4, 2), night=False):
                     c.lamp(cx + dx, wy + (90 if edge > 0 else -90), 400, 500 if night else 1500, 3200, 420) if (i + j + (edge > 0)) % 2 == 0 else None
             c.lamp(cx, cy, height - 60, 1200 if night else 8000, 3400, 1100)
             c.add("Box", (cx, cy, height - 8), (300, 300, 6), "Glow_White" if not night else "Glass_Dark", solid=False)
-    scatter(c, pick, (60, 60, cells[0] * size[0] - 60, cells[1] * size[1] - 60), [("Rope_Post", 95, 4), ("Extinguisher", 60, 3), ("Stool", 46, 2), ("Moon_Rock", 40, 0), ("Treasure", 50, 0), ("Megaphone", 24, 0.5)], 16, 80)
+    scatter(c, pick, (60, 60, cells[0] * size[0] - 60, cells[1] * size[1] - 60), [("Museum_Stand02_withRope02", 0, 6), ("Extinguisher", 60, 3), ("Museum_BlackBox02", 0, 0), ("Stool", 46, 2), ("Moon_Rock", 40, 0), ("Treasure", 50, 0), ("Megaphone", 24, 0.5)], 16, 80)
     return c
 
 
