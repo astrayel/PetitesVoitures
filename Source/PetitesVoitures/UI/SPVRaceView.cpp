@@ -165,6 +165,8 @@ void SPVRaceView::Construct(const FArguments& Args)
 	{
 		Order->AddSlot().AutoHeight().Padding(0.f, 1.f)[RankingLine(i)];
 	}
+	// Place, chronos et vitesse n'ont de sens que derrière une voiture suivie.
+	const auto Followed = [this] { return Racer() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; };
 	const auto Chrono = [this](const FText& Label, TFunction<float()> Read)
 	{
 		return SNew(SHorizontalBox)
@@ -177,7 +179,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 		SNew(SOverlay)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(44.f, 32.f)
 		[
-			SNew(SVerticalBox)
+			SNew(SVerticalBox).Visibility_Lambda(Followed)
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SHorizontalBox)
@@ -194,18 +196,18 @@ void SPVRaceView::Construct(const FArguments& Args)
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(44.f, 36.f)
 		[
-			PVStyle::Card(SNew(SVerticalBox)
+			SNew(SBox).Visibility_Lambda(Followed)[PVStyle::Card(SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Chrono(INVTEXT("Course"), [this]
 				{
 					if (!Race() || !Racer()) { return 0.f; }
 					return Racer()->FinishTime > 0.f ? Racer()->FinishTime : float(FMath::Max(0., Race()->StartTime > 0. ? Race()->GetServerWorldTimeSeconds() - Race()->StartTime : 0.));
 				})]
 				+ SVerticalBox::Slot().AutoHeight()[Chrono(INVTEXT("Dernier"), [this] { return Racer() ? Racer()->LastLap : 0.f; })]
-				+ SVerticalBox::Slot().AutoHeight()[Chrono(INVTEXT("Meilleur"), [this] { return Racer() ? Racer()->BestLap : 0.f; })])
+				+ SVerticalBox::Slot().AutoHeight()[Chrono(INVTEXT("Meilleur"), [this] { return Racer() ? Racer()->BestLap : 0.f; })])]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(44.f, 30.f)
 		[
-			SNew(SHorizontalBox)
+			SNew(SHorizontalBox).Visibility_Lambda(Followed)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() ? FText::AsNumber(FMath::RoundToInt(Car()->GetVelocity().Size() * 0.036)) : FText::GetEmpty(); }), PVStyle::Title(76))
@@ -240,7 +242,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(44.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(250.f).Visibility_Lambda([this] { return Racer() && !ShowResults() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PVStyle::Card(Order)]
+			SNew(SBox).WidthOverride(250.f).Visibility_Lambda([this] { return !ShowResults() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PVStyle::Card(Order)]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 34.f)
 		[
