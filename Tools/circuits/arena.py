@@ -3,7 +3,7 @@ import math
 
 from kit import Circuit
 
-c = Circuit("Arène d'essai", sun=(-50, 30))
+c = Circuit("Arène d'essai", sun=(-50, 30), arena=True)
 c.route(*[(380 * math.cos(a * math.tau / 8), 380 * math.sin(a * math.tau / 8), 5) for a in range(8)])
 c.box(-1000, -1000, 1000, 1000, -20, 0, "Concrete")
 for side in (-1, 1):

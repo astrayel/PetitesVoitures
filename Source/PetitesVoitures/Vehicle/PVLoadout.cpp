@@ -39,3 +39,24 @@ FPVChassis FPVLoadout::Tune(const FPVChassis& Stock) const
 	Out.GripRear *= 1.f - 0.008f * Balance;
 	return Out;
 }
+
+void FPVLoadout::Apply(EPVEffect Effect, FPVChassis& Chassis)
+{
+	const auto Scale = [&Chassis](float Engine, float Top, float Grip)
+	{
+		Chassis.EngineForce *= Engine;
+		Chassis.TopSpeed *= Top;
+		Chassis.GripFront *= Grip;
+		Chassis.GripRear *= Grip;
+	};
+	switch (Effect)
+	{
+	case EPVEffect::Boost: Scale(2.4f, 1.5f, 1.15f); break;
+	case EPVEffect::Grip: Scale(1.1f, 1.f, 1.35f); break;
+	case EPVEffect::Slick: Scale(0.8f, 1.f, 0.3f); break;
+	case EPVEffect::Slow: Scale(0.55f, 0.55f, 1.f); break;
+	case EPVEffect::Mirror: Chassis.MaxSteer *= -1.f; break;
+	case EPVEffect::Stunned: Scale(0.f, 1.f, 0.8f); break;
+	default: break;
+	}
+}

@@ -21,6 +21,8 @@ namespace PVStyle
 	FText Time(float Seconds);
 
 	inline FText Str(const FString& Value) { return FText::FromString(Value); }
+	/** Nom affiché d'une valeur d'énumération. */
+	template<typename T> FText NameOf(T Value) { return StaticEnum<T>()->GetDisplayNameTextByValue(int64(Value)); }
 	TSharedRef<SWidget> Text(TAttribute<FText> Value, const FSlateFontInfo& Font, const TAttribute<FSlateColor>& Colour = FSlateColor(Paper));
 	/** Fond translucide autour d'un contenu. */
 	TSharedRef<SWidget> Card(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(18.f));

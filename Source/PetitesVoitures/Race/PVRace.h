@@ -2,6 +2,7 @@
 
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "Race/PVItems.h"
 #include "Vehicle/PVLoadout.h"
 #include "PVRace.generated.h"
 
@@ -12,8 +13,17 @@ UENUM()
 enum class EPVMode : uint8
 {
 	Race UMETA(DisplayName = "Course"),
+	Elimination UMETA(DisplayName = "Dernier en piste"),
+	Items UMETA(DisplayName = "Course à objets"),
+	Surprise UMETA(DisplayName = "Bonus-malus"),
+	TimeTrial UMETA(DisplayName = "Contre-la-montre"),
+	Derby UMETA(DisplayName = "Destruction"),
+	Flag UMETA(DisplayName = "Capture du drapeau"),
 	Count UMETA(Hidden)
 };
+
+/** Modes joués dans une arène ouverte, sans suivre la piste. */
+inline bool IsArenaMode(EPVMode Mode) { return Mode == EPVMode::Derby || Mode == EPVMode::Flag; }
 
 /** Course en cours, vue par tous. Les instants sont en temps serveur (GetServerWorldTimeSeconds). */
 UCLASS()
@@ -26,10 +36,21 @@ public:
 
 	bool IsRunning() const { return Phase != EPVPhase::Finished && StartTime > 0. && GetServerWorldTimeSeconds() >= StartTime; }
 
+	/** Les pilotes sortent un à un. */
+	bool IsKnockout() const { return Mode == EPVMode::Elimination || Mode == EPVMode::Derby; }
+	/** Secondes depuis le départ ; 0 avant. */
+	double GetElapsed() const { return StartTime > 0. ? FMath::Max(0., GetServerWorldTimeSeconds() - StartTime) : 0.; }
+
+	UPROPERTY(Replicated) EPVMode Mode = EPVMode::Race;
 	UPROPERTY(Replicated) EPVPhase Phase = EPVPhase::Grid;
 	/** Instant du départ ; 0 tant qu'il n'est pas fixé. */
 	UPROPERTY(Replicated) double StartTime = 0.;
+	/** Tours à parcourir, ou points à marquer pour le drapeau. */
 	UPROPERTY(Replicated) uint8 Laps = 3;
+	/** Prochaine élimination ou fin de partie, en secondes depuis le départ ; 0 : aucune. */
+	UPROPERTY(Replicated) float Deadline = 0.f;
+	UPROPERTY(Replicated) uint8 RedScore = 0;
+	UPROPERTY(Replicated) uint8 BlueScore = 0;
 };
 
 /** Résultats d'un pilote, humain ou bot. */
@@ -53,6 +74,16 @@ public:
 	UPROPERTY(Replicated) float FinishTime = 0.f;
 	/** Distance parcourue, cm : ordonne le classement. */
 	UPROPERTY(Replicated) float Travelled = 0.f;
+
+	/** Éliminé : ne conduit plus. */
+	UPROPERTY(Replicated) bool bOut = false;
+	UPROPERTY(Replicated) EPVItem Item = EPVItem::None;
+	/** Destruction : état de la voiture, %. */
+	UPROPERTY(Replicated) float Health = 100.f;
+	/** Voitures détruites ou drapeaux rapportés. */
+	UPROPERTY(Replicated) uint8 Score = 0;
+	/** Drapeau : 0 rouge, 1 bleu. */
+	UPROPERTY(Replicated) uint8 Team = 0;
 
 	/** Serveur : choix reçu à la connexion. */
 	FPVLoadout Loadout;

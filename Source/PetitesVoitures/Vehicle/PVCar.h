@@ -35,6 +35,14 @@ public:
 	/** Applique Loadout : carrosserie, roues, peinture, physique. */
 	UFUNCTION() void Dress();
 
+	/** Serveur : applique un effet passager, qui remplace le précédent. */
+	void Affect(EPVEffect Value, float Seconds);
+	EPVEffect GetEffect() const { return Effect; }
+	/** Serveur : projette la voiture ; Spin en rad/s. Sans effet sous bouclier. */
+	void Knock(const FVector& Velocity, float Spin);
+	float GetMass() const { return Chassis.Mass; }
+	void NextCamera() { ++CameraView; PlaceCamera(); }
+
 	int32 GetGroundedWheels() const { return GroundedWheels; }
 	int32 GetResimulatedSteps() const { return ResimulatedSteps; }
 	/** Commandes reçues du réseau et appliquées ; doit croître sur le serveur pour chaque client. */
@@ -52,6 +60,10 @@ protected:
 
 private:
 	void PlaceCamera();
+	/** Fiche physique : voiture, réglages, effet en cours. */
+	UFUNCTION() void UpdateChassis();
+	UFUNCTION() void OnHit(UPrimitiveComponent* Self, AActor* Other, UPrimitiveComponent* OtherComponent, FVector Impulse, const FHitResult& Hit);
+	UFUNCTION(Server, Reliable) void ServerUseItem();
 	void PushControls();
 	void PullSimulation(float DeltaTime);
 	/** Commandes du pilote : joueur, ou pilote automatique pour un bot et avec -PVAutoDrive. Neutres avant le départ. */
@@ -59,6 +71,9 @@ private:
 	UFUNCTION(Server, Reliable) void ServerRecover();
 
 	UPROPERTY(ReplicatedUsing = Dress) FPVLoadout Loadout;
+	UPROPERTY(ReplicatedUsing = UpdateChassis) EPVEffect Effect = EPVEffect::None;
+	double EffectEnd = 0.;
+	FPVChassis Stock;
 	FPVChassis Chassis;
 	TSharedPtr<const FPVChassis> PendingChassis;
 	FPVControls Controls;

@@ -31,6 +31,21 @@ enum class EPVFinish : uint8
 	Pearl UMETA(DisplayName = "Nacré"), Chrome UMETA(DisplayName = "Chromé")
 };
 
+/** État passager d'une voiture : modifie sa fiche physique sur toutes les machines. */
+UENUM()
+enum class EPVEffect : uint8
+{
+	None UMETA(DisplayName = ""),
+	Boost UMETA(DisplayName = "Turbo"),
+	Grip UMETA(DisplayName = "Pneus collants"),
+	Shield UMETA(DisplayName = "Bouclier"),
+	/** À partir d'ici, effets subis, arrêtés par le bouclier. */
+	Slick UMETA(DisplayName = "Huile"),
+	Slow UMETA(DisplayName = "Pile faible"),
+	Mirror UMETA(DisplayName = "Direction inversée"),
+	Stunned UMETA(DisplayName = "Court-circuit")
+};
+
 /** Choix du joueur, envoyé au serveur à la connexion puis répliqué. */
 USTRUCT()
 struct FPVLoadout
@@ -58,4 +73,5 @@ struct FPVLoadout
 
 	/** Fiche physique de la voiture avec les réglages du joueur. */
 	FPVChassis Tune(const FPVChassis& Stock) const;
+	static void Apply(EPVEffect Effect, FPVChassis& Chassis);
 };

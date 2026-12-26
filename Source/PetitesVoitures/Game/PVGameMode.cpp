@@ -4,12 +4,14 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Game/PVPlayer.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Net/PVLanSubsystem.h"
 #include "PVData.h"
 #include "Race/PVBot.h"
 #include "Race/PVRace.h"
+#include "Race/PVRules.h"
 #include "UI/PVHud.h"
 #include "Vehicle/PVCar.h"
 
@@ -27,6 +29,7 @@ APVGameMode::APVGameMode()
 	GameStateClass = APVRace::StaticClass();
 	PlayerStateClass = APVRacer::StaticClass();
 	HUDClass = APVHud::StaticClass();
+	PlayerControllerClass = APVPlayer::StaticClass();
 }
 
 void APVGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
@@ -42,11 +45,31 @@ void APVGameMode::InitGame(const FString& MapName, const FString& Options, FStri
 	Circuit->Open(*Id);
 }
 
+void APVGameMode::InitGameState()
+{
+	Super::InitGameState();
+	APVRace* Race = GetGameState<APVRace>();
+	Race->Mode = EPVMode(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Mode"), 0), 0, int32(EPVMode::Count) - 1));
+	Rules = UPVRules::Create(*this, Race->Mode);
+	Race->Laps = uint8(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Laps"), Circuit->GetData().Laps), 1, 99));
+}
+
+float APVGameMode::GetCutPeriod() const
+{
+	return FMath::Clamp(Circuit->GetRoute().GetLength() / 420.f, 12.f, 45.f);
+}
+
+bool APVGameMode::PlayerCanRestart_Implementation(APlayerController* Player)
+{
+	// On n'entre pas en cours de partie dans un mode à élimination : on regarde.
+	const APVRace* Race = GetGameState<APVRace>();
+	return !(Race->IsKnockout() && Race->IsRunning()) && Super::PlayerCanRestart_Implementation(Player);
+}
+
 void APVGameMode::StartPlay()
 {
 	Super::StartPlay();
-	APVRace* Race = GetGameState<APVRace>();
-	Race->Laps = uint8(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Laps"), Circuit->GetData().Laps), 1, 99));
+	Rules->Begin();
 	AddBots();
 	GetGameInstance()->GetSubsystem<UPVLanSubsystem>()->AdvertiseOrFind();
 }
@@ -66,7 +89,13 @@ FString APVGameMode::InitNewPlayer(APlayerController* Player, const FUniqueNetId
 APawn* APVGameMode::SpawnDefaultPawnAtTransform_Implementation(AController* NewPlayer, const FTransform& Transform)
 {
 	APVCar* Car = GetWorld()->SpawnActorDeferred<APVCar>(APVCar::StaticClass(), Transform, nullptr, GetInstigator(), ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-	Car->SetLoadout(NewPlayer->GetPlayerState<APVRacer>()->Loadout);
+	const APVRacer* Racer = NewPlayer->GetPlayerState<APVRacer>();
+	FPVLoadout Loadout = Racer->Loadout;
+	if (GetGameState<APVRace>()->Mode == EPVMode::Flag)
+	{
+		Loadout.Paint = Racer->Team ? FColor(20, 80, 220) : FColor(215, 25, 20);
+	}
+	Car->SetLoadout(Loadout);
 	Car->FinishSpawning(Transform);
 	return Car;
 }
@@ -95,7 +124,8 @@ void APVGameMode::RestartPlayer(AController* NewPlayer)
 		return;
 	}
 	double Total = 0.;
-	const FTransform Slot = Circuit->GetGridSlot(NextGridSlot++, Total);
+	Rules->Enter(*NewPlayer->GetPlayerState<APVRacer>(), NextGridSlot);
+	const FTransform Slot = Rules->GetSlot(NextGridSlot++, Total);
 	RestartPlayerAtTransform(NewPlayer, Slot);
 	if (APVCar* Car = NewPlayer->GetPawn<APVCar>())
 	{
@@ -120,8 +150,7 @@ void APVGameMode::Tick(float DeltaTime)
 	}
 	Race->Phase = EPVPhase::Racing;
 
-	bool bAllFinished = true;
-	bool bAny = false;
+	const bool bArena = IsArenaMode(Race->Mode);
 	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
 	{
 		APVRacer* Racer = It->GetPlayerState<APVRacer>();
@@ -130,18 +159,20 @@ void APVGameMode::Tick(float DeltaTime)
 			continue;
 		}
 		const FPVProgress& Progress = It->GetProgress();
-		Racer->Travelled = float(Progress.Total);
-		Racer->CompleteLaps(Progress.Laps(Route), *Race);
-		bAny = true;
-		bAllFinished &= Racer->FinishTime > 0.f;
+		if (!bArena)
+		{
+			Racer->Travelled = float(Progress.Total);
+			Racer->CompleteLaps(Progress.Laps(Route), *Race);
+		}
 		// Un humain se remet en piste lui-même ; un bot coincé, non.
-		if (Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && It->GetStuckTime() > StartDelay)
+		if (!bArena && Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && !bArena && It->GetStuckTime() > StartDelay)
 		{
 			It->Recover();
 		}
 	}
 	UpdateRanks();
-	if (bAny && bAllFinished)
+	Rules->Tick(DeltaTime);
+	if (Rules->IsOver())
 	{
 		Race->Phase = EPVPhase::Finished;
 	}
@@ -152,17 +183,12 @@ void APVGameMode::UpdateRanks()
 	TArray<APVRacer*> Racers;
 	for (APlayerState* Player : GameState->PlayerArray)
 	{
-		if (APVRacer* Racer = Cast<APVRacer>(Player); Racer && Racer->GetPawn())
+		if (APVRacer* Racer = Cast<APVRacer>(Player); Racer && (Racer->GetPawn() || Racer->bOut))
 		{
 			Racers.Add(Racer);
 		}
 	}
-	Algo::Sort(Racers, [](const APVRacer* A, const APVRacer* B)
-	{
-		const bool bA = A->FinishTime > 0.f, bB = B->FinishTime > 0.f;
-		if (bA != bB) { return bA; }
-		return bA ? A->FinishTime < B->FinishTime : A->Travelled > B->Travelled;
-	});
+	Algo::Sort(Racers, [this](const APVRacer* A, const APVRacer* B) { return Rules->IsAhead(*A, *B); });
 	for (int32 i = 0; i < Racers.Num(); ++i)
 	{
 		Racers[i]->Rank = uint8(i + 1);

@@ -106,6 +106,24 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	FPVControls Out;
 	Out.Steer = FMath::Clamp(float(FMath::Atan2(Local.Y, Local.X)) * 1.8f, -1.f, 1.f);
 	Out.Throttle = FMath::Clamp((Allowed - Speed) / 80.f, -1.f, 1.f);
+	Unstick(Out, Car, Speed, Now);
+	return Out;
+}
+
+FPVControls FPVAutopilot::Reach(const FVector& Goal, const FTransform& Car, float Speed, double Now)
+{
+	const FVector Local = Car.InverseTransformPosition(Goal);
+	const float Angle = float(FMath::Atan2(Local.Y, Local.X));
+	FPVControls Out;
+	Out.Steer = FMath::Clamp(Angle * 1.8f, -1.f, 1.f);
+	// Cible de côté ou derrière : ralentir pour tourner court.
+	Out.Throttle = FMath::Abs(Angle) > 1.f && Speed > 350.f ? -0.5f : 1.f;
+	Unstick(Out, Car, Speed, Now);
+	return Out;
+}
+
+void FPVAutopilot::Unstick(FPVControls& Out, const FTransform& Car, float Speed, double Now)
+{
 	Out.bRight = Car.GetUnitAxis(EAxis::Z).Z < 0.3;
 
 	// Bloquée plus d'une seconde contre un obstacle : marche arrière pendant 0,8 s.
@@ -123,5 +141,4 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 		Out.Throttle = -0.8f;
 		Out.Steer = -Out.Steer;
 	}
-	return Out;
 }

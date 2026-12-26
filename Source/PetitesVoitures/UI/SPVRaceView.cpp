@@ -28,6 +28,35 @@ const APVRacer* SPVRaceView::Racer() const
 	return Car() ? Car()->GetPlayerState<APVRacer>() : nullptr;
 }
 
+const APVRacer* SPVRaceView::Self() const
+{
+	const APlayerController* Player = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
+	return Player ? Player->GetPlayerState<APVRacer>() : nullptr;
+}
+
+bool SPVRaceView::ShowResults() const
+{
+	return Race() && (Race()->Phase == EPVPhase::Finished || !Race()->IsKnockout() && Racer() && Racer()->FinishTime > 0.f);
+}
+
+FText SPVRaceView::Status() const
+{
+	const APVRace* State = Race();
+	const APVRacer* Me = Racer();
+	if (!State || !Me)
+	{
+		return FText::GetEmpty();
+	}
+	const int32 Left = FMath::Max(0, FMath::CeilToInt(State->Deadline - State->GetElapsed()));
+	switch (State->Mode)
+	{
+	case EPVMode::Elimination: return Str(FString::Printf(TEXT("ÉLIMINATION DANS %d S"), Left));
+	case EPVMode::Derby: return Str(FString::Printf(TEXT("ÉTAT %d %%   DÉTRUITES %d   %d:%02d"), FMath::CeilToInt(Me->Health), Me->Score, Left / 60, Left % 60));
+	case EPVMode::Flag: return Str(FString::Printf(TEXT("ROUGE %d   BLEU %d   %d:%02d"), State->RedScore, State->BlueScore, Left / 60, Left % 60));
+	default: return State->Laps < 99 ? Str(FString::Printf(TEXT("TOUR %d / %d"), FMath::Clamp(Me->Lap + 1, 1, int32(State->Laps)), State->Laps)) : Str(FString::Printf(TEXT("TOUR %d"), FMath::Max(1, Me->Lap + 1)));
+	}
+}
+
 TArray<const APVRacer*> SPVRaceView::Ranking() const
 {
 	TArray<const APVRacer*> Out;
@@ -57,8 +86,12 @@ FText SPVRaceView::Centre() const
 	{
 		return Left > 3. ? INVTEXT("PRÊTS") : FText::AsNumber(FMath::CeilToInt(Left));
 	}
-	const APVRacer* Me = Racer();
-	if (Me && Me->FinishTime > 0.f)
+	const APVRacer* Me = Self();
+	if (Me && Me->bOut && State->Phase != EPVPhase::Finished)
+	{
+		return State->GetElapsed() - Me->FinishTime < 4. ? INVTEXT("ÉLIMINÉ") : FText::GetEmpty();
+	}
+	if (Me && Me->Rank && (Me->FinishTime > 0.f || State->Phase == EPVPhase::Finished))
 	{
 		return Me->Rank == 1 ? INVTEXT("VICTOIRE") : INVTEXT("ARRIVÉE");
 	}
@@ -84,6 +117,8 @@ TSharedRef<SWidget> SPVRaceView::RankingLine(int32 Index)
 			const APVRacer* Me = Entry();
 			if (!Me || Order.IsEmpty()) { return FText::GetEmpty(); }
 			if (Me->FinishTime > 0.f) { return PVStyle::Time(Me->FinishTime); }
+			if (Race()->Mode == EPVMode::TimeTrial) { return PVStyle::Time(Me->BestLap); }
+			if (IsArenaMode(Race()->Mode)) { return Str(Race()->Mode == EPVMode::Derby ? FString::Printf(TEXT("%d %%"), FMath::CeilToInt(Me->Health)) : FString::FromInt(Me->Score)); }
 			const float Gap = (Order[0]->Travelled - Me->Travelled) / 450.f;
 			return Me == Order[0] ? FText::GetEmpty() : Str(FString::Printf(TEXT("+%.1f"), FMath::Max(0.f, Gap)));
 		}), Font, FSlateColor(PVStyle::Muted))];
@@ -123,10 +158,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				PVStyle::Text(TAttribute<FText>::CreateLambda([this]
-				{
-					return Race() && Racer() ? Str(FString::Printf(TEXT("TOUR %d / %d"), FMath::Clamp(Racer()->Lap + 1, 1, int32(Race()->Laps)), Race()->Laps)) : FText::GetEmpty();
-				}), PVStyle::Label(26))
+				PVStyle::Text(TAttribute<FText>::CreateSP(this, &SPVRaceView::Status), PVStyle::Label(26))
 			]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(44.f, 36.f)
@@ -177,7 +209,26 @@ void SPVRaceView::Construct(const FArguments& Args)
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(44.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(250.f).Visibility_Lambda([this] { return Racer() && Racer()->FinishTime <= 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PVStyle::Card(Order)]
+			SNew(SBox).WidthOverride(250.f).Visibility_Lambda([this] { return Racer() && !ShowResults() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[PVStyle::Card(Order)]
+		]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 34.f)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 8.f)
+			[
+				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() ? PVStyle::NameOf(Car()->GetEffect()) : FText::GetEmpty(); }), PVStyle::Title(30), FSlateColor(PVStyle::Accent))
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SNew(SBox).Visibility_Lambda([this] { return Racer() && Racer()->Item != EPVItem::None ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+				[
+					PVStyle::Card(PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Racer() ? PVStyle::NameOf(Racer()->Item) : FText::GetEmpty(); }), PVStyle::Title(28)))
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() && Self() && Car()->GetPlayerState() != Self() ? FText::Format(INVTEXT("Vous suivez {0}   ‹ › pour changer"), Str(Car()->GetPlayerState() ? Car()->GetPlayerState()->GetPlayerName() : FString())) : FText::GetEmpty(); }), PVStyle::Label(20))
+			]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 190.f, 0.f, 0.f)
 		[
@@ -193,7 +244,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 	}
 	StaticCastSharedRef<SOverlay>(ChildSlot.GetWidget())->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 190.f, 0.f, 0.f)
 	[
-		SNew(SBox).WidthOverride(440.f).Visibility_Lambda([this] { return Racer() && Racer()->FinishTime > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		SNew(SBox).WidthOverride(440.f).Visibility_Lambda([this] { return ShowResults() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		[
 			PVStyle::Card(Results)
 		]
