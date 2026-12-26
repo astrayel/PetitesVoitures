@@ -15,7 +15,7 @@
 namespace
 {
 	constexpr int32 Magic = 0x31525650; // « PVR1 »
-	constexpr int32 MaxSize = 512 << 20;
+	constexpr int32 FilmLimit = 512 << 20;
 
 	void SerializeRotation(FArchive& Ar, FQuat4f& Rotation)
 	{
@@ -112,7 +112,7 @@ bool FPVFilm::Transfer(const FString& File, bool bSave)
 		return false;
 	}
 	const int32 Size = *reinterpret_cast<const int32*>(Packed.GetData());
-	if (Size <= 0 || Size > MaxSize)
+	if (Size <= 0 || Size > FilmLimit)
 	{
 		return false;
 	}

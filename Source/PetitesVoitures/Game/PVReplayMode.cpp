@@ -33,7 +33,7 @@ void APVReplayMode::StartPlay()
 	}
 	APVRace* Race = GetGameState<APVRace>();
 	Race->bReplay = true;
-	Race->Mode = EPVMode(FMath::Min(Film.Mode, uint8(EPVMode::Count) - 1));
+	Race->Mode = EPVMode(FMath::Min<int32>(Film.Mode, int32(EPVMode::Count) - 1));
 	Race->Laps = Film.Laps;
 	Race->Phase = EPVPhase::Racing;
 	GetWorld()->SpawnActor<APVCircuit>()->Open(Film.Circuit);
