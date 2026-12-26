@@ -6,8 +6,8 @@ import json
 import math
 from pathlib import Path
 
-import bmesh
 import bpy
+import bmesh
 from mathutils import Matrix, Vector
 
 TARGET = Path(__file__).resolve().parents[2] / "Saved" / "Assets" / "ready_cars"
