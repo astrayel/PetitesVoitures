@@ -305,8 +305,11 @@ void APVCar::Tick(float DeltaTime)
 	if (const APVCircuit* Circuit = APVCircuit::Get(GetWorld()); Circuit && Circuit->GetRoute().IsValid())
 	{
 		Progress.Update(Circuit->GetRoute(), GetActorLocation());
-		if (FVector::Dist(GetActorLocation(), StuckAt) > 60.)
+		// En course, seule compte l'avancée sur le tracé : aller et venir contre un rebord, c'est être coincé.
+		const APVRace* Race = GetWorld()->GetGameState<APVRace>();
+		if (Race && !IsArenaMode(Race->Mode) ? Progress.Total > StuckTotal + 60. : FVector::Dist(GetActorLocation(), StuckAt) > 60.)
 		{
+			StuckTotal = Progress.Total;
 			StuckAt = GetActorLocation();
 			StuckSince = GetWorld()->GetTimeSeconds();
 		}
@@ -465,6 +468,7 @@ void APVCar::Recover()
 		Here = Route.Restart(Here - 50.f);
 	}
 	StuckSince = Now;
+	StuckTotal = Here;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
