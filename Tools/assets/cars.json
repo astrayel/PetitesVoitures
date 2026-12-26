@@ -122,6 +122,7 @@
 		"faces": 16000
 	},
 	"touring_s": {
+		"seed": 7,
 		"prompt": "a 1/10 scale RC touring race car, four-door saloon lowered body, wide splitter, trunk wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000
 	},
