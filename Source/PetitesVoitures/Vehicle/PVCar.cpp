@@ -55,12 +55,12 @@ APVCar::APVCar()
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
 	Body->SetSimulatePhysics(true);
 	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
-	UPhysicalMaterial* Shell = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Shell"));
-	Shell->Friction = 0.12f;
-	Shell->Restitution = 0.25f;
-	Shell->bOverrideFrictionCombineMode = true;
-	Shell->FrictionCombineMode = EFrictionCombineMode::Min;
-	Body->SetPhysMaterialOverride(Shell);
+	UPhysicalMaterial* Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));
+	Slippery->Friction = 0.12f;
+	Slippery->Restitution = 0.25f;
+	Slippery->bOverrideFrictionCombineMode = true;
+	Slippery->FrictionCombineMode = EFrictionCombineMode::Min;
+	Body->SetPhysMaterialOverride(Slippery);
 	Body->BodyInstance.SetMassOverride(Chassis.Mass);
 	Body->BodyInstance.COMNudge = Chassis.CenterOfMass;
 	Body->BodyInstance.bUseCCD = true;
