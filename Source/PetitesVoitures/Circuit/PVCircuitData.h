@@ -58,6 +58,8 @@ struct FPVCircuitData
 	UPROPERTY() float MaxOffset = 500.f;
 	UPROPERTY() TArray<FPVPiece> Pieces;
 	UPROPERTY() TArray<FPVLamp> Lamps;
+	/** Plaques d'accélération : élan d'un looping ou d'un saut. */
+	UPROPERTY() TArray<FVector> Boosts;
 	/** Tangage et lacet du soleil. */
 	UPROPERTY() FVector2D Sun = FVector2D(-35., 60.);
 	UPROPERTY() float SunLux = 60000.f;

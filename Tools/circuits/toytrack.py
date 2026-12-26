@@ -11,9 +11,9 @@ WIDTH = 84.0
 
 
 def layout(*moves):
-    """Tracé tortue : ("s", longueur[, montée]) droite, ("t", angle, rayon[, montée]) virage (+ : droite), ("o", rayon, décalage) looping, ("j", longueur, creux) saut."""
+    """Tracé tortue : ("s", longueur[, montée]) droite, ("t", angle, rayon[, montée]) virage (+ : droite), ("o", rayon, décalage) looping, ("j", longueur, creux) saut. Une plaque d'accélération précède looping et saut."""
     here, heading = np.zeros(3), 0.0
-    pieces, points, ups, bank = [], [here.copy()], [mesh.UP], [0.0]
+    pieces, points, ups, bank, boosts = [], [here.copy()], [mesh.UP], [0.0], []
 
     def put(point, up=mesh.UP, tilt=0.0):
         points.append(np.array(point, float))
@@ -28,6 +28,8 @@ def layout(*moves):
 
     for kind, *args in moves:
         ahead = np.array([math.cos(math.radians(heading)), math.sin(math.radians(heading)), 0])
+        if kind in "oj":
+            boosts.append((here - ahead * 60, heading))
         if kind == "s":
             length, rise = args[0], args[1] if len(args) > 1 else 0
             start, steps = here.copy(), max(2, round(length / 20))
@@ -59,7 +61,7 @@ def layout(*moves):
             here = here + ahead * length - mesh.UP * drop
             points = [here.copy()]
     flush()
-    return pieces, here, heading % 360
+    return pieces, here, heading % 360, boosts
 
 
 def solve(moves):
@@ -80,10 +82,13 @@ def build(c, moves, origin=(0, 0, 0), yaw=0.0, colors=("Plastic_Orange",), rim="
     turn = math.radians(yaw)
     spin = np.array([[math.cos(turn), math.sin(turn), 0], [-math.sin(turn), math.cos(turn), 0], [0, 0, 1]])
     moves = solve(moves)
-    pieces, here, heading = layout(*moves)
+    pieces, here, heading, boosts = layout(*moves)
     gap = np.linalg.norm(here[:2])
     if gap > 30 or min(heading, 360 - heading) > 1:
         print("   piste non refermée :", [round(float(v)) for v in here], heading)
+    for at, course in boosts:
+        x, y, z = at @ spin + np.array(origin, float)
+        c.boost(x, y, z + 0.2, course + yaw)
     path = []
     for i, (points, ups, bank) in enumerate(pieces):
         points, ups = points @ spin + np.array(origin, float), ups @ spin

@@ -11,6 +11,7 @@ import mesh
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "Content" / "Circuits"
 SIZES = json.loads((ROOT / "Tools" / "assets" / "sizes.json").read_text(encoding="utf-8"))
+FOLIAGE = {name for name, prop in json.loads((ROOT / "Tools" / "assets" / "props.json").read_text(encoding="utf-8")).items() if prop.get("foliage")}
 MATERIALS = json.loads((ROOT / "Tools" / "assets" / "materials.json").read_text(encoding="utf-8"))
 CLEARANCE = 15.0
 
@@ -56,7 +57,7 @@ def loop(entry, heading, radius, shift):
 class Circuit:
     def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300, arena=False, ambience="amb_home", night=0.0, fog=0.0, exposure=0.0):
         self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
-                     "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": []}
+                     "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": [], "boosts": []}
         self.surfaces = {}
 
     def route(self, *points):
@@ -70,7 +71,7 @@ class Circuit:
         if any(size):
             piece["size"] = xyz(*size)
         piece.update({key: value for key, value in (("material", material), ("mass", mass), ("break", breaks)) if value})
-        if not solid:
+        if not solid or mesh in FOLIAGE:
             piece["solid"] = False
         if count:
             piece.update(count=dict(zip("xyz", map(int, (*count, 1, 1)))), step=xyz(*(*step, 0, 0)[:3]))
@@ -141,6 +142,16 @@ class Circuit:
                       for shape in [[(half, 0), (half, rim), (edge, rim), (edge, -thickness), (half, -thickness)]]]
         for suffix, surface, profile in parts:
             self.surface(name + suffix, mesh.sweep(path, profile, ups, bank), surface)
+
+    def boost(self, x, y, z, yaw=0.0, pitch=0.0, width=64.0):
+        """Plaque d'accélération : trois chevrons lumineux."""
+        self.data["boosts"].append(xyz(x, y, z + 6))
+        turn, half = math.radians(yaw), width / 4
+        for k in range(3):
+            for side in (-1, 1):
+                u, v = k * 22 - 22, side * half
+                self.add("Box", (x + u * math.cos(turn) - v * math.sin(turn), y + u * math.sin(turn) + v * math.cos(turn), z + u * math.sin(math.radians(pitch))),
+                         (8, half * 2.2, 0.6), "Neon_Yellow", yaw=yaw + side * 35, pitch=pitch, solid=False)
 
     def lamp(self, x, y, z, lumens=2500, kelvin=2900, radius=700, color=None):
         """color : nom d'un matériau, dont la lampe prend la teinte."""

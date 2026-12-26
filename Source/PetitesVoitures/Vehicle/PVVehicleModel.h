@@ -19,6 +19,8 @@ struct FPVChassis
 	UPROPERTY() float SuspensionTravel = 3.f;
 	UPROPERTY() float SpringStiffness = 400.f;
 	UPROPERTY() float SpringDamping = 17.f;
+	/** Appui supplémentaire sur une piste qui se redresse, en fraction du poids : tient un looping lancé. */
+	UPROPERTY() float Adhesion = 1.5f;
 
 	UPROPERTY() float EngineForce = 2600.f;
 	UPROPERTY() float BrakeForce = 3200.f;

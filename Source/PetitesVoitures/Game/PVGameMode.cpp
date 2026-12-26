@@ -10,6 +10,7 @@
 #include "Net/PVLanSubsystem.h"
 #include "PVData.h"
 #include "Race/PVBot.h"
+#include "Race/PVItems.h"
 #include "Race/PVRace.h"
 #include "Race/PVRules.h"
 #include "UI/PVHud.h"
@@ -70,6 +71,10 @@ void APVGameMode::StartPlay()
 {
 	Super::StartPlay();
 	Rules->Begin();
+	for (const FVector& At : Circuit->GetData().Boosts)
+	{
+		GetWorld()->SpawnActor<APVBooster>(At, FRotator::ZeroRotator);
+	}
 	AddBots();
 	GetGameInstance()->GetSubsystem<UPVLanSubsystem>()->AdvertiseOrFind();
 }
@@ -151,6 +156,7 @@ void APVGameMode::Tick(float DeltaTime)
 	Race->Phase = EPVPhase::Racing;
 
 	const bool bArena = IsArenaMode(Race->Mode);
+	const double Elapsed = Race->GetServerWorldTimeSeconds() - Race->StartTime;
 	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
 	{
 		APVRacer* Racer = It->GetPlayerState<APVRacer>();
@@ -165,7 +171,7 @@ void APVGameMode::Tick(float DeltaTime)
 			Racer->CompleteLaps(Progress.Laps(Route), *Race);
 		}
 		// Un humain se remet en piste lui-même ; un bot coincé, non.
-		if (!bArena && Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && It->GetStuckTime() > StartDelay)
+		if (!bArena && Progress.Offset > Circuit->GetData().MaxOffset || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && FMath::Min(It->GetStuckTime(), Elapsed) > StartDelay)
 		{
 			It->Recover();
 		}

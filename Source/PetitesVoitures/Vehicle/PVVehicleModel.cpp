@@ -94,7 +94,9 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 		const FVector Longitudinal = Long * LongForce;
 		const FVector Arm = Hit.Point - WorldCoM;
 		const FVector RaisedArm = Arm - Up * (Arm | Up) * C.RollCompensation;
-		Out.Force += Suspension + Lateral + Longitudinal;
+		// Rien sur le plat ni à basse vitesse : une voiture arrêtée la tête en bas tombe.
+		const float Steep = FMath::Clamp((0.8f - Hit.Normal.Z) * 2.f, 0.f, 1.f) * FMath::Clamp(FMath::Abs(ForwardSpeed) / 400.f - 0.5f, 0.f, 1.f);
+		Out.Force += Suspension + Lateral + Longitudinal - Hit.Normal * (C.Adhesion * Steep * QuarterMass * 980.f);
 		Out.Torque += (Arm ^ Suspension) + (RaisedArm ^ (Lateral + Longitudinal));
 	}
 

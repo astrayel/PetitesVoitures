@@ -24,6 +24,7 @@
 #include "Net/UnrealNetwork.h"
 #include "PVData.h"
 #include "PBDRigidsSolver.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "Physics/NetworkPhysicsComponent.h"
 #include "Race/PVBot.h"
@@ -53,6 +54,13 @@ APVCar::APVCar()
 	Body->SetBoxExtent(Chassis.HalfExtent);
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
 	Body->SetSimulatePhysics(true);
+	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
+	UPhysicalMaterial* Shell = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Shell"));
+	Shell->Friction = 0.12f;
+	Shell->Restitution = 0.25f;
+	Shell->bOverrideFrictionCombineMode = true;
+	Shell->FrictionCombineMode = EFrictionCombineMode::Min;
+	Body->SetPhysMaterialOverride(Shell);
 	Body->BodyInstance.SetMassOverride(Chassis.Mass);
 	Body->BodyInstance.COMNudge = Chassis.CenterOfMass;
 	Body->BodyInstance.bUseCCD = true;

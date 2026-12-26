@@ -27,7 +27,7 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
             c.box(x - 40, y + side * 330, x + 40, y + side * 870, -4, 0.6, "Sidewalk")
             if (i + row) % 2:
                 kind, height = CARS[pick.randrange(len(CARS))]
-                c.add(kind, (x + 405, y + side * 560, 0.6), height, yaw=side * 90)
+                c.add(kind, (x + 405, y + side * 515, 0.6), height, yaw=side * 90)
     for i in range(6):
         for y, yaw in ((-1250, 90), (5250, -90)):
             c.house(200 + i * 1150, y, 700, 680, yaw, *FACADES[(i + seed + (y > 0)) % len(FACADES)], height=pick.choice((300, 540, 560)))

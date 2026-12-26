@@ -49,7 +49,7 @@ def mall(name, seed, night=False, shut=False):
     c.add("Coffee_Cart", (4800, 2500, 0), 190, yaw=30)
     for i, (x, y) in enumerate(((950, 1450), (950, 2150), (6350, 1450), (6350, 2150), (2900, 2500), (4700, 1250), (2700, 1250))):
         c.add("Palm", (x, y, 0), 300, yaw=i * 50)
-        c.add("Street_Seat" if i % 2 else "Bench", (x + 170, y, 0), 85, yaw=90)
+        c.add("Street_Seat" if i % 2 else "Bench", (x + 170, y, 0), 85, yaw=0 if i % 2 else 90)
     if night:
         for x in range(900, W, 1700):
             for y in (400, D - 400):
