@@ -82,7 +82,7 @@ def meshes(only):
         image, target = SOURCES / "images" / f"{name}.png", SOURCES / "props" / name / "scene.glb"
         if image.exists() and not target.exists():
             graph = generate_mesh.build_graph(upload(SERVER, image), f"3d/{name}", prop.get("faces", 12000), prop.get("texture", 2048),
-                                              1024 if prop.get("faces", 12000) > 8000 else 512, 42, prop.get("fov", generate_mesh.FOV))
+                                              1024 if prop.get("faces", 12000) > 8000 else 512, 42)
             run(SERVER, graph, target)
 
 

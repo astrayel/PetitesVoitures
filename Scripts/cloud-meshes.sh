@@ -3,6 +3,7 @@
 #   Scripts/cloud-meshes.sh [-p colab|runpod] [-g GPU] [-t heures] [-n machines] [-s Saved/Assets] [-o Saved/Cloud] Nom...
 # colab : uv tool install google-colab-cli --with keyrings.alt, puis « colab usage » pour se connecter.
 # runpod : clé d'API (pods en lecture et écriture) dans ~/.runpod-key ; -t borne la durée du pod, côté RunPod.
+# -g accepte plusieurs cartes séparées par des virgules chez RunPod, essayées dans l'ordre.
 # -n répartit les modèles sur plusieurs machines, dont les journaux vont dans le dossier de sortie.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,15 +44,24 @@ colab_provider() {
 }
 runpod_provider() {
 	# La clé passe par un descripteur, jamais par la ligne de commande.
-	api() { curl -sS --fail-with-body --retry 3 -H @<(printf 'Authorization: Bearer %s' "$(tr -d '\r\n' < ~/.runpod-key)") -H 'Content-Type: application/json' -X "$1" "https://api.runpod.io/v2/pods$2" "${@:3}"; }
+	api() { curl -sS --fail-with-body -H @<(printf 'Authorization: Bearer %s' "$(tr -d '\r\n' < ~/.runpod-key)") -H 'Content-Type: application/json' -X "$1" "https://api.runpod.io/v2/pods$2" "${@:3}"; }
 	pods() { api GET '' | jq -r --arg name "$session" '.. | objects | select(.name? == $name) | .id'; }
 	rent() {
 		ssh-keygen -q -t ed25519 -N '' -f "$work/key"
-		local pod
-		pod=$(jq -n --arg name "$session" --arg gpu "${gpu:-NVIDIA GeForce RTX 4090}" --arg key "$(cat "$work/key.pub")" --arg stop "$(date -u -d "+$hours hours" +%FT%TZ)" '{
-			name: $name, image: "runpod/pytorch:3.1.1-cu1290-torch2130-ubuntu2404", gpu: {id: $gpu, count: 1, minCudaVersion: "12.9"}, disk: 40,
-			ports: ["22/tcp"], env: {PUBLIC_KEY: $key, SSH_PUBLIC_KEY: $key}, stopAt: $stop, restarts: {policy: "NEVER", terminateOnExit: true}}' \
-			| api POST '' -H "Idempotency-Key: $session" -d @-) || { echo "$pod" >&2; return 1; }
+		local pod= card
+		for _ in {1..30}; do
+			# Une panne de capacité passe à la carte suivante, puis attend.
+			while read -r card; do
+				pod=$(jq -n --arg name "$session" --arg gpu "$card" --arg key "$(cat "$work/key.pub")" --arg stop "$(date -u -d "+$hours hours" +%FT%TZ)" '{
+					name: $name, image: "runpod/pytorch:3.1.1-cu1290-torch2130-ubuntu2404", gpu: {id: $gpu, count: 1, minCudaVersion: "12.9"}, disk: 40,
+					ports: ["22/tcp"], env: {PUBLIC_KEY: $key, SSH_PUBLIC_KEY: $key}, stopAt: $stop, restarts: {policy: "NEVER", terminateOnExit: true}}' \
+					| api POST '' -d @- 2> /dev/null) && break 2
+				[[ $pod == *'no longer any instances'* ]] || { echo "$pod" >&2; return 1; }
+				pod=
+			done < <(tr , '\n' <<< "${gpu:-NVIDIA GeForce RTX 4090}")
+			sleep 20
+		done
+		[[ $pod ]] || { echo "Aucune carte disponible" >&2; return 1; }
 		jq -r '"\(.gpu.id), \(.cost) $/h, arrêt au plus tard \(.stopAt)"' <<< "$pod"
 		for _ in {1..90}; do
 			read -r host port < <(api GET "/$(jq -r .id <<< "$pod")" | jq -r '.ssh.direct // empty | "\(.host) \(.port)"') && connect true 2> /dev/null && break

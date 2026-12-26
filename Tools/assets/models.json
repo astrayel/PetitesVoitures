@@ -4,7 +4,8 @@
 		"TRELLIS.2/vae/trellis_2_shape_vae_bf16.safetensors",
 		"TRELLIS.2/vae/trellis_2_texture_vae_bf16.safetensors",
 		"Pixal3D/clip_vision/dino_v3_L_naf_fp32.safetensors",
-		"BiRefNet/background_removal/birefnet.safetensors"
+		"BiRefNet/background_removal/birefnet.safetensors",
+		"MoGe/geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
 	],
 	"images": [
 		"z_image_turbo/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
