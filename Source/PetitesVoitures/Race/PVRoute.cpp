@@ -104,6 +104,12 @@ void FPVProgress::Update(const FPVRoute& Route, const FVector& Location)
 	Offset = float(FVector::Dist(Route.At(Now), Location));
 }
 
+/** Le braquage permis diminue avec la vitesse : il en faut une plus grande part pour le même écart. */
+static float Aim(float Angle, float Speed)
+{
+	return FMath::Clamp(Angle * (2.f + Speed / 300.f), -1.f, 1.f);
+}
+
 FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progress, const FTransform& Car, float Speed, double Now, float Skill)
 {
 	const float Here = float(Progress.Total);
@@ -121,7 +127,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	}
 
 	FPVControls Out;
-	Out.Steer = FMath::Clamp(float(FMath::Atan2(Local.Y, Local.X)) * 1.8f, -1.f, 1.f);
+	Out.Steer = Aim(float(FMath::Atan2(Local.Y, Local.X)), Speed);
 	Out.Throttle = FMath::Clamp((Allowed - Speed) / 80.f, -1.f, 1.f);
 	Unstick(Out, Car, Speed, Now);
 	return Out;
@@ -132,7 +138,7 @@ FPVControls FPVAutopilot::Reach(const FVector& Goal, const FTransform& Car, floa
 	const FVector Local = Car.InverseTransformPosition(Goal);
 	const float Angle = float(FMath::Atan2(Local.Y, Local.X));
 	FPVControls Out;
-	Out.Steer = FMath::Clamp(Angle * 1.8f, -1.f, 1.f);
+	Out.Steer = Aim(Angle, Speed);
 	const float Distance = float(Local.Size2D());
 	if (Distance < 130.f && FMath::Abs(Angle) > 1.1f)
 	{

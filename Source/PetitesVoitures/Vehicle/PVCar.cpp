@@ -515,9 +515,10 @@ void APVCar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 	Add(TEXT("Steer"), Axis, { { ECommand::SteerLeft, true }, { ECommand::SteerRight, false }, { ECommand::SteerStick, false } }, true,
 		[this, Settings](const FInputActionValue& Value)
 		{
-			// Courbe douce au centre du stick ; une touche vaut toujours 1.
+			// Zone morte, puis courbe douce au centre du stick ; une touche vaut toujours 1.
 			const float Raw = Value.Get<float>();
-			Controls.Steer = Raw * FMath::Sqrt(FMath::Abs(Raw)) * Settings->SteeringSensitivity;
+			const float Push = FMath::Clamp((FMath::Abs(Raw) - 0.12f) / 0.85f, 0.f, 1.f);
+			Controls.Steer = FMath::Sign(Raw) * Push * Push * Settings->SteeringGain;
 		});
 	Add(TEXT("Throttle"), Axis, { { ECommand::Accelerate, false }, { ECommand::Brake, true } }, true,
 		[this](const FInputActionValue& Value) { Controls.Throttle = Value.Get<float>(); });

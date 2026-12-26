@@ -22,7 +22,7 @@ struct FPVChassis
 	/** Appui supplémentaire sur une piste qui se redresse, en fraction du poids : tient un looping lancé. */
 	UPROPERTY() float Adhesion = 1.5f;
 
-	UPROPERTY() float EngineForce = 2600.f;
+	UPROPERTY() float EngineForce = 2200.f;
 	/** Poussée propre, hors adhérence des pneus, cm/s² : plaques et turbo. */
 	UPROPERTY() float Thrust = 0.f;
 	UPROPERTY() float BrakeForce = 3200.f;
@@ -39,9 +39,12 @@ struct FPVChassis
 	UPROPERTY() float RollCompensation = 0.6f;
 
 	UPROPERTY() float MaxSteer = 28.f;
-	/** Fraction de braquage restante à vitesse maximale. */
-	UPROPERTY() float HighSpeedSteer = 0.35f;
-	UPROPERTY() float SteerRate = 8.f;
+	/** Lacet demandé au plus, rad/s, et part de l'adhérence avant qu'un virage peut réclamer : ils bornent le braquage selon la vitesse. */
+	UPROPERTY() float TurnRate = 2.6f;
+	UPROPERTY() float TurnGrip = 0.85f;
+	UPROPERTY() float SteerRate = 6.f;
+	/** Amortissement du lacet que le braquage ne demande pas, 1/s ; réduit sous frein à main, pour déraper. */
+	UPROPERTY() float Stability = 12.f;
 
 	/** Accélération angulaire en l'air et pour se remettre sur les roues, rad/s². */
 	UPROPERTY() float AirControl = 12.f;

@@ -19,7 +19,13 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 	const float Wanted = FMath::Clamp(Controls.Steer, -1.f, 1.f);
 	const bool bTurningIn = Wanted * SteerState >= 0.f && FMath::Abs(Wanted) > FMath::Abs(SteerState);
 	SteerState = FMath::FInterpConstantTo(SteerState, Wanted, DeltaTime, C.SteerRate * (bTurningIn ? FMath::Lerp(0.75f, 0.45f, SpeedRatio) : 1.f));
-	const float SteerAngle = SteerState * C.MaxSteer * FMath::Lerp(1.f, C.HighSpeedSteer, SpeedRatio);
+	// Un empattement de 28 cm vire bien plus sec que les pneus ne tiennent : le braquage s'arrête au virage tenable.
+	// S'y ajoute l'angle de dérive quand on contre-braque.
+	const float Rolling = FMath::Max(FMath::Abs(ForwardSpeed), 50.f);
+	const float Turn = FMath::Min(C.TurnRate, C.TurnGrip * C.GripFront * 980.f / Rolling);
+	const float Drift = FMath::Atan2(Body.Velocity | Body.Rotation.GetRightVector(), Rolling);
+	const float Tenable = FMath::RadiansToDegrees(FMath::Atan(2.f * C.HalfWheelBase * Turn / Rolling) + FMath::Max(0.f, Drift * FMath::Sign(SteerState * C.MaxSteer)));
+	const float SteerAngle = SteerState * FMath::Sign(C.MaxSteer) * FMath::Min(FMath::Abs(C.MaxSteer), Tenable);
 
 	const float Throttle = FMath::Clamp(Controls.Throttle, -1.f, 1.f);
 	const bool bBraking = Throttle * ForwardSpeed < 0.f && FMath::Abs(ForwardSpeed) > 30.f;
@@ -84,6 +90,13 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 
 		// Au plus la moitié de l'impulsion d'annulation par pas : stable quel que soit DeltaTime.
 		float LatForce = -LatSpeed * 0.5f * QuarterMass / DeltaTime;
+		if (!bLocked)
+		{
+			// Tenir la trajectoire passe avant accélérer ou freiner : plein gaz en virage ne fait pas partir l'arrière.
+			LatForce = FMath::Clamp(LatForce, -0.92f * MaxGrip, 0.92f * MaxGrip);
+			const float Left = FMath::Sqrt(MaxGrip * MaxGrip - LatForce * LatForce);
+			LongForce = FMath::Clamp(LongForce, -Left, Left);
+		}
 		const float Demand = FMath::Sqrt(LongForce * LongForce + LatForce * LatForce);
 		if (Demand > MaxGrip)
 		{
@@ -106,6 +119,10 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 	if (Out.GroundedWheels > 0)
 	{
 		Out.Force += Forward * (C.Thrust * C.Mass * FMath::Max(0.f, Throttle) * (1.f - SpeedRatio));
+		const float Yaw = Body.AngularVelocity | Up;
+		const float Asked = ForwardSpeed * FMath::Tan(FMath::DegreesToRadians(SteerAngle)) / (2.f * C.HalfWheelBase);
+		const float Excess = Yaw - FMath::Clamp(Yaw, FMath::Min(0.f, Asked), FMath::Max(0.f, Asked));
+		Out.AngularAccel = Up * (-Excess * C.Stability * (Controls.bHandbrake ? 0.25f : 1.f) * Out.GroundedWheels / 4.f);
 	}
 	else
 	{
