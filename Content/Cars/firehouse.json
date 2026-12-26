@@ -4,7 +4,7 @@
 	"shell": "firehouse",
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 5.14,
 	"paint": {
 		"r": 209,
 		"g": 32,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 6.03,
+		"halfWheelBase": 11.48,
+		"halfTrack": 9.78,
 		"suspensionTravel": 5.0,
 		"springStiffness": 330.0,
 		"springDamping": 18.7,

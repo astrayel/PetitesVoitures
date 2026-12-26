@@ -4,7 +4,7 @@
 	"shell": "grid_one",
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.8,
+	"wheelWidth": 4.8,
 	"paint": {
 		"r": 242,
 		"g": 169,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.3,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.8,
+		"wheelRadius": 4.54,
+		"halfWheelBase": 10.66,
+		"halfTrack": 10.45,
 		"suspensionTravel": 2.4,
 		"springStiffness": 478.4,
 		"springDamping": 19.32,

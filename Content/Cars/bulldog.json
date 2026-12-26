@@ -4,7 +4,7 @@
 	"shell": "bulldog",
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 3.95,
 	"paint": {
 		"r": 123,
 		"g": 135,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 5.4,
+		"halfWheelBase": 11.93,
+		"halfTrack": 8.44,
 		"suspensionTravel": 5.0,
 		"springStiffness": 324.0,
 		"springDamping": 18.36,

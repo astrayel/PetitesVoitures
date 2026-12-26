@@ -4,7 +4,7 @@
 	"shell": "sneaker_gt",
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 2.49,
 	"paint": {
 		"r": 230,
 		"g": 57,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 3.58,
+		"halfWheelBase": 9.46,
+		"halfTrack": 7.43,
 		"suspensionTravel": 3.2,
 		"springStiffness": 384.0,
 		"springDamping": 16.32,

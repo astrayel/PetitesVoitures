@@ -4,7 +4,7 @@
 	"shell": "mastodon",
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 4.69,
 	"paint": {
 		"r": 198,
 		"g": 40,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 5.46,
+		"halfWheelBase": 11.26,
+		"halfTrack": 9.06,
 		"suspensionTravel": 5.0,
 		"springStiffness": 300.0,
 		"springDamping": 17.0,

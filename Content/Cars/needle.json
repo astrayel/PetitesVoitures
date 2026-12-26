@@ -4,7 +4,7 @@
 	"shell": "needle",
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.23,
 	"paint": {
 		"r": 244,
 		"g": 244,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.3,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.8,
+		"wheelRadius": 3.9,
+		"halfWheelBase": 13.73,
+		"halfTrack": 8.35,
 		"suspensionTravel": 2.4,
 		"springStiffness": 494.0,
 		"springDamping": 19.95,

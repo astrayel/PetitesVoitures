@@ -4,7 +4,7 @@
 	"shell": "gravel_king",
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.4,
+	"wheelWidth": 2.97,
 	"paint": {
 		"r": 29,
 		"g": 95,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.7,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.4,
+		"wheelRadius": 3.71,
+		"halfWheelBase": 12.26,
+		"halfTrack": 7.31,
 		"suspensionTravel": 2.8,
 		"springStiffness": 436.8,
 		"springDamping": 18.2,

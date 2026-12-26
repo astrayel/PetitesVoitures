@@ -4,7 +4,7 @@
 	"shell": "muscle_68",
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
-	"wheelWidth": 3.0,
+	"wheelWidth": 2.91,
 	"paint": {
 		"r": 27,
 		"g": 27,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.0,
+		"wheelRadius": 3.25,
+		"halfWheelBase": 12.54,
+		"halfTrack": 7.35,
 		"suspensionTravel": 2.8,
 		"springStiffness": 399.0,
 		"springDamping": 16.8,

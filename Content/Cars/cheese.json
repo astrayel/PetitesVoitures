@@ -4,7 +4,7 @@
 	"shell": "cheese",
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.7,
 	"paint": {
 		"r": 242,
 		"g": 177,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 3.7,
+		"halfWheelBase": 10.68,
+		"halfTrack": 7.27,
 		"suspensionTravel": 3.2,
 		"springStiffness": 408.0,
 		"springDamping": 17.34,

@@ -4,7 +4,7 @@
 	"shell": "touring_s",
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.33,
 	"paint": {
 		"r": 74,
 		"g": 144,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.3,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.8,
+		"wheelRadius": 3.39,
+		"halfWheelBase": 12.33,
+		"halfTrack": 7.95,
 		"suspensionTravel": 2.4,
 		"springStiffness": 535.6,
 		"springDamping": 21.63,

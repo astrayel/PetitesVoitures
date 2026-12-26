@@ -4,7 +4,7 @@
 	"shell": "schoolbus",
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 4.3,
 	"paint": {
 		"r": 246,
 		"g": 180,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 5.34,
+		"halfWheelBase": 11.45,
+		"halfTrack": 8.39,
 		"suspensionTravel": 5.0,
 		"springStiffness": 336.0,
 		"springDamping": 19.04,

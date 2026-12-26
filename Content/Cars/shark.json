@@ -4,7 +4,7 @@
 	"shell": "shark",
 	"shellHeight": -2.04,
 	"wheel": "wheel_toy",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.45,
 	"paint": {
 		"r": 79,
 		"g": 109,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.0,
-		"halfWheelBase": 13,
-		"halfTrack": 9.6,
+		"wheelRadius": 3.87,
+		"halfWheelBase": 9.0,
+		"halfTrack": 6.99,
 		"suspensionTravel": 3.2,
 		"springStiffness": 400.0,
 		"springDamping": 17.0,

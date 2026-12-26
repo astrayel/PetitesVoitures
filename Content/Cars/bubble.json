@@ -4,7 +4,7 @@
 	"shell": "bubble",
 	"shellHeight": -1.57,
 	"wheel": "wheel_retro",
-	"wheelWidth": 3.0,
+	"wheelWidth": 2.88,
 	"paint": {
 		"r": 247,
 		"g": 224,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.0,
+		"wheelRadius": 4.72,
+		"halfWheelBase": 11.54,
+		"halfTrack": 10.53,
 		"suspensionTravel": 2.8,
 		"springStiffness": 342.0,
 		"springDamping": 14.4,

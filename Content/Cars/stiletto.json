@@ -4,7 +4,7 @@
 	"shell": "stiletto",
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.8,
+	"wheelWidth": 3.31,
 	"paint": {
 		"r": 215,
 		"g": 38,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.3,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.8,
+		"wheelRadius": 3.53,
+		"halfWheelBase": 13.4,
+		"halfTrack": 7.61,
 		"suspensionTravel": 2.4,
 		"springStiffness": 520.0,
 		"springDamping": 21.0,

@@ -4,7 +4,7 @@
 	"shell": "apex",
 	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.8,
+	"wheelWidth": 2.87,
 	"paint": {
 		"r": 20,
 		"g": 160,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.3,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.8,
+		"wheelRadius": 3.63,
+		"halfWheelBase": 12.36,
+		"halfTrack": 8.43,
 		"suspensionTravel": 2.4,
 		"springStiffness": 520.0,
 		"springDamping": 21.0,

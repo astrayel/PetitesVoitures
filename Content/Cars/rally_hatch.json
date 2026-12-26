@@ -4,7 +4,7 @@
 	"shell": "rally_hatch",
 	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.4,
+	"wheelWidth": 3.29,
 	"paint": {
 		"r": 214,
 		"g": 40,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.7,
-		"halfWheelBase": 13.5,
-		"halfTrack": 9.4,
+		"wheelRadius": 3.89,
+		"halfWheelBase": 11.75,
+		"halfTrack": 8.14,
 		"suspensionTravel": 2.8,
 		"springStiffness": 420.0,
 		"springDamping": 17.5,

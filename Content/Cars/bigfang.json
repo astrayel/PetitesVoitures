@@ -4,7 +4,7 @@
 	"shell": "bigfang",
 	"shellHeight": -2.79,
 	"wheel": "wheel_monster",
-	"wheelWidth": 6.5,
+	"wheelWidth": 4.78,
 	"paint": {
 		"r": 46,
 		"g": 139,
@@ -12,9 +12,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 6.2,
-		"halfWheelBase": 14,
-		"halfTrack": 11.5,
+		"wheelRadius": 6.01,
+		"halfWheelBase": 10.65,
+		"halfTrack": 9.3,
 		"suspensionTravel": 5.0,
 		"springStiffness": 309.0,
 		"springDamping": 17.51,
