@@ -1,10 +1,12 @@
 #include "UI/SPVRaceView.h"
 
+#include "Audio/PVAudio.h"
 #include "Circuit/PVCircuit.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
-#include "GameFramework/PlayerController.h"
+#include "Game/PVPlayer.h"
 #include "Race/PVRace.h"
+#include "Race/PVReplay.h"
 #include "Vehicle/PVCar.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -19,8 +21,8 @@ const APVRace* SPVRaceView::Race() const
 
 const APVCar* SPVRaceView::Car() const
 {
-	const APlayerController* Player = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
-	return Player ? Cast<APVCar>(Player->GetViewTarget()) : nullptr;
+	const APVPlayer* Player = World.IsValid() ? World->GetFirstPlayerController<APVPlayer>() : nullptr;
+	return Player ? Player->GetSubject() : nullptr;
 }
 
 const APVRacer* SPVRaceView::Racer() const
@@ -34,9 +36,24 @@ const APVRacer* SPVRaceView::Self() const
 	return Player ? Player->GetPlayerState<APVRacer>() : nullptr;
 }
 
+FText SPVRaceView::Watching() const
+{
+	const APVPlayer* Player = World.IsValid() ? World->GetFirstPlayerController<APVPlayer>() : nullptr;
+	const UPVReplay* Replay = World.IsValid() ? World->GetSubsystem<UPVReplay>() : nullptr;
+	if (!Player || !Replay || !Car() || !Car()->GetPlayerState())
+	{
+		return FText::GetEmpty();
+	}
+	if (Race()->bReplay)
+	{
+		return Str(FString::Printf(TEXT("%s   ×%.2g   ‹ › voiture   gaz, frein : vitesse   frein à main : pause   caméra : vue"), *Car()->GetPlayerState()->GetPlayerName(), Replay->Speed));
+	}
+	return Replay->IsPlaying() ? INVTEXT("RALENTI") : Player->IsWatching() ? FText::Format(INVTEXT("Vous suivez {0}   ‹ › voiture   caméra : vue"), Str(Car()->GetPlayerState()->GetPlayerName())) : FText::GetEmpty();
+}
+
 bool SPVRaceView::ShowResults() const
 {
-	return Race() && (Race()->Phase == EPVPhase::Finished || !Race()->IsKnockout() && Racer() && Racer()->FinishTime > 0.f);
+	return Race() && !Race()->bReplay && (Race()->Phase == EPVPhase::Finished || !Race()->IsKnockout() && Racer() && Racer()->FinishTime > 0.f);
 }
 
 FText SPVRaceView::Status() const
@@ -72,6 +89,20 @@ TArray<const APVRacer*> SPVRaceView::Ranking() const
 	}
 	Algo::SortBy(Out, &APVRacer::Rank);
 	return Out;
+}
+
+void SPVRaceView::Tick(const FGeometry& Geometry, const double Now, const float DeltaTime)
+{
+	SCompoundWidget::Tick(Geometry, Now, DeltaTime);
+	if (const APVRace* State = Race(); State && State->StartTime > 0.)
+	{
+		const int32 Left = FMath::Max(0, FMath::CeilToInt(State->StartTime - State->GetServerWorldTimeSeconds()));
+		if (Left != Counted && (Left || Counted) && Left <= 3)
+		{
+			UPVAudio::Play(Left ? TEXT("count") : TEXT("go"));
+		}
+		Counted = Left;
+	}
 }
 
 FText SPVRaceView::Centre() const
@@ -216,7 +247,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 8.f)
 			[
-				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() ? PVStyle::NameOf(Car()->GetEffect()) : FText::GetEmpty(); }), PVStyle::Title(30), FSlateColor(PVStyle::Accent))
+				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() && Car()->GetEffect() != EPVEffect::None ? PVStyle::NameOf(Car()->GetEffect()) : FText::GetEmpty(); }), PVStyle::Title(30), FSlateColor(PVStyle::Accent))
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
@@ -227,7 +258,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
-				PVStyle::Text(TAttribute<FText>::CreateLambda([this] { return Car() && Self() && Car()->GetPlayerState() != Self() ? FText::Format(INVTEXT("Vous suivez {0}   ‹ › pour changer"), Str(Car()->GetPlayerState() ? Car()->GetPlayerState()->GetPlayerName() : FString())) : FText::GetEmpty(); }), PVStyle::Label(20))
+				PVStyle::Text(TAttribute<FText>::CreateSP(this, &SPVRaceView::Watching), PVStyle::Label(20))
 			]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 190.f, 0.f, 0.f)
@@ -242,7 +273,7 @@ void SPVRaceView::Construct(const FArguments& Args)
 	{
 		Results->AddSlot().AutoHeight().Padding(0.f, 2.f)[RankingLine(i)];
 	}
-	StaticCastSharedRef<SOverlay>(ChildSlot.GetWidget())->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 190.f, 0.f, 0.f)
+	StaticCastSharedRef<SOverlay>(ChildSlot.GetWidget())->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(44.f, 0.f)
 	[
 		SNew(SBox).WidthOverride(440.f).Visibility_Lambda([this] { return ShowResults() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		[

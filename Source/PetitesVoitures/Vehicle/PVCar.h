@@ -6,6 +6,7 @@
 #include "PVCar.generated.h"
 
 class FPVCarSim;
+class UAudioComponent;
 class UBoxComponent;
 class UInputMappingContext;
 class UNetworkPhysicsComponent;
@@ -26,6 +27,13 @@ public:
 	virtual void PawnClientRestart() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	/** Voiture locale sans physique ni réseau, animée par Pose : relecture. */
+	static APVCar* SpawnPuppet(UWorld& World, const FPVLoadout& Look, const FString& Name);
+	void Pose(const FTransform& Place, const FVector& Velocity, float NewSteer, EPVEffect NewEffect, float DeltaTime);
+	virtual FVector GetVelocity() const override { return bPuppet ? PuppetVelocity : Super::GetVelocity(); }
+	/** Braquage des roues, -1 à 1. */
+	float GetSteer() const { return Steer; }
+
 	/** Serveur : voiture et réglages, avant la fin de l'apparition. */
 	void SetLoadout(const FPVLoadout& Value) { Loadout = Value; }
 	/** Durée passée au même endroit. */
@@ -40,6 +48,8 @@ public:
 	EPVEffect GetEffect() const { return Effect; }
 	/** Serveur : projette la voiture ; Spin en rad/s. Sans effet sous bouclier. */
 	void Knock(const FVector& Velocity, float Spin);
+	/** Serveur : bruitage entendu par tous à l'endroit de la voiture. */
+	UFUNCTION(NetMulticast, Unreliable) void Announce(FName Sound);
 	float GetMass() const { return Chassis.Mass; }
 	void NextCamera() { ++CameraView; PlaceCamera(); }
 
@@ -60,6 +70,9 @@ protected:
 
 private:
 	void PlaceCamera();
+	/** Tourne, braque et place les roues d'après WheelSpeed, Steer et Suspension. */
+	void PlaceWheels(float DeltaTime);
+	void UpdateSound();
 	/** Fiche physique : voiture, réglages, effet en cours. */
 	UFUNCTION() void UpdateChassis();
 	UFUNCTION() void OnHit(UPrimitiveComponent* Self, AActor* Other, UPrimitiveComponent* OtherComponent, FVector Impulse, const FHitResult& Hit);
@@ -80,6 +93,7 @@ private:
 	FPVCarSim* Sim = nullptr;
 	float WheelSpeed[4] = {};
 	float WheelAngle[4] = {};
+	float Suspension[4] = {};
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;
@@ -102,4 +116,10 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UNetworkPhysicsComponent> NetworkPhysics;
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
+	UPROPERTY() TObjectPtr<UAudioComponent> Motor;
+	UPROPERTY() TObjectPtr<UAudioComponent> Skid;
+	double NextCrashSound = 0.;
+	bool bPuppet = false;
+	FVector PuppetVelocity = FVector::ZeroVector;
+	float Steer = 0.f;
 };

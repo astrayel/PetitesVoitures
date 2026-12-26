@@ -142,6 +142,7 @@ void UPVRules::UseItem(APVCar& Car)
 	case EPVItem::Rocket: APVRocket::Launch(Car); break;
 	case EPVItem::Oil: APVPuddle::Drop(Car); break;
 	case EPVItem::Marbles:
+		Car.Announce(TEXT("marbles"));
 		for (int32 i = 0; i < 7; ++i)
 		{
 			static const FName Colours[] = { TEXT("Painted_Red"), TEXT("Team_Blue"), TEXT("Marble") };
@@ -155,6 +156,7 @@ void UPVRules::UseItem(APVCar& Car)
 		}
 		break;
 	case EPVItem::Pulse:
+		Car.Announce(TEXT("pulse"));
 		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
 		{
 			if (*It != &Car && FVector::Dist(It->GetActorLocation(), Car.GetActorLocation()) < 380.)
@@ -304,6 +306,7 @@ void UPVCaptureFlag::Tick(float DeltaTime)
 		{
 			++(Team ? Race.RedScore : Race.BlueScore);
 			++Carrier->GetPlayerState<APVRacer>()->Points;
+			Carrier->Announce(TEXT("flag"));
 			Taken.Return();
 		}
 	}

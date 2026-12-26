@@ -17,7 +17,12 @@ public:
 
 	void Construct(const FArguments& Args);
 
+	virtual void Tick(const FGeometry& Geometry, const double Now, const float DeltaTime) override;
+
 private:
+	/** Dernière seconde annoncée du compte à rebours. */
+	int32 Counted = 0;
+
 	const APVRace* Race() const;
 	/** Voiture suivie par la caméra : la sienne, ou celle qu'on regarde en spectateur. */
 	const APVCar* Car() const;
@@ -26,6 +31,8 @@ private:
 	const APVRacer* Self() const;
 	/** Ligne propre au mode : élimination à venir, état, score. */
 	FText Status() const;
+	/** Qui est suivi, et avec quelles commandes. */
+	FText Watching() const;
 	bool ShowResults() const;
 	TArray<const APVRacer*> Ranking() const;
 	TSharedRef<SWidget> RankingLine(int32 Index);

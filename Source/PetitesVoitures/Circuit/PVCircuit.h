@@ -20,6 +20,7 @@ public:
 	/** Serveur : charge le circuit et crée ses objets physiques. */
 	void Open(FName Id);
 
+	FName GetId() const { return CircuitId; }
 	const FPVRoute& GetRoute() const { return Route; }
 	const FPVCircuitData& GetData() const { return Data; }
 	/** Place sur la grille : deux colonnes derrière la ligne. OutTotal est la progression initiale correspondante. */

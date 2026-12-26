@@ -40,7 +40,10 @@ $models = @(
 	@('BiRefNet', 'background_removal/birefnet.safetensors'),
 	@('z_image_turbo', 'split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors'),
 	@('z_image_turbo', 'split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors'),
-	@('z_image_turbo', 'split_files/vae/ae.safetensors')
+	@('z_image_turbo', 'split_files/vae/ae.safetensors'),
+	@('stable-audio-3', 'text_encoders/t5gemma_b_b_ul2.safetensors'),
+	@('stable-audio-3', 'checkpoints/stable_audio_3_small_sfx.safetensors'),
+	@('stable-audio-3', 'checkpoints/stable_audio_3_medium.safetensors')
 )
 foreach ($model in $models) {
 	$file = "$Root\models\$($model[1] -replace '^split_files/')"

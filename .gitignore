@@ -15,6 +15,7 @@ __pycache__/
 /Content/Cars/*.uasset
 /Content/Cars/Parts/
 /Content/Materials/
+/Content/Sounds/
 
 # Installé par Scripts/setup-fsr.ps1.
 /Plugins/FSR/

@@ -131,5 +131,16 @@ def props():
     assets.save_directory("/Game/Props", only_if_is_dirty=True, recursive=True)
 
 
+def sounds():
+    manifest = json.loads((HERE / "sounds.json").read_text(encoding="utf-8"))
+    for file in sorted((SOURCES / "sounds").glob("*.wav")):
+        if not assets.does_asset_exist(f"/Game/Sounds/{file.stem}"):
+            wave = import_file(file, "/Game/Sounds")[0]
+            wave.set_editor_property("looping", manifest[file.stem].get("loop", False))
+            assets.save_loaded_asset(wave)
+            unreal.log(f"PV son {file.stem}")
+
+
 materials()
 props()
+sounds()

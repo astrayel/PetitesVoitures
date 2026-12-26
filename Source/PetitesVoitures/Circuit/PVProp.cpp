@@ -1,5 +1,6 @@
 #include "Circuit/PVProp.h"
 
+#include "Audio/PVAudio.h"
 #include "Circuit/PVCircuit.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
@@ -78,6 +79,8 @@ void APVProp::OnRep_Broken()
 		return;
 	}
 
+	UPVAudio::PlayAt(this, TEXT("break"), Mesh->Bounds.Origin);
+
 	// Éclats purement visuels : ils ne touchent que le décor fixe et n'entrent donc pas dans la prédiction réseau.
 	const FBox Bounds = Mesh->Bounds.GetBox();
 	const FRandomStream Random(GetTypeHash(Piece.At));
@@ -96,4 +99,31 @@ void APVProp::OnRep_Broken()
 		Shard->SetSimulatePhysics(true);
 		Shard->SetPhysicsLinearVelocity(Random.GetUnitVector() * 120.f + FVector(0., 0., 120.));
 	}
+}
+
+void APVProp::Pose(const FTransform& Place, bool bNowBroken)
+{
+	Mesh->SetSimulatePhysics(false);
+	SetActorLocationAndRotation(Place.GetLocation(), Place.GetRotation());
+	if (bNowBroken && !bBroken)
+	{
+		bBroken = true;
+		OnRep_Broken();
+	}
+}
+
+void APVProp::ResetPose()
+{
+	bBroken = false;
+	Mesh->SetVisibility(true);
+	TInlineComponentArray<UStaticMeshComponent*> Shards(this);
+	for (UStaticMeshComponent* Shard : Shards)
+	{
+		if (Shard != Mesh)
+		{
+			Shard->DestroyComponent();
+		}
+	}
+	const FTransform Origin = APVCircuit::Dress(*Mesh, Piece);
+	Pose(Origin, false);
 }
