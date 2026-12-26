@@ -40,14 +40,17 @@ namespace
 			{
 				const FVector Lateral = Here.Right * (Side ? 1. : -1.);
 				double Reach = Half;
+				bool bShared = false;
 				for (const FSample& Other : Out)
 				{
 					// Tronçon parallèle voisin : la limite passe au milieu.
 					const FVector Gap = Other.At - Here.At;
 					const double Across = Gap | Lateral;
-					if (FMath::Abs(Gap.Z) < Storey && FMath::Abs(Gap | Here.Ahead) < Stride && Across > 40. && FMath::Abs(Other.Ahead | Here.Ahead) > 0.7)
+					if (FMath::Abs(Gap.Z) < Storey && FMath::Abs(Gap | Here.Ahead) < Stride && Across > 40. && Across < Reach * 2. && FMath::Abs(Other.Ahead | Here.Ahead) > 0.7)
 					{
-						Reach = FMath::Min(Reach, Across * 0.5);
+						Reach = Across * 0.5;
+						// Un seul des deux pose le boudin mitoyen.
+						bShared = &Other < &Here;
 					}
 				}
 				const FVector Above = Here.At + FVector(0., 0., 14.);
@@ -61,7 +64,7 @@ namespace
 				const FVector Over = Above + Lateral * Reach;
 				Here.Reach[Side] = float(Reach);
 				Here.Edge[Side] = Over;
-				if (Reach < 40. || FMath::Abs(Here.Ahead.Z) > 0.5 || !Hit(World, Over, Over - FVector(0., 0., 60.), Ground) || Ground.ImpactNormal.Z < 0.7)
+				if (bShared || Reach < 40. || FMath::Abs(Here.Ahead.Z) > 0.5 || !Hit(World, Over, Over - FVector(0., 0., 60.), Ground) || Ground.ImpactNormal.Z < 0.7)
 				{
 					continue;
 				}
@@ -158,28 +161,35 @@ namespace
 		const FVector Middle = Line.At + Line.Right * ((Right - Left) * 0.5);
 		constexpr double Tile = 14.;
 		const int32 Tiles = FMath::Max(2, FMath::FloorToInt32(Wide / Tile));
-		const auto Checker = [&](const FVector& Centre, const FQuat& Turn, const FVector& Size)
+		const auto Checker = [&](const FVector& Centre, const FQuat& Turn, const FVector& Size, bool bOnGround)
 		{
 			for (int32 i = 0; i < Tiles; ++i)
 			{
 				for (const int32 Row : { 0, 1 })
 				{
 					const FVector Cell(0., (i + 0.5 - Tiles * 0.5) * Wide / Tiles, (Row - 0.5) * Tile);
-					Put(Out, TEXT("Box"), (i + Row) % 2 ? TEXT("Plastic_White") : TEXT("Plastic_Black"), Centre + Turn.RotateVector(Cell), Turn, Size, false);
+					FVector At = Centre + Turn.RotateVector(Cell);
+					FHitResult Ground;
+					if (bOnGround)
+					{
+						if (!Hit(World, At + FVector(0., 0., 20.), At - FVector(0., 0., 40.), Ground))
+						{
+							continue;
+						}
+						At = Ground.ImpactPoint;
+					}
+					Put(Out, TEXT("Box"), (i + Row) % 2 ? TEXT("Plastic_White") : TEXT("Plastic_Black"), At, Turn, Size, false);
 				}
 			}
 		};
 		const FVector Size(1., Wide / Tiles, Tile);
-		FHitResult Ground, Roof;
-		if (Hit(World, Middle + FVector(0., 0., 10.), Middle - FVector(0., 0., 40.), Ground))
-		{
-			Checker(Ground.ImpactPoint, Facing * FQuat(FVector::RightVector, HALF_PI), Size);
-		}
+		Checker(Middle, Facing * FQuat(FVector::RightVector, HALF_PI), Size, true);
+		FHitResult Roof;
 		if (Hit(World, Middle + FVector(0., 0., 10.), Middle + FVector(0., 0., 140.), Roof))
 		{
 			return;
 		}
-		Checker(Middle + FVector(0., 0., 112.), Facing, FVector(6., Size.Y, Size.Z));
+		Checker(Middle + FVector(0., 0., 112.), Facing, FVector(6., Size.Y, Size.Z), false);
 		for (const double Side : { -0.5, 0.5 })
 		{
 			Put(Out, TEXT("Cylinder"), TEXT("Plastic_Red"), Middle + Line.Right * (Wide * Side) + FVector(0., 0., 58.), FQuat::Identity, FVector(6., 6., 124.), true);
