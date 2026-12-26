@@ -9,14 +9,15 @@
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
 #include "PetitesVoitures.h"
+#include "TimerManager.h"
 
 namespace
 {
 	constexpr int32 MaxPlayers = 8;
 	const FName ServerNameKey(TEXT("PVNAME"));
 
-	/** -PVLanJoin : rejoint sans intervention la première partie trouvée. */
-	bool ShouldAutoJoin() { return FParse::Param(FCommandLine::Get(), TEXT("PVLanJoin")); }
+	/** -PVLanJoin : rejoint sans intervention la première partie trouvée, et y revient après une coupure. */
+	bool ShouldAutoJoin() { return FParse::Param(FCommandLine::Get(), TEXT("PVLanJoin")) || UPVLanSubsystem::IsBroadcast(); }
 
 	UPVLanSubsystem* GetLan(const UWorld* World)
 	{
@@ -32,6 +33,11 @@ namespace
 		{
 			if (UPVLanSubsystem* Lan = GetLan(World)) { Lan->Join(Args.IsEmpty() ? 0 : FCString::Atoi(*Args[0])); }
 		}));
+}
+
+bool UPVLanSubsystem::IsBroadcast()
+{
+	return FParse::Param(FCommandLine::Get(), TEXT("PVBroadcast"));
 }
 
 void UPVLanSubsystem::Deinitialize()
@@ -54,9 +60,14 @@ void UPVLanSubsystem::AdvertiseOrFind()
 {
 	const IOnlineSessionPtr Sessions = GetSessions();
 	const ENetMode Mode = GetWorld()->GetNetMode();
-	if (Mode == NM_Standalone && ShouldAutoJoin())
+	if (Sessions && Mode == NM_Standalone)
 	{
-		Find();
+		// De retour hors ligne : la partie quittée ne doit plus être annoncée ni bloquer la suivante.
+		Sessions->DestroySession(NAME_GameSession);
+		if (ShouldAutoJoin())
+		{
+			Find();
+		}
 		return;
 	}
 	if (!Sessions || (Mode != NM_DedicatedServer && Mode != NM_ListenServer) || Sessions->GetNamedSession(NAME_GameSession))
@@ -108,9 +119,10 @@ void UPVLanSubsystem::OnFound(bool bSuccess)
 	{
 		OnSearchDone();
 	}
-	if (ShouldAutoJoin())
+	if (ShouldAutoJoin() && !Join(0))
 	{
-		Join(0);
+		FTimerHandle Retry;
+		GetWorld()->GetTimerManager().SetTimer(Retry, FTimerDelegate::CreateWeakLambda(this, [this] { Find(); }), 5.f, false);
 	}
 }
 
@@ -140,7 +152,7 @@ void UPVLanSubsystem::OnJoined(FName SessionName, EOnJoinSessionCompleteResult::
 	APlayerController* Player = GetGameInstance()->GetFirstLocalPlayerController();
 	if (Result == EOnJoinSessionCompleteResult::Success && Player && GetSessions()->GetResolvedConnectString(SessionName, Address))
 	{
-		Player->ClientTravel(Address, TRAVEL_Absolute);
+		Player->ClientTravel(IsBroadcast() ? Address + TEXT("?SpectatorOnly=1") : Address, TRAVEL_Absolute);
 	}
 	else
 	{

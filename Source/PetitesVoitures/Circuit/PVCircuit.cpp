@@ -2,6 +2,8 @@
 
 #include "Circuit/PVProp.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -9,6 +11,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureCube.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInterface.h"
@@ -61,8 +64,10 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 		{ TEXT("Sphere"), TEXT("/Engine/BasicShapes/Sphere.Sphere") } };
 	const TCHAR* const* Shape = Shapes.Find(Piece.Mesh);
 	const FString Name = Piece.Mesh.ToString();
-	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Shape ? *Shape : *FString::Printf(TEXT("/Game/Props/%s.%s"), *Name, *Name));
-	if (!Mesh)
+	const TCHAR* Folder = Name.Contains(TEXT("__")) ? TEXT("Surfaces") : TEXT("Props");
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Shape ? *Shape : *FString::Printf(TEXT("/Game/%s/%s.%s"), Folder, *Name, *Name));
+	const bool bMissing = !Mesh;
+	if (bMissing)
 	{
 		UE_LOG(LogPV, Warning, TEXT("Objet absent, remplacé par un bloc : %s"), *Name);
 		Mesh = LoadObject<UStaticMesh>(nullptr, Shapes[TEXT("Box")]);
@@ -89,6 +94,11 @@ FTransform APVCircuit::Dress(UStaticMeshComponent& Component, const FPVPiece& Pi
 	else if (Piece.Size.Z > 0.)
 	{
 		Scale = FVector(Piece.Size.Z / Bounds.GetSize().Z);
+		if (bMissing)
+		{
+			// Une hauteur de 5 m ne doit pas barrer la piste d'un cube de 5 m de côté.
+			Scale *= FVector(0.3, 0.3, 1.);
+		}
 	}
 	const FRotator Rotation(Piece.Rotation.X, Piece.Rotation.Y, Piece.Rotation.Z);
 	const FVector Base(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
@@ -108,15 +118,32 @@ void APVCircuit::Build()
 		Component->SetupAttachment(RootComponent);
 		return Component;
 	};
+	TMap<TTuple<FName, FName, bool>, UInstancedStaticMeshComponent*> Groups;
 	for (const FPVPiece& Piece : Data.Pieces)
 	{
 		if (Piece.Mass > 0.f)
 		{
 			continue;
 		}
-		UStaticMeshComponent* Component = Add(NewObject<UStaticMeshComponent>(this));
-		Component->SetRelativeTransform(Dress(*Component, Piece));
-		Component->SetCollisionProfileName(Piece.Solid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
+		// Un rayon de magasin compte des centaines d'objets identiques : un seul composant par aspect.
+		UInstancedStaticMeshComponent*& Component = Groups.FindOrAdd({ Piece.Mesh, Piece.Material, Piece.Solid });
+		if (!Component)
+		{
+			Component = Add(NewObject<UInstancedStaticMeshComponent>(this));
+			Component->SetCollisionProfileName(Piece.Solid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
+		}
+		const FTransform Place = Dress(*Component, Piece);
+		TArray<FTransform> Copies;
+		for (int32 i = 0; i < Piece.Count.X * Piece.Count.Y * Piece.Count.Z; ++i)
+		{
+			const FVector Cell(i % Piece.Count.X, i / Piece.Count.X % Piece.Count.Y, i / (Piece.Count.X * Piece.Count.Y));
+			FTransform& Copy = Copies.Add_GetRef(Place);
+			Copy.AddToTranslation(Place.GetRotation().RotateVector(Cell * Piece.Step));
+		}
+		Component->AddInstances(Copies, false);
+	}
+	for (const auto& [Look, Component] : Groups)
+	{
 		Component->RegisterComponent();
 	}
 	if (GetNetMode() == NM_DedicatedServer)
@@ -132,26 +159,45 @@ void APVCircuit::Build()
 		Light->SetIntensity(Lamp.Lumens);
 		Light->SetUseTemperature(true);
 		Light->SetTemperature(Lamp.Kelvin);
+		Light->SetLightColor(FLinearColor(Lamp.Color));
 		Light->SetAttenuationRadius(Lamp.Radius);
 		Light->SetSourceRadius(8.f);
 		Light->RegisterComponent();
 	}
 	UDirectionalLightComponent* Sun = Add(NewObject<UDirectionalLightComponent>(this));
 	Sun->SetRelativeRotation(FRotator(Data.Sun.X, Data.Sun.Y, 0.));
-	Sun->SetIntensity(Data.SunLux);
+	// Au-delà, l'éclairage mis en cache par Lumen sature ; l'exposition automatique rend le même soleil.
+	Sun->SetIntensity(FMath::Min(Data.SunLux, 10000.f));
 	Sun->bAtmosphereSunLight = true;
 	Sun->RegisterComponent();
 	Add(NewObject<USkyAtmosphereComponent>(this))->RegisterComponent();
 	USkyLightComponent* Sky = Add(NewObject<USkyLightComponent>(this));
-	Sky->bRealTimeCapture = true;
+	Sky->bRealTimeCapture = Data.NightGlow <= 0.f;
+	if (Data.NightGlow > 0.f)
+	{
+		Sky->SourceType = SLS_SpecifiedCubemap;
+		Sky->Cubemap = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineResources/GrayLightTextureCube.GrayLightTextureCube"));
+		Sky->SetIntensity(Data.NightGlow);
+		Sky->SetLightColor(FLinearColor(0.35f, 0.45f, 0.8f));
+	}
 	Sky->RegisterComponent();
+	if (Data.Fog > 0.f)
+	{
+		UExponentialHeightFogComponent* Fog = Add(NewObject<UExponentialHeightFogComponent>(this));
+		Fog->SetFogDensity(Data.Fog);
+		Fog->SetVolumetricFog(true);
+		Fog->RegisterComponent();
+	}
 
 	UPostProcessComponent* Look = Add(NewObject<UPostProcessComponent>(this));
 	Look->bUnbound = true;
 	FPostProcessSettings& Post = Look->Settings;
 #define PV_LOOK(Name, Value) Post.bOverride_##Name = true; Post.Name = Value
 	PV_LOOK(BloomIntensity, 0.2f);
-	PV_LOOK(AutoExposureBias, -0.75f);
+	PV_LOOK(AutoExposureBias, Data.Exposure + 0.2f);
+	// EV100 : de la nuit éclairée au plein soleil.
+	PV_LOOK(AutoExposureMinBrightness, -4.f);
+	PV_LOOK(AutoExposureMaxBrightness, 17.f);
 	PV_LOOK(AutoExposureSpeedUp, 4.f);
 	PV_LOOK(AutoExposureSpeedDown, 3.f);
 	// Des fenêtres en plein soleil côtoient des pièces sombres : l'exposition locale rapproche les deux.

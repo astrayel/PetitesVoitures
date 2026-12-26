@@ -102,6 +102,12 @@ bool APVPickup::Touch(APVCar& Car)
 	return true;
 }
 
+bool APVBooster::Touch(APVCar& Car)
+{
+	Car.Affect(EPVEffect::Boost, 0.7f);
+	return false;
+}
+
 APVPuddle::APVPuddle()
 {
 	Radius = 28.f;

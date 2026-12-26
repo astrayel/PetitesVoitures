@@ -1,0 +1,5 @@
+{
+	"rubber": {"tint": [0.018, 0.018, 0.02], "rough": 0.85, "metal": 0, "cover": 0},
+	"rim": {"tint": [0.85, 0.85, 0.82], "rough": 0.3, "metal": 0, "cover": 1},
+	"chrome": {"tint": [0.8, 0.8, 0.8], "rough": 0.12, "metal": 1, "cover": 0}
+}

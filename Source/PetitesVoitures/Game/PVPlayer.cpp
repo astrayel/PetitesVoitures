@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
+#include "Net/PVLanSubsystem.h"
 #include "Race/PVRace.h"
 #include "Race/PVReplay.h"
 #include "Settings/PVSettings.h"
@@ -90,7 +91,8 @@ void APVPlayer::PlayerTick(float DeltaTime)
 		return;
 	}
 	APVCar* Own = GetPawn<APVCar>();
-	if (!Own && Pressed(EPVCommand::Pause) && GetHUD<APVHud>())
+	// Les spectateurs web partagent le clavier du diffuseur : pas d'accès aux menus.
+	if (!Own && !UPVLanSubsystem::IsBroadcast() && Pressed(EPVCommand::Pause) && GetHUD<APVHud>())
 	{
 		GetHUD<APVHud>()->TogglePause();
 	}

@@ -3,6 +3,7 @@
 	"class": "Rallye",
 	"shell": "ember",
 	"length": 42,
+	"shellHeight": -1.63,
 	"wheel": "wheel_rally",
 	"wheelWidth": 3.4,
 	"paint": {

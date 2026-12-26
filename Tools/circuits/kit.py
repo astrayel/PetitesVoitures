@@ -1,32 +1,80 @@
 """Vocabulaire commun des circuits : un script par circuit décrit ses pièces en cm et écrit Content/Circuits/<id>.json."""
 import json
 import math
+import random
 from pathlib import Path
 
-OUTPUT = Path(__file__).resolve().parents[2] / "Content" / "Circuits"
+import numpy as np
+
+import mesh
+
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT = ROOT / "Content" / "Circuits"
+SIZES = json.loads((ROOT / "Tools" / "assets" / "sizes.json").read_text(encoding="utf-8"))
+FOLIAGE = {name for name, prop in json.loads((ROOT / "Tools" / "assets" / "props.json").read_text(encoding="utf-8")).items() if prop.get("foliage")}
+MATERIALS = json.loads((ROOT / "Tools" / "assets" / "materials.json").read_text(encoding="utf-8"))
+CLEARANCE = 15.0
 
 
 def xyz(x, y, z=0.0):
-    return {"x": round(x, 2), "y": round(y, 2), "z": round(z, 2)}
+    return {key: round(float(value), 2) for key, value in zip("xyz", (x, y, z))}
+
+
+def rounded(corners, radius=90.0, closed=True):
+    """Ligne brisée aux angles arrondis : tracé d'allées et de rues. Un coin peut porter son propre rayon en 4e valeur."""
+    points, count = [], len(corners)
+    for i, corner in enumerate(corners):
+        here = np.array(corner[:3], float)
+        if not closed and i in (0, count - 1):
+            points.append(here)
+            continue
+        before, after = (np.array(corners[j % count][:3], float) - here for j in (i - 1, i + 1))
+        reach = min(corner[3] if len(corner) > 3 else radius, np.linalg.norm(before) * 0.48, np.linalg.norm(after) * 0.48)
+        a, b = here + mesh.unit(before) * reach, here + mesh.unit(after) * reach
+        points += [a, (a + b) / 4 + here / 2, b]
+    # La courbe du jeu déborde quand un court virage suit une longue ligne droite : jalons de plus en plus espacés entre les deux.
+    path = []
+    for a, b in zip(points, points[1:] + points[:1] if closed else points[1:]):
+        length, near = np.linalg.norm(b - a), []
+        gap = radius * 0.7
+        while gap * 2 < length * 0.8:
+            near.append(gap / length)
+            gap *= 2
+        path += [a] + [a + (b - a) * t for t in near + [1 - t for t in reversed(near)]]
+    if not closed:
+        path.append(points[-1])
+    return [tuple(float(v) for v in point) for point in path]
+
+
+def loop(entry, heading, radius, shift):
+    """Points et verticales d'un looping : entre et ressort au sol, décalé de `shift` vers la droite."""
+    forward = np.array([math.cos(math.radians(heading)), math.sin(math.radians(heading)), 0])
+    side = np.cross(mesh.UP, forward)
+    turns = np.linspace(0, math.tau, 13)
+    return [tuple(np.array(entry, float) + forward * radius * math.sin(a) + mesh.UP * radius * (1 - math.cos(a)) + side * shift * a / math.tau) for a in turns]
 
 
 class Circuit:
-    def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300, arena=False, ambience="amb_home"):
+    def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300, arena=False, ambience="amb_home", night=0.0, fog=0.0, exposure=0.0):
         self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
-                     "route": [], "pieces": [], "lamps": []}
+                     "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": [], "boosts": []}
+        self.surfaces = {}
 
     def route(self, *points):
         self.data["route"] = [xyz(*point) for point in points]
 
-    def add(self, mesh, at, size=0, material=None, yaw=0.0, pitch=0.0, roll=0.0, mass=0.0, breaks=0.0, solid=True):
-        """at : centre de la base. size : dimensions d'une forme simple, ou hauteur d'un objet de /Game/Props (0 : taille réelle)."""
+    def add(self, mesh, at, size=0, material=None, yaw=0.0, pitch=0.0, roll=0.0, mass=0.0, breaks=0.0, solid=True, count=None, step=None):
+        """at : centre de la base. size : dimensions d'une forme simple, ou hauteur d'un objet de /Game/Props (0 : taille réelle).
+        count, step : répétition dans le repère de l'objet."""
         size = size if isinstance(size, tuple) else (0, 0, size)
         piece = {"mesh": mesh, "at": xyz(*at), "rotation": xyz(pitch, yaw, roll)}
         if any(size):
             piece["size"] = xyz(*size)
         piece.update({key: value for key, value in (("material", material), ("mass", mass), ("break", breaks)) if value})
-        if not solid:
+        if not solid or mesh in FOLIAGE:
             piece["solid"] = False
+        if count:
+            piece.update(count=dict(zip("xyz", map(int, (*count, 1, 1)))), step=xyz(*(*step, 0, 0)[:3]))
         self.data["pieces"].append(piece)
 
     def box(self, x0, y0, x1, y1, z0, z1, material, **options):
@@ -72,19 +120,194 @@ class Circuit:
 
     def ramp(self, x, y, length, width, height, material, yaw=0.0):
         """Plan incliné qui monte dans la direction yaw ; (x, y) est son milieu."""
-        angle = math.degrees(math.asin(height / length))
-        self.add("Box", (x, y, height / 2 - 2), (length, width, 2), material, yaw=yaw, pitch=angle)
-        # Rempli dessous : une voiture ne doit pas se coincer sous le plan.
-        turn, steps = math.radians(yaw), 5
-        for i in range(1, steps):
-            along = length * ((i + 0.5) / steps - 0.5)
-            self.add("Box", (x + along * math.cos(turn), y + along * math.sin(turn), 0),
-                     (length / steps, width - 1, max(0.5, height * i / steps - 2)), material, yaw=yaw)
+        self.add("kit__wedge", (x, y, -0.5), (length, width, height + 0.5), material, yaw=yaw)
 
-    def lamp(self, x, y, z, lumens=2500, kelvin=2900, radius=700):
-        self.data["lamps"].append({"at": xyz(x, y, z), "lumens": lumens, "kelvin": kelvin, "radius": radius})
+    def surface(self, name, grid, material, solid=True):
+        """Surface propre au circuit, points en cm dans son repère ; voir mesh.triangles."""
+        self.shape(name, mesh.triangles(grid), material, solid)
+
+    def shape(self, name, corners, material, solid=True):
+        """Maillage quelconque propre au circuit, triangles en cm."""
+        self.surfaces[name] = corners
+        low, high = corners.min((0, 1)), corners.max((0, 1))
+        self.add(f"@__{name}", ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]), 0, material, solid=solid)
+
+    def ribbon(self, name, path, width, material, thickness=4.0, rim=0.0, rim_width=2.0, bank=None, ups=None, rim_material=None):
+        """Piste d'épaisseur donnée le long d'un chemin, avec rebords éventuels."""
+        half = width / 2
+        parts = [("", material, [(-half, 0), (half, 0), (half, -thickness), (-half, -thickness), (-half, 0)])]
+        if rim:
+            edge = half + rim_width
+            parts += [(f"_{side}", rim_material or material, [(x * side, z) for x, z in shape][::side]) for side in (-1, 1)
+                      for shape in [[(half, 0), (half, rim), (edge, rim), (edge, -thickness), (half, -thickness)]]]
+        for suffix, surface, profile in parts:
+            self.surface(name + suffix, mesh.sweep(path, profile, ups, bank), surface)
+
+    def boost(self, x, y, z, yaw=0.0, pitch=0.0, width=64.0):
+        """Plaque d'accélération : trois chevrons lumineux."""
+        self.data["boosts"].append(xyz(x, y, z + 6))
+        turn, half = math.radians(yaw), width / 4
+        for k in range(3):
+            for side in (-1, 1):
+                u, v = k * 22 - 22, side * half
+                self.add("Box", (x + u * math.cos(turn) - v * math.sin(turn), y + u * math.sin(turn) + v * math.cos(turn), z + u * math.sin(math.radians(pitch))),
+                         (8, half * 2.2, 0.6), "Neon_Yellow", yaw=yaw + side * 35, pitch=pitch, solid=False)
+
+    def lamp(self, x, y, z, lumens=2500, kelvin=2900, radius=700, color=None):
+        """color : nom d'un matériau, dont la lampe prend la teinte."""
+        entry = {"at": xyz(x, y, z), "lumens": lumens, "kelvin": kelvin, "radius": radius}
+        if color:
+            entry["color"] = dict(zip("rgba", (*(round(255 * v ** (1 / 2.2)) for v in MATERIALS[color]["tint"]), 255)))
+        self.data["lamps"].append(entry)
+
+    def lights(self, x0, y0, x1, y1, z, nx, ny, lumens=9000, kelvin=4300, tube=(120, 30), radius=1400, every=1):
+        """Quadrillage de dalles lumineuses au plafond ; une sur `every` porte une vraie lampe, les autres ne font que briller."""
+        for i in range(nx):
+            for j in range(ny):
+                x, y = x0 + (x1 - x0) * (i + 0.5) / nx, y0 + (y1 - y0) * (j + 0.5) / ny
+                self.add("Box", (x, y, z - 4), (*tube, 4), "Glow_White" if kelvin > 3500 else "Glow_Warm", solid=False)
+                if (i + j) % every == 0:
+                    self.lamp(x, y, z - 30, lumens, kelvin, radius)
+
+    def block(self, x0, y0, x1, y1, height, facade, roof="Roof_Felt", z=0.0, parapet=30.0):
+        """Immeuble : une façade étalée sur chaque côté, un toit débordant."""
+        self.box(x0, y0, x1, y1, z, z + height, facade)
+        self.box(x0 - 8, y0 - 8, x1 + 8, y1 + 8, z + height, z + height + parapet, roof)
+
+    def room(self, x0, y0, x1, y1, height, wall, floor, ceiling="Ceiling", openings=None, **options):
+        """Pièce rectangulaire. openings : murs "S", "N", "O", "E" -> percements, voir wall()."""
+        openings = openings or {}
+        self.box(x0, y0, x1, y1, -10, 0, floor)
+        if ceiling:
+            self.box(x0 - 12, y0 - 12, x1 + 12, y1 + 12, height, height + 10, ceiling)
+        for side, start, end in (("S", (x0, y0), (x1, y0)), ("N", (x0, y1), (x1, y1)), ("O", (x0, y0), (x0, y1)), ("E", (x1, y0), (x1, y1))):
+            self.wall(start, end, wall, openings.get(side, ()), height=height, **options)
+
+    def house(self, x, y, width, depth, yaw=0.0, facade="House_Front", wall="Render_Cream", roof="Roof_Tiles", height=560.0, pitch=0.55, z=0.0, chimney=True):
+        """Maison à deux pans, façade tournée vers yaw ; (x, y) est son centre."""
+        turn = math.radians(yaw)
+        place = lambda u, v: (x + u * math.cos(turn) - v * math.sin(turn), y + u * math.sin(turn) + v * math.cos(turn))
+        self.add("Box", (x, y, z), (depth, width, height), wall, yaw=yaw)
+        self.panel(*place(depth / 2, 0), z, width, height, facade, yaw=yaw)
+        self.panel(*place(-depth / 2, 0), z, width, height, facade, yaw=yaw + 180)
+        self.add("kit__prism", (x, y, z + height), (depth + 90, width + 60, depth * pitch), roof, yaw=yaw)
+        self.add("Box", (*place(depth / 2 + 40, 0), z), (70, 160, 12), "Sidewalk", yaw=yaw)
+        if chimney:
+            self.add("Box", (*place(-depth * 0.2, width * 0.3), z + height), (60, 90, depth * pitch + 60), "Brick_Red", yaw=yaw)
+
+    def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, floor=0.0):
+        """Chaussée, trottoirs et ligne axiale le long d'un chemin ; la chaussée reste à la hauteur du chemin."""
+        half, edge = width / 2, width / 2 + sidewalk
+        self.surface(name, mesh.sweep(path, [(-half, 0), (0, 5), (half, 0)]), material)
+        if sidewalk:
+            for side in (-1, 1):
+                # Bordures biseautées : une roue de 4 cm ne monte pas une marche.
+                profile = [(half * side, -4), (half * side, 0), ((half + 14) * side, kerb), (edge * side, kerb), ((edge + 24) * side, -6)][::side]
+                self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), "Sidewalk")
+        walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        if closed_line:
+            for at in np.arange(150, walked[-1] - 150, 420):
+                here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
+                heading = math.degrees(math.atan2(ahead[1] - here[1], ahead[0] - here[0]))
+                self.add("Box", (*here[:2], here[2] + 4.6), (160, 10, 0.8), "Road_Line", yaw=heading, solid=False)
+
+    def panel(self, x, y, z, width, height, material, yaw=0.0, frame=None):
+        """Image plate au mur, tournée vers yaw ; frame : matériau d'un cadre."""
+        if frame:
+            self.add("Box", (x, y, z - 5), (3, width + 10, height + 10), frame, yaw=yaw, solid=False)
+        turn = math.radians(yaw)
+        self.add("Box", (x + 1.5 * math.cos(turn), y + 1.5 * math.sin(turn), z), (3, width, height), material, yaw=yaw, solid=False)
+
+    def hedge(self, x0, y0, x1, y1, height=170.0, depth=70.0, gaps=()):
+        """Haie d'enceinte ; gaps : (côté S N O E, position, largeur) laissés ouverts."""
+        for side, start, end, fixed in (("S", x0, x1, y0), ("N", x0, x1, y1), ("O", y0, y1, x0), ("E", y0, y1, x1)):
+            cursor = start
+            for a, b in [(p - w / 2, p + w / 2) for s, p, w in sorted(gaps) if s == side] + [(end, end)]:
+                if a - cursor > 1:
+                    spot = ((cursor, fixed - depth / 2, a, fixed + depth / 2) if side in "SN" else (fixed - depth / 2, cursor, fixed + depth / 2, a))
+                    self.box(*spot, 0, height, "Hedge")
+                cursor = b
+
+    def tree(self, kind, x, y, height, yaw=0.0, z=0.0):
+        """Feuillage traversé, tronc solide."""
+        self.add(kind, (x, y, z), height, yaw=yaw, solid=False)
+        self.add("Cylinder", (x, y, z), (height * 0.05, height * 0.05, height * 0.3), "Planks")
+
+    def forest(self, x0, y0, x1, y1, count, seed, kinds=("Tree", "Tree_Big", "Tree_Jacaranda")):
+        """Arbres autour du rectangle, pour fermer l'horizon."""
+        pick = random.Random(seed)
+        for i in range(count):
+            t, side = pick.random(), i % 4
+            x, y = ((x0 + t * (x1 - x0), y0 - pick.uniform(0, 500)), (x0 + t * (x1 - x0), y1 + pick.uniform(0, 500)),
+                    (x0 - pick.uniform(0, 500), y0 + t * (y1 - y0)), (x1 + pick.uniform(0, 500), y0 + t * (y1 - y0)))[side]
+            self.tree(kinds[i % len(kinds)], x, y, pick.uniform(450, 800), pick.randrange(360))
+
+    def pile(self, prop, x, y, size, count=6, mass=0.2, material=None):
+        """Pyramide d'objets légers à renverser."""
+        width = size[0] if isinstance(size, tuple) else size
+        height = size[2] if isinstance(size, tuple) else size
+        rows = int((math.sqrt(8 * count + 1) - 1) / 2)
+        for level in range(rows):
+            for i in range(rows - level):
+                self.add(prop, (x + (i - (rows - level - 1) / 2) * (width + 0.5), y, level * height), size, material, mass=mass)
+
+    def boxes(self):
+        """(centre, demi-dimensions, lacet, bas, haut, nom) des éléments fixes ou mobiles que la voiture peut heurter."""
+        for piece in self.data["pieces"]:
+            name = piece["mesh"]
+            if piece.get("solid") is False or "__" in name:
+                continue
+            size, real = piece.get("size"), SIZES.get(name)
+            if size and size["x"]:
+                extent = [size[k] for k in "xyz"]
+            elif real:
+                extent = [v * (size["z"] / real[2] if size else 1) for v in real]
+            else:
+                continue
+            yaw, count, step = math.radians(piece["rotation"]["y"]), piece.get("count", {"x": 1, "y": 1, "z": 1}), piece.get("step", {"x": 0, "y": 0, "z": 0})
+            for i in range(count["x"]):
+                for j in range(count["y"]):
+                    dx, dy = i * step["x"], j * step["y"]
+                    yield ((piece["at"]["x"] + dx * math.cos(yaw) - dy * math.sin(yaw), piece["at"]["y"] + dx * math.sin(yaw) + dy * math.cos(yaw)),
+                           extent[0] / 2, extent[1] / 2, yaw, piece["at"]["z"], piece["at"]["z"] + extent[2], name, piece.get("mass", 0))
+
+    def check(self):
+        """Ce qui empiète sur la trajectoire, à la largeur d'une voiture près."""
+        path = mesh.spline([tuple(p.values()) for p in self.data["route"]], 15.0)
+        found = {}
+        for (x, y), hx, hy, yaw, low, high, name, mass in self.boxes():
+            if mass:
+                continue
+            dx, dy = path[:, 0] - x, path[:, 1] - y
+            u, v = dx * math.cos(yaw) + dy * math.sin(yaw), -dx * math.sin(yaw) + dy * math.cos(yaw)
+            hit = (abs(u) < hx + CLEARANCE) & (abs(v) < hy + CLEARANCE) & (low < path[:, 2] + 12) & (high > path[:, 2] + 3)
+            if hit.any():
+                found[f"{name} ({x:.0f}, {y:.0f}, {low:.0f}-{high:.0f})"] = tuple(int(c) for c in path[hit][len(path[hit]) // 2])
+        length = np.linalg.norm(np.diff(path, axis=0), axis=1).sum()
+        return length, found
 
     def save(self, name):
         OUTPUT.mkdir(parents=True, exist_ok=True)
-        (OUTPUT / f"{name}.json").write_text(json.dumps(self.data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-        print(f"{name} : {len(self.data['pieces'])} pièces, {len(self.data['lamps'])} lampes")
+        for surface, corners in self.surfaces.items():
+            mesh.write(f"{name}__{surface}", corners)
+        text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")
+        (OUTPUT / f"{name}.json").write_text(text + "\n", encoding="utf-8")
+        if not self.data["route"]:
+            return
+        length, found = self.check()
+        print(f"{name} : {self.data['name']}, {length / 100:.0f} m, {len(self.data['pieces'])} pièces, {len(self.surfaces)} surfaces, {len(self.data['lamps'])} lampes")
+        for what, where in found.items():
+            print(f"   gêne {what} vers {where}")
+
+
+# Formes unitaires (1 m) communes à tous les circuits, étirées par la taille de l'élément.
+def solid(profile):
+    """Prisme fermé de profil (x, z) donné, étendu de y = 0 à 100."""
+    rows = [[(x, y, z) for x, z in (*profile, profile[0])] for y in (100, 0)]
+    middle = np.mean(profile, axis=0)
+    return [[(middle[0], 100, middle[1])] * len(rows[0]), *rows, [(middle[0], 0, middle[1])] * len(rows[0])]
+
+
+mesh.write("kit__wedge", mesh.triangles(solid([(0, 0), (100, 100), (100, 0)])))
+mesh.write("kit__prism", mesh.triangles(solid([(0, 0), (50, 100), (100, 0)])))
+mesh.write("kit__pipe", mesh.triangles(mesh.sweep([(0, 50, 50), (50, 50, 50), (100, 50, 50)], [(r * math.cos(a), r * math.sin(a)) for r, turn in ((50, -1), (45, 1)) for a in np.linspace(0, turn * math.tau, 25)])))

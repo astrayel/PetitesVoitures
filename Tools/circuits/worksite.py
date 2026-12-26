@@ -1,0 +1,149 @@
+"""Chantier : terrassement, dalle et étages en construction, tunnel de buses, grue, la nuit sous les projecteurs."""
+import math
+import random
+
+import numpy as np
+
+import mesh
+from kit import Circuit, rounded
+from suburb import scatter
+
+LOOSE = [("Traffic_Cone", 48, 0.7), ("Cement_Bag", 14, 6), ("Jerrycan", 42, 1.4), ("Metal_Barrel", 88, 0), ("Hard_Hat", 16, 0.3), ("Brick_Pallet", 75, 0), ("Wheelbarrow", 62, 5), ("Spade", 12, 1), ("Metal_Barrel_2", 88, 0), ("Toolbox", 24, 2), ("Cement_Mixer", 140, 0), ("Pallet", 14, 0)]
+
+
+def terrain(size, hills, step=60.0, noise=2.0, seed=1):
+    """Relief : buttes (x, y, rayon, hauteur) sur une plateforme de terre."""
+    xs, ys = np.arange(0, size[0] + 1, step), np.arange(0, size[1] + 1, step)
+    x, y = np.meshgrid(xs, ys)
+    z = np.random.default_rng(seed).normal(0, noise, x.shape)
+    for hx, hy, radius, height in hills:
+        z += height * np.exp(-(((x - hx) ** 2 + (y - hy) ** 2) / radius ** 2) ** 2)
+    # Lignes vers +Y, colonnes vers -X : la face visible est au-dessus.
+    return np.stack([x, y, z], 2)[:, ::-1].copy()
+
+
+def height(grid, x, y):
+    columns, rows = grid[0, ::-1, 0], grid[:, 0, 1]
+    i, j = np.clip(np.searchsorted(rows, y) - 1, 0, len(rows) - 2), np.clip(np.searchsorted(columns, x) - 1, 0, len(columns) - 2)
+    u, v = (x - columns[j]) / (columns[j + 1] - columns[j]), (y - rows[i]) / (rows[i + 1] - rows[i])
+    z = grid[:, ::-1, 2]
+    return float(z[i, j] * (1 - u) * (1 - v) + z[i, j + 1] * u * (1 - v) + z[i + 1, j] * (1 - u) * v + z[i + 1, j + 1] * u * v)
+
+
+def frame(c, x0, y0, bays, levels, bay=520, level=300, holes=()):
+    """Ossature béton : poteaux et dalles ; holes : (travée x, travée y, niveau) laissées ouvertes."""
+    nx, ny = bays
+    for k in range(levels):
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                x, y = x0 + i * bay, y0 + j * bay
+                c.box(x - 18, y - 18, x + 18, y + 18, k * level, (k + 1) * level - 20, "Concrete_Raw")
+        for i in range(nx):
+            for j in range(ny):
+                if (i, j, k) not in holes:
+                    c.box(x0 + i * bay, y0 + j * bay, x0 + (i + 1) * bay, y0 + (j + 1) * bay, (k + 1) * level - 20, (k + 1) * level, "Concrete")
+
+
+def yard(name, hills, seed, **options):
+    c = Circuit(name, max_offset=350, ambience="amb_site", **options)
+    size = (6600, 4500)
+    ground = terrain(size, hills, seed=seed)
+    c.surface("ground", ground, "Dirt")
+    c.box(-6000, -6000, 12600, 10500, -60, -14, "Gravel")
+    for x0, y0, x1, y1 in ((0, 0, size[0], 0), (0, size[1], size[0], size[1])):
+        c.box(x0, y0 - 5, x1, y1 + 5, -10, 210, "Site_Fence")
+    for x in (0, size[0]):
+        c.box(x - 5, 0, x + 5, size[1], -10, 210, "Site_Fence")
+    for i in range(7):
+        c.block(-600 + i * 1200, -1700, 400 + i * 1200, -700, 900 + 250 * (i * 7 % 4), ("Facade_Reconstruction", "Facade_Glass", "Facade_NY_Office")[i % 3])
+        c.block(-600 + i * 1200, 5200, 400 + i * 1200, 6200, 900 + 250 * (i * 5 % 4), ("Facade_Glass", "Facade_Reconstruction", "Facade_NY_Office")[i % 3])
+    # Grue à tour
+    x, y = 3300, 4150
+    c.box(x - 150, y - 150, x + 150, y + 150, -5, 30, "Concrete")
+    for dx, dy in ((-60, -60), (60, -60), (60, 60), (-60, 60)):
+        c.box(x + dx - 7, y + dy - 7, x + dx + 7, y + dy + 7, 30, 2600, "Plastic_Yellow")
+    for z in range(100, 2600, 170):
+        c.box(x - 66, y - 66, x + 66, y + 66, z, z + 8, "Plastic_Yellow")
+    c.box(x - 900, y - 40, x + 3000, y + 40, 2600, 2680, "Plastic_Yellow")
+    c.box(x - 850, y - 60, x - 600, y + 60, 2460, 2600, "Concrete")
+    c.add("Portable_Toilet", (300, 300, 0), 220, yaw=45)
+    c.block(500, 4100, 1150, 4360, 260, "Container_Blue", "Steel_Dark", parapet=4)
+    c.block(1250, 4100, 1900, 4360, 260, "Container_Red", "Steel_Dark", parapet=4)
+    return c, ground, random.Random(seed)
+
+
+def on_ground(ground, points, lift=5):
+    """Pose le tracé sur le relief, avec assez de jalons pour en suivre les bosses."""
+    return [(x, y, height(ground, x, y) + lift) for x, y, _ in mesh.spline(points, 110)[:-1]]
+
+
+def pipe(c, x, y, length, bore, yaw=0.0, z=0.0, material="Concrete"):
+    """Buse que l'on traverse ; z : dessous du radier."""
+    c.add("kit__pipe", (x, y, z), (length, bore, bore), material, yaw=yaw)
+
+
+def dirt():
+    c, ground, pick = yard("Terrassement", [(1500, 900, 500, 120), (2900, 750, 420, 90), (4300, 1000, 560, 150), (5500, 2300, 500, 110), (2100, 3000, 600, 140), (3900, 3150, 520, 100), (900, 2100, 420, 70)], 3, sun=(-34, 60), sun_lux=70000)
+    c.route(*on_ground(ground, rounded([(700, 850, 0), (5500, 850, 0), (5700, 2300, 0), (5300, 3350, 0), (4000, 3350, 0, 350), (3400, 2100, 0, 350), (2500, 2100, 0, 350), (1900, 3300, 0, 350), (700, 3300, 0)], 420)))
+    c.add("Excavator", (3000, 2700, 0), 260, yaw=200)
+    c.add("Dumper", (4700, 2300, 0), 190, yaw=100)
+    c.add("Excavator", (900, 1450, 40), 260, yaw=-60)
+    scatter(c, pick, (300, 300, 6300, 4000), LOOSE, 40, 130)
+    c.save("site_dirt")
+
+
+def building(name, ident, night):
+    c, ground, pick = yard(name, [(5300, 900, 420, 80), (5500, 3300, 460, 90)], 7, sun=(-30, 60), sun_lux=0.05 if night else 65000, night=0.8 if night else 0, exposure=-0.7 if night else 0)
+    frame(c, 1000, 1000, (6, 4), 2, holes={(2, 1, 0), (3, 1, 0), (2, 1, 1), (3, 1, 1), (0, 0, 1), (5, 3, 1), (1, 3, 1)})
+    # Rampe extérieure vers le premier niveau (300), traversée, descente par une rampe à l'est.
+    c.add("kit__wedge", (1520, 760, 0), (1040, 220, 298), "Plywood", yaw=0)
+    c.box(2040, 650, 2300, 1010, 278, 300, "Plywood")
+    c.add("kit__wedge", (4640, 1780, 0), (1040, 220, 298), "Plywood", yaw=180)
+    for y in (2700, 2950):
+        c.box(1000, y - 4, 4120, y + 4, 300, 330, "Planks") if y > 2900 else None
+    route = [(700, 760, 5), (980, 760, 5, 60), (2030, 760, 303, 60), (2200, 760, 303, 130), (2200, 1180, 303, 150), (1240, 1180, 303, 200), (1240, 2200, 303, 200), (3900, 2200, 303, 200), (3900, 1780, 303, 150), (4150, 1780, 303, 60), (5170, 1780, 5, 60),
+             (5700, 1780, 5, 220), (5700, 3500, 5, 300), (4120, 3500, 5, 300), (3900, 2840, 5, 200), (1800, 2840, 5, 200), (700, 2840, 5, 250)]
+    c.route(*rounded(route, 200))
+    for x in (4300, 4700):
+        pipe(c, x + 240, 3500, 380, 150, 0, -8)
+    c.add("Excavator", (6000, 900, 60), 260, yaw=160)
+    c.add("Cement_Mixer", (800, 3500, 0), 140, yaw=30)
+    c.add("Generator", (560, 2000, 0), 70)
+    for i, (x, y, z) in enumerate(((1700, 1500, 300), (2600, 2480, 300), (3300, 2480, 300), (1300, 2500, 0), (2900, 3060, 0), (3600, 1300, 0), (2300, 1300, 300))):
+        c.add(("Brick_Pallet", "Pallet", "Cement_Bag", "Toolbox")[i % 4], (x, y, z), (75, 14, 14, 26)[i % 4], yaw=i * 40, mass=0 if i % 4 < 2 else 5)
+        c.add("Traffic_Cone", (x + 110, y + 60, z), 48, mass=0.7)
+    for i in range(8):
+        c.add("Box", (2100 + i * 24, 2060, 300), (20, 10, 7), "Brick_Red", mass=0.5)
+        c.add("Box", (2112 + i * 24, 2060, 307), (20, 10, 7), "Brick_Red", mass=0.5)
+    scatter(c, pick, (300, 3100, 6300, 4000), LOOSE, 24, 130)
+    if night:
+        for x, y, z in ((900, 330, 0), (2300, 1700, 300), (3700, 2600, 300), (5300, 2300, 0), (4200, 3900, 0), (1500, 3300, 0), (3150, 3150, 0)):
+            c.add("Flood_Lights", (x, y, z), 190, yaw=pick.randrange(360))
+            c.lamp(x, y, z + 185, 14000, 4800, 1500)
+    c.save(ident)
+
+
+def pipes():
+    c, ground, pick = yard("La station de pompage", [(1300, 3000, 700, 130), (3300, 3100, 500, 100), (5200, 1100, 600, 130)], 11, sun=(-24, 130), sun_lux=50000, fog=0.02)
+    points = on_ground(ground, rounded([(1600, 800, 0), (3400, 800, 0, 200), (5300, 1100, 0), (5700, 2400, 0), (4500, 3400, 0), (3300, 3000, 0, 300), (2400, 2150, 0, 300), (1300, 3050, 0, 300), (600, 2200, 0), (700, 900, 0)], 400))
+    c.route(*points)
+    pipe(c, 2500, 800, 1000, 170, 0, -10)
+    pipe(c, 5640, 2000, 700, 180, 78, -10, "Rust")
+    for i in range(5):
+        for j in range(5 - i):
+            pipe(c, 3000, 1900 + (j + i / 2) * 105, 520, 100, 0, i * 88, "Concrete")
+    for i in range(4):
+        c.add("Pipes_Industrial", (400, 3000 + i * 230, 0), 160, yaw=90)
+    c.box(3900, 1700, 4900, 2500, -5, 6, "Concrete")
+    c.box(3950, 1750, 4850, 2450, 6, 8, "Water")
+    c.add("Dumper", (4200, 1400, 0), 190, yaw=-20)
+    c.add("Compressor", (2000, 1300, 0), 120, yaw=80)
+    scatter(c, pick, (300, 300, 6300, 4000), LOOSE, 36, 140)
+    c.save("site_pipes")
+
+
+if __name__ == "__main__":
+    dirt()
+    building("L'immeuble en construction", "site_building", False)
+    building("Le chantier, de nuit", "site_night", True)
+    pipes()

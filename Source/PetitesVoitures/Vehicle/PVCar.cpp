@@ -24,6 +24,7 @@
 #include "Net/UnrealNetwork.h"
 #include "PVData.h"
 #include "PBDRigidsSolver.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "Physics/NetworkPhysicsComponent.h"
 #include "Race/PVBot.h"
@@ -53,6 +54,13 @@ APVCar::APVCar()
 	Body->SetBoxExtent(Chassis.HalfExtent);
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
 	Body->SetSimulatePhysics(true);
+	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
+	UPhysicalMaterial* Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));
+	Slippery->Friction = 0.12f;
+	Slippery->Restitution = 0.25f;
+	Slippery->bOverrideFrictionCombineMode = true;
+	Slippery->FrictionCombineMode = EFrictionCombineMode::Min;
+	Body->SetPhysMaterialOverride(Slippery);
 	Body->BodyInstance.SetMassOverride(Chassis.Mass);
 	Body->BodyInstance.COMNudge = Chassis.CenterOfMass;
 	Body->BodyInstance.bUseCCD = true;
@@ -136,6 +144,8 @@ void APVCar::Dress()
 		const FString Text = Name.ToString();
 		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Cars/%s.%s"), *Text, *Text)))
 		{
+			// Les teintes de la voiture précédente masqueraient les matériaux de celle-ci.
+			Component->EmptyOverrideMaterials();
 			Component->SetStaticMesh(Mesh);
 			Component->SetRelativeScale3D(Scale(Mesh->GetBoundingBox().GetSize()));
 			return true;
@@ -436,11 +446,11 @@ void APVCar::Recover()
 		return;
 	}
 	NextRecover = Now + 2.;
-	StuckSince = Now;
 	const FPVRoute& Route = Circuit->GetRoute();
 	const APVRace* Race = GetWorld()->GetGameState<APVRace>();
 	// En arène la progression n'est pas suivie : point de la boucle le plus proche.
 	float Here = Race && IsArenaMode(Race->Mode) ? Route.Locate(GetActorLocation(), 0.f, Route.GetLength() * 0.5f) : float(Progress.Total);
+	UE_LOG(LogPV, Display, TEXT("PVSAUVE ici=%.0f %s ecart=%.0f immobile=%.0f"), FMath::Wrap(Here, 0.f, Route.GetLength()), *GetActorLocation().ToCompactString(), Progress.Offset, GetStuckTime());
 	const auto IsTaken = [&]
 	{
 		for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
@@ -449,10 +459,12 @@ void APVCar::Recover()
 		}
 		return false;
 	};
+	Here = Route.Restart(Here);
 	for (int32 Try = 0; Try < 12 && IsTaken(); ++Try)
 	{
-		Here -= 50.f;
+		Here = Route.Restart(Here - 50.f);
 	}
+	StuckSince = Now;
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);

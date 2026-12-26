@@ -65,6 +65,19 @@ protected:
 	virtual bool Touch(APVCar& Car) override;
 };
 
+/** Plaque d'accélération d'une piste ; son dessin fait partie du circuit. */
+UCLASS()
+class APVBooster : public APVGadget
+{
+	GENERATED_BODY()
+
+public:
+	APVBooster() { Radius = 45.f; }
+
+protected:
+	virtual bool Touch(APVCar& Car) override;
+};
+
 /** Flaque d'huile : perte d'adhérence pour qui roule dessus. */
 UCLASS()
 class APVPuddle : public APVGadget

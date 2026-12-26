@@ -1,8 +1,8 @@
 ﻿# Génère sons, images et objets 3D manquants, un par un. Reprenable. Le serveur est relancé dès qu'il garde trop de mémoire.
-param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string[]]$Steps = @('sounds', 'images', 'meshes'), [int]$LimitGB = 28)
+param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string[]]$Steps = @('sounds', 'images', 'meshes'), [int]$LimitGB = 45)
 $assets = "$PSScriptRoot\..\Tools\assets"
 foreach ($step in $Steps) {
-	$files = if ($step -eq 'sounds') { 'sounds.json' } else { 'props.json', 'cars.json' }
+	$files = switch ($step) { 'sounds' { 'sounds.json' } 'images' { 'materials.json', 'props.json', 'cars.json' } default { 'cars.json', 'props.json' } }
 	foreach ($file in $files) {
 		foreach ($name in (Get-Content -Raw -Encoding UTF8 "$assets\$file" | ConvertFrom-Json).PSObject.Properties.Name) {
 			$server = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -match 'main\.py .*--port 8199'

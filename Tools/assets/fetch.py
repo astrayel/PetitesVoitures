@@ -20,6 +20,7 @@ from comfy_client import DEFAULT_SERVER, run, upload
 HERE = Path(__file__).resolve().parent
 SERVER = os.environ.get("COMFY_SERVER", DEFAULT_SERVER)
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
+FLAT = ", flat orthographic front view filling the whole frame edge to edge, even diffuse lighting, no perspective, no shadow, no logo, high detail"
 MAPS = {"Diffuse": "color", "nor_dx": "normal", "arm": "arm"}
 
 
@@ -50,7 +51,7 @@ def polyhaven():
                 download(entry, folder / path)
             download(model, folder / f"scene.{kind}")
             print(name, flush=True)
-    for texture in {material["polyhaven"] for material in manifest("materials").values()}:
+    for texture in {material["polyhaven"] for material in manifest("materials").values() if "polyhaven" in material}:
         folder = SOURCES / "textures" / texture
         if not all((folder / f"{role}.jpg").exists() for role in MAPS.values()):
             files = json.loads(get(f"https://api.polyhaven.com/files/{texture}"))
@@ -69,6 +70,11 @@ def images(only):
         if not target.exists():
             prompt = prop["prompt"] + generate_image.OBJECT_STYLE
             run(SERVER, generate_image.build_graph(prompt, f"images/{name}", 1024, 1024, prop.get("seed", 42)), target)
+    for name, material in manifest("materials").items():
+        target = SOURCES / "textures" / name / "color.png"
+        if "prompt" in material and (not only or name in only) and not target.exists():
+            width, height = material.get("pixels", (1024, 1024))
+            run(SERVER, generate_image.build_graph(material["prompt"] + material.get("style", FLAT), f"textures/{name}", width, height, material.get("seed", 42)), target)
 
 
 def meshes(only):

@@ -1,34 +1,4 @@
 {
-	"wheel_knobby": {
-		"prompt": "an off-road RC car wheel, black rubber tire with small knobby tread blocks and a plain white dish rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_rally": {
-		"prompt": "an RC rally car wheel, black rubber gravel tire and a white ten-spoke rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_slick": {
-		"prompt": "an RC racing car wheel, wide smooth black slick tire and a white five-double-spoke rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_monster": {
-		"prompt": "a monster truck RC wheel, very large black rubber tire with deep chevron tread and a white beadlock rim",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_retro": {
-		"prompt": "a vintage car wheel, black rubber tire with a thin whitewall and a white steel rim with a round chrome hubcap",
-		"faces": 6000,
-		"texture": 1024
-	},
-	"wheel_toy": {
-		"prompt": "a chunky toy car wheel, black rubber tire and a white star-shaped five-spoke rim",
-		"faces": 6000,
-		"texture": 1024
-	},
 	"dune_hopper": {
 		"prompt": "a 1/10 scale RC off-road buggy, sleek narrow cab-forward body, exposed suspension arms, high rear wing, all painted panels in solid uniform bright green, small black tinted canopy, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
@@ -120,9 +90,9 @@
 		"seed": 42
 	},
 	"stiletto": {
-		"prompt": "a 1/10 scale RC le mans prototype, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
+		"prompt": "a 1/10 scale RC le mans prototype, three-quarter view, closed cockpit endurance racer, central fin, full-width rear wing, covered wheels tops, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
-		"seed": 42
+		"seed": 11
 	},
 	"apex": {
 		"prompt": "a 1/10 scale RC GT race car, low wide grand tourer, long bonnet, swan neck rear wing, side exhausts, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
@@ -135,9 +105,9 @@
 		"seed": 42
 	},
 	"grid_one": {
-		"prompt": "a 1/10 scale RC formula single-seater race car, open wheels, front and rear wings, sidepods, halo, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
+		"prompt": "a 1/10 scale RC formula single-seater race car, three-quarter view, open wheels, front and rear wings, sidepods, halo, all painted panels in solid uniform bright green, open cockpit, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
-		"seed": 42
+		"seed": 11
 	},
 	"night_owl": {
 		"prompt": "a 1/10 scale RC wedge-shaped 1980s supercar, sharp angular low body, side strakes, pop-up headlights, tall rear wing, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
@@ -250,9 +220,9 @@
 		"seed": 42
 	},
 	"sneaker_gt": {
-		"prompt": "a 1/10 scale RC novelty car, shaped like a canvas sneaker shoe with white laces and rubber sole, all painted panels in solid uniform bright green, no windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
+		"prompt": "a 1/10 scale RC novelty car, body shaped like one single canvas sneaker shoe with white laces and rubber sole, all painted panels in solid uniform bright green, no windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
-		"seed": 42
+		"seed": 11
 	},
 	"sub_marine": {
 		"prompt": "a 1/10 scale RC novelty car, shaped like a small submarine with round portholes and a periscope, all painted panels in solid uniform bright green, dark round portholes, four wheels with black tires and plain white rims, no text, no logo, no driver",

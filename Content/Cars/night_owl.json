@@ -3,6 +3,7 @@
 	"class": "Piste",
 	"shell": "night_owl",
 	"length": 44,
+	"shellHeight": -1.55,
 	"wheel": "wheel_slick",
 	"wheelWidth": 3.8,
 	"paint": {

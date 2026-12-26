@@ -51,7 +51,7 @@ void FPVLoadout::Apply(EPVEffect Effect, FPVChassis& Chassis)
 	};
 	switch (Effect)
 	{
-	case EPVEffect::Boost: Scale(2.4f, 1.5f, 1.15f); break;
+	case EPVEffect::Boost: Scale(1.5f, 1.5f, 1.15f); Chassis.Thrust = 2600.f; break;
 	case EPVEffect::Grip: Scale(1.1f, 1.f, 1.35f); break;
 	case EPVEffect::Slick: Scale(0.8f, 1.f, 0.3f); break;
 	case EPVEffect::Slow: Scale(0.55f, 0.55f, 1.f); break;

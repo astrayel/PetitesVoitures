@@ -75,6 +75,22 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 	return FMath::Wrap(Best, 0.f, Length);
 }
 
+float FPVRoute::Restart(float Distance) const
+{
+	// Plus raide que 30 degrés : looping ou rampe de lancement. Sa plaque d'accélération, 140 cm avant, doit rester devant.
+	constexpr float RunUp = 260.f;
+	float Flat = 0.f;
+	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
+	{
+		Flat = FMath::Abs(Direction(Back).Z) > 0.5 ? 0.f : Flat + Step;
+		if (Flat >= RunUp + 2.f * Step)
+		{
+			return Back + Step;
+		}
+	}
+	return Distance;
+}
+
 float FPVRoute::Delta(float From, float To) const
 {
 	return FMath::Wrap(To - From, -Length * 0.5f, Length * 0.5f);
@@ -98,7 +114,8 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	float Allowed = FMath::Lerp(900.f, 1800.f, Skill);
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
-		const double Turn = FMath::Acos(FMath::Clamp(Route.Direction(Here + Ahead) | Route.Direction(Here + Ahead + 60.f), -1., 1.));
+		// Autour de la verticale seulement : une bosse ou un looping se passe à fond.
+		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
 		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * 900.f * Ahead));
 	}
