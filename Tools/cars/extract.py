@@ -42,7 +42,7 @@ for base in cars.BASES.values():
             if not material:
                 continue
             slots[material.get_name()] = label
-            if base.get("skin") and base["skin"] in material.get_name():
+            if base.get("skin") and base["skin"] in label:
                 # Sans rendu, un matériau ne sait pas dire ses textures : l'inventaire du projet les connaît.
                 for package in registry.get_dependencies(material.get_outermost().get_name(), unreal.AssetRegistryDependencyOptions()) or []:
                     role = next((ROLES[key] for key in ROLES if key in str(package)), None)
