@@ -353,13 +353,39 @@ def sounds():
             unreal.log(f"PV son {file.stem}")
 
 
+def owned(material, known={}):
+    """Matière telle que le jeu peut l'afficher : racine dans /Game, marquée pour Nanite et les instances ; sans cela il montre la matière par défaut.
+    Les racines des glTF appartiennent au moteur, qu'on ne modifie pas : elles sont copiées une fois dans /Game/Materials/Shared."""
+    path = material.get_path_name().split(".")[0]
+    if path not in known:
+        mine = material
+        if not path.startswith("/Game/"):
+            copy = f"/Game/Materials/Shared/{material.get_name()}"
+            mine = assets.load_asset(copy) if assets.does_asset_exist(copy) else assets.duplicate_asset(path, copy)
+        known[path] = mine
+        if isinstance(mine, unreal.MaterialInstanceConstant):
+            parent = mine.get_editor_property("parent")
+            if parent and owned(parent) != parent:
+                graph.set_material_instance_parent(mine, owned(parent))
+                graph.update_material_instance(mine)
+                assets.save_loaded_asset(mine)
+        elif isinstance(mine, unreal.Material) and not (mine.get_editor_property("used_with_nanite") and mine.get_editor_property("used_with_instanced_static_meshes")):
+            unreal.log(f"PV matiere marquee {mine.get_path_name()}")
+            shareable(mine)
+    return known[path]
 
-def sizes():
-    """Dimensions réelles des objets, dont Tools/circuits se sert pour vérifier que la piste est dégagée."""
+
+def finish():
+    """Matières affichables, et dimensions réelles des objets dont Tools/circuits se sert pour vérifier que la piste est dégagée."""
     found = {}
     for path in assets.list_assets("/Game/Props", recursive=False):
         mesh = assets.load_asset(path)
         if isinstance(mesh, unreal.StaticMesh):
+            for index, slot in enumerate(mesh.get_editor_property("static_materials")):
+                material = slot.get_editor_property("material_interface")
+                if material and owned(material) != material:
+                    mesh.set_material(index, owned(material))
+            assets.save_loaded_asset(mesh)
             bounds = mesh.get_bounding_box()
             found[mesh.get_name()] = [round(v, 1) for v in (bounds.max - bounds.min).to_tuple()]
     (HERE / "sizes.json").write_text(json.dumps(dict(sorted(found.items())), separators=(",", ":")).replace("],", "],\n") + "\n", encoding="utf-8")
@@ -371,4 +397,4 @@ packs()
 cars()
 surfaces()
 sounds()
-sizes()
+finish()

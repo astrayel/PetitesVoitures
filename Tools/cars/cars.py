@@ -29,9 +29,10 @@ CLASSES = {
 MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9, "Fantaisie": 1.9}
 
 # Tirage à changer quand l'image par défaut ne convient pas.
-SEEDS = {"touring_s": 7, "sneaker_gt": 11, "grid_one": 7}
+SEEDS = {"touring_s": 7, "sneaker_gt": 11, "grid_one": 7, "hearse": 43}
 # Images sorties de face au premier tirage.
 VIEW = {ident: "three-quarter front view, camera at 45 degrees, whole side of the car visible, " for ident in ("stiletto", "grid_one")}
+VIEW["hearse"] = "three-quarter front view, windshield, grille and both headlights visible, "
 # Voitures dont l'image montre le nez à droite ; les autres l'ont à gauche.
 NOSE_RIGHT = set("""stiletto scorpio mudlark ridgeback tarmac_fox moss alpine_goat needle drift_koi clubman boulevard hot_rod estafette roadster lowrider sub_marine""".split())
 # Rotation ajoutée, en degrés, quand les côtés ne donnent pas la direction.

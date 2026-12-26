@@ -1,7 +1,7 @@
 """Normalise les sources en un maillage par objet, prêt pour Unreal : blender -b -P Tools/assets/prepare.py [-- Nom ...]
 
 Résultat dans Saved/Assets/ready/<Nom>.glb : objet fusionné, base au sol, axes alignés, façade vers +X.
-"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder ; "foliage" éclaircit les feuilles au lieu de les fondre. Vitres et flammes sont retirées.
+"turn" (degrés) corrige la façade ; "keep" (expression régulière) choisit les objets à garder ; "model" est modélisé par models.py ; "foliage" éclaircit les feuilles au lieu de les fondre. Vitres et flammes sont retirées.
 Une matière découpée (cutouts.py) devient Cut_<images>, qu'import_unreal.py remplace.
 """
 import json
@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import models  # noqa: E402
 from cutouts import CLEAR, cutouts  # noqa: E402
 
 SOURCES = HERE.parents[1] / "Saved" / "Assets"
@@ -64,7 +65,10 @@ def level(item):
 def merge(source, keep=""):
     """Charge une source et la fond en un seul objet, transformations appliquées."""
     load(source)
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.polygons and re.search(keep, o.name)]
+    return fuse([o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.polygons and re.search(keep, o.name)])
+
+
+def fuse(meshes):
     bpy.ops.object.select_all(action="DESELECT")
     for item in meshes:
         world = item.matrix_world.copy()
@@ -181,8 +185,12 @@ def split(item, slots):
 
 
 def prepare(name, prop, source):
-    item = merge(source, prop.get("keep", ""))
-    cut = cutouts(source)
+    if source:
+        item = merge(source, prop.get("keep", ""))
+    else:
+        models.build(prop["model"])
+        item = fuse(list(bpy.context.scene.objects))
+    cut = cutouts(source) if source else {}
     labels = {i: slot.material.name for i, slot in enumerate(item.material_slots) if slot.material}
     clear = {i for i, label in labels.items() if CLEAR.search(label)}
     if clear:
@@ -219,8 +227,8 @@ def prepare(name, prop, source):
 if __name__ == "__main__":
     names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for name, prop in json.loads((HERE / "props.json").read_text(encoding="utf-8")).items():
-        source = next((SOURCES / "props" / name).glob("scene.*"), None)
+        source = None if "model" in prop else next((SOURCES / "props" / name).glob("scene.*"), None)
         ready = SOURCES / "ready" / f"{name}.glb"
-        inputs = [source, *(file for stem in cutouts(source).values() for file in (SOURCES / "textures" / f"Cut_{stem}").glob("*"))] if source else []
-        if source and (name in names or not names and not (ready.exists() and ready.stat().st_mtime > max(file.stat().st_mtime for file in inputs))):
+        inputs = [source, *(file for stem in cutouts(source).values() for file in (SOURCES / "textures" / f"Cut_{stem}").glob("*"))] if source else [HERE / "models.py"]
+        if (source or "model" in prop) and (name in names or not names and not (ready.exists() and ready.stat().st_mtime > max(file.stat().st_mtime for file in inputs))):
             prepare(name, prop, source)

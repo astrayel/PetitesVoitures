@@ -9,4 +9,4 @@ foreach ($script in 'assets\prepare.py', 'cars\wheels.py', 'cars\shells.py') {
 # Éditeur complet et non commandlet : les outils de maillage n'existent que dans l'éditeur.
 $log = "$root\Saved\import.log"
 & "$Engine\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$root\PetitesVoitures.uproject" "-ExecutePythonScript=$root\Tools\assets\import_unreal.py" -nullrhi -unattended -nopause -nosplash -nosound "-abslog=$log" | Out-Null
-Select-String $log -Pattern 'PV (objet|voiture|son|sans|surface|materiau)|LogPython: Error|Python script' | ForEach-Object { $_.Line -replace '^\[.*?\]\[.*?\]', '' }
+Select-String $log -Pattern 'PV (objet|voiture|son|sans|surface|materiau|matiere)|LogPython: Error|Python script' | ForEach-Object { $_.Line -replace '^\[.*?\]\[.*?\]', '' }

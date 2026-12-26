@@ -145,9 +145,9 @@
 		"seed": 42
 	},
 	"hearse": {
-		"prompt": "a 1/10 scale RC monster truck, old hearse wagon body with curtains and chrome grille, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
+		"prompt": "three-quarter front view, windshield, grille and both headlights visible, a 1/10 scale RC monster truck, old hearse wagon body with curtains and chrome grille, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
 		"faces": 16000,
-		"seed": 42
+		"seed": 43
 	},
 	"schoolbus": {
 		"prompt": "a 1/10 scale RC monster truck, short school bus body, round roof, front hood, all painted panels in solid uniform bright green, black tinted windows, four wheels with black tires and plain white rims, no text, no logo, no driver",
