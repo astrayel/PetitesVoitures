@@ -1,0 +1,20 @@
+{
+	"meshes": [
+		"Pixal3D/diffusion_models/pixal3d_int8_convrot.safetensors",
+		"TRELLIS.2/vae/trellis_2_shape_vae_bf16.safetensors",
+		"TRELLIS.2/vae/trellis_2_texture_vae_bf16.safetensors",
+		"Pixal3D/clip_vision/dino_v3_L_naf_fp32.safetensors",
+		"BiRefNet/background_removal/birefnet.safetensors",
+		"MoGe/geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
+	],
+	"images": [
+		"z_image_turbo/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+		"z_image_turbo/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+		"z_image_turbo/split_files/vae/ae.safetensors"
+	],
+	"sounds": [
+		"stable-audio-3/text_encoders/t5gemma_b_b_ul2.safetensors",
+		"stable-audio-3/checkpoints/stable_audio_3_small_sfx.safetensors",
+		"stable-audio-3/checkpoints/stable_audio_3_medium.safetensors"
+	]
+}

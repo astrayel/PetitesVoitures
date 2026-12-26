@@ -31,25 +31,13 @@ Invoke-Tool $venv @('-m', 'pip', 'install', '-r', "$Root\requirements.txt")
 
 Copy-Item "$PSScriptRoot\..\Tools\comfy_rdna2.py" "$Root\custom_nodes"
 
-$models = @(
-	@('TRELLIS.2', 'diffusion_models/trellis_2_int8_convrot.safetensors'),
-	@('Pixal3D', 'diffusion_models/pixal3d_int8_convrot.safetensors'),
-	@('TRELLIS.2', 'vae/trellis_2_shape_vae_bf16.safetensors'),
-	@('TRELLIS.2', 'vae/trellis_2_texture_vae_bf16.safetensors'),
-	@('Pixal3D', 'clip_vision/dino_v3_L_naf_fp32.safetensors'),
-	@('BiRefNet', 'background_removal/birefnet.safetensors'),
-	@('z_image_turbo', 'split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors'),
-	@('z_image_turbo', 'split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors'),
-	@('z_image_turbo', 'split_files/vae/ae.safetensors'),
-	@('stable-audio-3', 'text_encoders/t5gemma_b_b_ul2.safetensors'),
-	@('stable-audio-3', 'checkpoints/stable_audio_3_small_sfx.safetensors'),
-	@('stable-audio-3', 'checkpoints/stable_audio_3_medium.safetensors')
-)
-foreach ($model in $models) {
-	$file = "$Root\models\$($model[1] -replace '^split_files/')"
+$models = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\..\Tools\assets\models.json" | ConvertFrom-Json
+foreach ($model in $models.meshes + $models.images + $models.sounds) {
+	$repo, $path = $model -split '/', 2
+	$file = "$Root\models\$($path -replace '^split_files/')"
 	if (Test-Path $file) { continue }
 	New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
-	Invoke-Tool curl.exe @('-sSfL', '--retry', '5', '-C', '-', '-o', "$file.part", "https://huggingface.co/Comfy-Org/$($model[0])/resolve/main/$($model[1])")
+	Invoke-Tool curl.exe @('-sSfL', '--retry', '5', '-C', '-', '-o', "$file.part", "https://huggingface.co/Comfy-Org/$repo/resolve/main/$path")
 	Move-Item "$file.part" $file
 }
 Invoke-Tool $venv @('-c', 'import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))')
