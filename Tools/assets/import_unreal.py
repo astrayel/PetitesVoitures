@@ -105,16 +105,18 @@ def car_master():
 
     KEY = "float Rest = max(Color.r, Color.b); float Key = max(Cover, smoothstep(0.35, 0.65, (Color.g - Rest) / max(Color.g, 0.02)));\n"
     single, triple = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    # Vernis sur la peinture, sauf mate : le reflet net par-dessus la couleur d'une vraie carrosserie. Python n'expose ses entrées que par ce nœud.
+    material.set_editor_properties({"shading_model": unreal.MaterialShadingModel.MSM_CLEAR_COAT, "use_material_attributes": True})
+    sheet = add(unreal.MaterialExpressionMakeMaterialAttributes, 200, 0)
+    graph.connect_material_property(sheet, "", output.MP_MATERIAL_ATTRIBUTES)
     # Hors peinture, le reflet vert des bords est ramené au neutre.
-    graph.connect_material_property(custom(-400, triple, "float Shade = lerp(clamp(Color.g / 0.4, 0.4, 1.1), 1, Cover);\n"
-        "return lerp(float3(Color.r, min(Color.g, lerp(Color.g, Rest, saturate(Key * 4))), Color.b) * Tint.rgb, Paint.rgb * Shade, Key);"), "", output.MP_BASE_COLOR)
-    graph.connect_material_property(custom(0, single, "return lerp(lerp(Arm.g, Rough, Plain), PaintRoughness, Key);"), "", output.MP_ROUGHNESS)
-    graph.connect_material_property(custom(200, single, "return lerp(lerp(Arm.b, Metal, Plain), PaintMetallic, Key);"), "", output.MP_METALLIC)
-    graph.connect_material_property(normal, "RGB", output.MP_NORMAL)
-    # Vernis sur la peinture, sauf mate : le reflet net par-dessus la couleur d'une vraie carrosserie.
-    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_CLEAR_COAT)
-    graph.connect_material_property(custom(400, single, "return Key * saturate(1.5 - 2 * PaintRoughness);"), "", output.MP_CUSTOM_DATA0)
-    graph.connect_material_property(custom(600, single, "return 0.04 + 0 * Key;"), "", output.MP_CUSTOM_DATA1)
+    link(custom(-400, triple, "float Shade = lerp(clamp(Color.g / 0.4, 0.4, 1.1), 1, Cover);\n"
+        "return lerp(float3(Color.r, min(Color.g, lerp(Color.g, Rest, saturate(Key * 4))), Color.b) * Tint.rgb, Paint.rgb * Shade, Key);"), sheet, "BaseColor")
+    link(custom(0, single, "return lerp(lerp(Arm.g, Rough, Plain), PaintRoughness, Key);"), sheet, "Roughness")
+    link(custom(200, single, "return lerp(lerp(Arm.b, Metal, Plain), PaintMetallic, Key);"), sheet, "Metallic")
+    link(custom(400, single, "return Key * saturate(1.5 - 2 * PaintRoughness);"), sheet, "ClearCoat")
+    link(custom(600, single, "return 0.04 + 0 * Key;"), sheet, "ClearCoatRoughness")
+    link(normal, sheet, "Normal", "RGB")
     return shareable(material)
 
 
