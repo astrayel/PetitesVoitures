@@ -71,7 +71,7 @@ def town(x1=2850, y1=2000):
         for side in (-1, 1):
             a = math.radians(turn + 90 * side)
             name, mass = kinds[0]
-            if put(name, here[0] + 103 * math.cos(a), here[1] + 103 * math.sin(a), turn - 90 * side, mass, gap=2, clear=88, base=5.5):
+            if put(name, here[0] + 103 * math.cos(a), here[1] + 103 * math.sin(a), turn - 90 * side, mass, gap=10, clear=88, base=5.5):
                 kinds.append(kinds.pop(0))
     kinds, left = list(GREEN), 90
     for _ in range(4000):

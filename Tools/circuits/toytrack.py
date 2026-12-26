@@ -249,8 +249,8 @@ def neon():
 
 def gym():
     c = Circuit("Le gymnase", laps=3, sun=(-32, 70), sun_lux=9000, max_offset=120, ambience="amb_hall")
-    low, high = build(c, [("s", 700), ("o", 95, 100), ("s", 560), ("o", 95, 100), ("s", None), ("t", 90, 320), ("s", 500, 160), ("t", 90, 300, 40), ("s", 420), ("j", 150, 40), ("s", 300, -60),
-                          ("t", -90, 240, -40), ("t", 180, 240, -40), ("s", 300), ("t", -90, 260), ("s", 300), ("t", 90, 300), ("s", None), ("t", 90, 300)], colors=("Plastic_Yellow", "Plastic_Orange"), rim="Plastic_Purple", posts="Plastic_White")
+    low, high = build(c, [("s", 1000), ("o", 95, 100), ("s", None), ("t", 90, 320), ("s", 780, 160), ("t", 90, 300, 40), ("s", 420), ("j", 150, 40), ("s", 560, -60),
+                          ("t", -90, 260, -40), ("t", 180, 240, -40), ("s", 460), ("o", 95, 100), ("s", 300), ("t", -90, 260), ("s", 300), ("t", 90, 300), ("s", None), ("t", 90, 300)], colors=("Plastic_Yellow", "Plastic_Orange"), rim="Plastic_Purple", posts="Plastic_White")
     x0, y0, x1, y1 = low[0] - 420, low[1] - 420, high[0] + 420, high[1] + 420
     c.room(x0, y0, x1, y1, 900, "Block_Wall", "Oak_Floor", ceiling="Corrugated", openings={"S": [(at, 340, 380, 720) for at in np.arange(300, x1 - x0 - 200, 460)]})
     for x in (x0 + 90, x1 - 90):
