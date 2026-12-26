@@ -123,7 +123,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	const float Grip = FMath::Lerp(450.f, 850.f, Skill);
 	float Allowed = FMath::Lerp(900.f, 1800.f, Skill);
 	// Même loi pour l'arc qui ramène à la trajectoire : une voiture au large lève le pied au lieu de tirer droit.
-	Allowed = FMath::Min(Allowed, FMath::Max(200.f, FMath::Sqrt(Grip * float(Local.SizeSquared2D() / FMath::Max(2. * FMath::Abs(Local.Y), 1.)))));
+	Allowed = FMath::Min(Allowed, FMath::Max(200.f, FMath::Sqrt(Grip * FMath::Square(FMath::Max(Aimed - Here, float(Local.Size2D()))) / FMath::Max(2.f * float(FMath::Abs(Local.Y)), 1.f))));
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
 		// Autour de la verticale seulement : une bosse ou un looping se passe à fond.
