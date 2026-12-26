@@ -224,8 +224,8 @@ def shell(name, length, source, nose_right, turn=0):
             return any(y * side > near - 0.012 and math.hypot(x - at, z - r) < r * margin for at, r, near, side in hubs)
 
         layer = mesh.loops.layers.uv.active
-        margin = lambda tint: 0.8 if painted(tint) else cars.TYRE.get(name, 1.2) if tint.max() < 0.3 else 1.1
-        gone = {v for v in mesh.verts if v.link_loops and inside(v, margin(color(np.array(v.link_loops[0][layer].uv))))}
+        margin = lambda tint, z: 0.8 if painted(tint) else 1.1 if tint.max() >= 0.3 else 1.02 if name in cars.LOUVRES and z > 1.7 * radius else 1.2
+        gone = {v for v in mesh.verts if v.link_loops and inside(v, margin(color(np.array(v.link_loops[0][layer].uv)), v.co.z))}
         bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if all(v in gone for v in f.verts)], context="FACES")
         # Lambeaux de pneu détachés de la caisse.
         bmesh.ops.delete(mesh, geom=[v for part in list(islands(mesh)) if all(inside(v, 1.4) for v in part) for v in part], context="VERTS")
