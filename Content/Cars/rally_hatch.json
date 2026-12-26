@@ -2,11 +2,11 @@
 	"name": "Colline 16",
 	"class": "Rallye",
 	"shell": "rally_hatch",
-	"shellHeight": -1.13,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.48,
+	"suspensionShown": 0.98,
+	"steerShown": 18,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.29,
+	"wheelWidth": 2.67,
 	"paint": {
 		"r": 214,
 		"g": 40,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.89,
-		"halfWheelBase": 11.75,
-		"halfTrack": 8.14,
+		"wheelRadius": 2.9,
+		"halfWheelBase": 12.92,
+		"halfTrack": 7.13,
 		"suspensionTravel": 2.8,
 		"springStiffness": 420.0,
 		"springDamping": 17.5,

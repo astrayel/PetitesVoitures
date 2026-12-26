@@ -111,6 +111,10 @@ def car_master():
     graph.connect_material_property(custom(0, single, "return lerp(lerp(Arm.g, Rough, Plain), PaintRoughness, Key);"), "", output.MP_ROUGHNESS)
     graph.connect_material_property(custom(200, single, "return lerp(lerp(Arm.b, Metal, Plain), PaintMetallic, Key);"), "", output.MP_METALLIC)
     graph.connect_material_property(normal, "RGB", output.MP_NORMAL)
+    # Vernis sur la peinture, sauf mate : le reflet net par-dessus la couleur d'une vraie carrosserie.
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_CLEAR_COAT)
+    graph.connect_material_property(custom(400, single, "return Key * saturate(1.5 - 2 * PaintRoughness);"), "", output.MP_CUSTOM_DATA0)
+    graph.connect_material_property(custom(600, single, "return 0.04 + 0 * Key;"), "", output.MP_CUSTOM_DATA1)
     return shareable(material)
 
 

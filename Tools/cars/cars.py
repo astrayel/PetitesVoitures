@@ -31,6 +31,12 @@ MASS = {"Buggy": 2.0, "Rallye": 2.0, "Piste": 1.8, "Monster": 2.7, "Rétro": 1.9
 # Passages de roue, cm et degrés : caisse relevée au repos, montée de la roue au-dessus du moyeu d'origine, braquage. PVCar.cpp borne l'affichage de même.
 RIDE, BUMP, LOCK = 0.5, 1.2, 24
 
+
+def clearance(fit):
+    """Jeu d'une voiture : le sien, sinon celui ci-dessus."""
+    return fit.get("ride", RIDE), fit.get("bump", BUMP), fit.get("lock", LOCK)
+
+
 # Tirage à changer quand l'image par défaut ne convient pas.
 SEEDS = {"touring_s": 7, "sneaker_gt": 11, "grid_one": 7, "hearse": 43}
 # Images sorties de face au premier tirage.
@@ -106,6 +112,35 @@ CARS = {
 }
 
 
+def city(number, kind, **options):
+    """Véhicule de City Sample : caisse, vitrages et roues y sont déjà séparés."""
+    label = f"veh{kind}_vehicle{number:02}"
+    folder = f"CitySampleVehicles/vehicle{number:02}_{kind}/Mesh/SM_"
+    return dict(meshes=[f"{folder}{label}_No_Wheel", f"{folder}{label}_Trans" if kind == "Bus" else f"{folder}All_Trans_{label}"],
+                wheels=[f"{folder}Wheel_{end}_{label}" for end in ("Front_L", "Front_R", "Rear_R")], **options)
+
+
+def variety(name, **options):
+    """Véhicule du Vehicle Variety Pack, d'un seul tenant ; skin : matière dont la texture porte la peinture, de teinte hue (0 à 1)."""
+    return dict(meshes=[f"VehicleVarietyPack/Meshes/SM_{name}"], **options)
+
+
+# Voitures bâties sur un modèle des packs Fab de Renaud (bases.py) ; les autres sont générées (shells.py). radius : roue plus grande que l'origine, cm.
+BASES = {
+    "apex": city(6, "Car"),
+    "gravel_king": city(7, "Car"),
+    "lowrider": city(3, "Car"),
+    "moss": city(2, "Car", radius=3.7),
+    "mastodon": city(4, "Truck", radius=6.2),
+    "icebreaker": city(5, "Car", radius=6.0),
+    "estafette": city(9, "Van"),
+    "night_owl": variety("SportsCar", skin="SportsCar_Body", hue=0.0),
+    "rally_hatch": variety("Hatchback", skin="Hatchback_BODY", hue=0.53),
+    "mudlark": variety("Pickup", skin="Pickup_Body", hue=0.12, radius=4.4),
+    "bulldog": variety("SUV", skin="Main", hue=0.36, radius=6.0),
+}
+
+
 def write():
     sources = {}
     fits = json.loads(FIT.read_text()) if FIT.exists() else {}
@@ -121,9 +156,10 @@ def write():
         # Mesures du modèle, écrites par shells.py : les roues tombent dans leurs passages.
         fit = fits.get(ident, {})
         base.update({key: fit[key] for key in ("wheelRadius", "halfWheelBase", "halfTrack") if key in fit})
+        ride, bump, lock = clearance(fit)
         sag = base["mass"] * 980 / (4 * base["springStiffness"])
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
-        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + RIDE, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - RIDE - BUMP), 2), "steerShown": LOCK,
+        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + ride, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - ride - bump), 2), "steerShown": lock,
                 "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         sources[ident] = {"prompt": VIEW.get(ident, "") + BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}

@@ -63,17 +63,30 @@ def load(name):
     return [item for item in bpy.data.objects if item not in before and item.type == "MESH"]
 
 
+def trimmed(label, paint):
+    trim = wheels.MATERIALS[label]
+    return material(paint if trim["cover"] else trim["tint"], trim["rough"], trim["metal"])
+
+
 def wheel(name, place):
     for item in load(name):
         item.matrix_world = place @ item.matrix_world
         for slot in item.material_slots:
-            trim = slot.material.name.split(".")[0]
-            slot.material = material(*{"rubber": ((0.02, 0.02, 0.022), 0.8, 0), "chrome": ((0.8, 0.8, 0.8), 0.15, 1)}.get(trim, ((0.83, 0.83, 0.79), 0.3, 0)))
+            slot.material = trimmed(slot.material.name.split(".")[0], (0.83, 0.83, 0.79))
 
 
 def repaint(item, paint):
     """Le vert des panneaux prend la peinture d'origine, comme dans M_Car."""
-    picture = shells.picture_of(item.data.materials[0], "Base Color")
+    for slot in item.material_slots:
+        label = slot.material.name.split(".")[0]
+        if label in wheels.MATERIALS:
+            slot.material = trimmed(label, paint)
+        else:
+            repicture(slot.material, paint)
+
+
+def repicture(skin, paint):
+    picture = shells.picture_of(skin, "Base Color")
     picture.scale(1024, 1024)
     pixels = np.empty(len(picture.pixels), np.float32)
     picture.pixels.foreach_get(pixels)
@@ -99,6 +112,7 @@ def shoot(scene, name, size, view):
 
 
 if __name__ == "__main__":
+    fits = json.loads(shells.FIT.read_text())
     sources = {name: wheels.TARGET / f"{name}.glb" for name in [*cars.CARS, *wheels.WHEELS]}
     for name, source in sources.items():
         target = TARGET / f"{name}.png"
@@ -117,7 +131,7 @@ if __name__ == "__main__":
         scale = Matrix.Diagonal((chassis["wheelRadius"] / radius, data["wheelWidth"] / wheels.WHEELS[data["wheel"]][1], chassis["wheelRadius"] / radius, 1))
         for x in (1, -1):
             for y in (1, -1):
-                spot = Vector((x * chassis["halfWheelBase"], y * chassis["halfTrack"], -cars.RIDE)) / 100
+                spot = Vector((x * chassis["halfWheelBase"], y * chassis["halfTrack"], -cars.clearance(fits.get(name, {}))[0])) / 100
                 wheel(data["wheel"], Matrix.Translation(spot) @ Matrix.Rotation(0 if y > 0 else math.pi, 4, "Z") @ scale)
         shoot(scene, name, (288, 192), (0.8, -1, 0.55))
     for name, (roughness, metallic) in FINISHES.items():

@@ -2,11 +2,11 @@
 	"name": "Hulotte",
 	"class": "Piste",
 	"shell": "night_owl",
-	"shellHeight": -1.05,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.4,
+	"suspensionShown": 0.9,
+	"steerShown": 18,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.35,
+	"wheelWidth": 3.87,
 	"paint": {
 		"r": 35,
 		"g": 48,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.55,
-		"halfWheelBase": 12.22,
-		"halfTrack": 8.82,
+		"wheelRadius": 3.36,
+		"halfWheelBase": 12.54,
+		"halfTrack": 7.9,
 		"suspensionTravel": 2.4,
 		"springStiffness": 530.4,
 		"springDamping": 21.42,

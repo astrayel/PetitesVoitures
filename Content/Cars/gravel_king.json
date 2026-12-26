@@ -2,11 +2,11 @@
 	"name": "Gravel King",
 	"class": "Rallye",
 	"shell": "gravel_king",
-	"shellHeight": -1.13,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.48,
+	"suspensionShown": 0.98,
+	"steerShown": 18,
 	"wheel": "wheel_rally",
-	"wheelWidth": 2.97,
+	"wheelWidth": 2.78,
 	"paint": {
 		"r": 29,
 		"g": 95,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.71,
-		"halfWheelBase": 12.26,
-		"halfTrack": 7.31,
+		"wheelRadius": 3.03,
+		"halfWheelBase": 13.08,
+		"halfTrack": 6.65,
 		"suspensionTravel": 2.8,
 		"springStiffness": 436.8,
 		"springDamping": 18.2,

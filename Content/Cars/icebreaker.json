@@ -6,7 +6,7 @@
 	"suspensionShown": 1.09,
 	"steerShown": 24,
 	"wheel": "wheel_monster",
-	"wheelWidth": 3.2,
+	"wheelWidth": 6.29,
 	"paint": {
 		"r": 127,
 		"g": 200,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.14,
-		"halfWheelBase": 10.19,
-		"halfTrack": 7.21,
+		"wheelRadius": 6.0,
+		"halfWheelBase": 13.33,
+		"halfTrack": 7.69,
 		"suspensionTravel": 5.0,
 		"springStiffness": 330.0,
 		"springDamping": 18.7,

@@ -6,7 +6,7 @@
 	"suspensionShown": 0.46,
 	"steerShown": 24,
 	"wheel": "wheel_knobby",
-	"wheelWidth": 3.71,
+	"wheelWidth": 4.6,
 	"paint": {
 		"r": 110,
 		"g": 75,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.42,
-		"halfWheelBase": 11.54,
-		"halfTrack": 7.53,
+		"wheelRadius": 4.4,
+		"halfWheelBase": 12.51,
+		"halfTrack": 6.64,
 		"suspensionTravel": 3.6,
 		"springStiffness": 360.4,
 		"springDamping": 16.96,

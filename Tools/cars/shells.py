@@ -31,6 +31,16 @@ def cover(pixels):
     return np.clip((pixels[:, 1] / np.maximum(pixels[:, [0, 2]].max(1), 0.01) - 1.3) / 0.5, 0, 1) * (pixels[:, 1] > 0.1)
 
 
+def greened(pixels, hue):
+    """La teinte hue, saturée, devient le vert des panneaux ; sa clarté reste."""
+    high, low = pixels[:, :3].max(1), pixels[:, :3].min(1)
+    red, green, blue = pixels[:, 0], pixels[:, 1], pixels[:, 2]
+    spread = np.maximum(high - low, 1e-4)
+    turn = np.where(high == red, (green - blue) / spread % 6, np.where(high == green, (blue - red) / spread + 2, (red - green) / spread + 4)) / 6
+    near = (np.abs((turn - hue + 0.5) % 1 - 0.5) < 0.06) & (spread > 0.45 * high) & (high > 0.08)
+    pixels[near, 0], pixels[near, 1], pixels[near, 2] = low[near] * 0.2, high[near], low[near] * 0.2
+
+
 def base_color(item):
     """Couleur de la carrosserie en tout (u, v), réduite à une image de 512 points de côté environ."""
     picture = picture_of(item.data.materials[0], "Base Color")
@@ -126,22 +136,29 @@ def picture_of(material, pin):
         pin = next((i for i in node.inputs if i.is_linked), node.inputs[0])
 
 
-def textures(name, material):
-    """Images de la carrosserie vers textures/<id>, où import_unreal.py les prend ; relief converti au sens d'Unreal (vert inversé)."""
+def textures(name, material, files=None, hue=None):
+    """Images de la carrosserie vers textures/<id>, où import_unreal.py les prend ; relief converti au sens d'Unreal (vert inversé).
+
+    files : images d'un pack, déjà au sens d'Unreal, dont la peinture de teinte hue (0 à 1) devient notre vert.
+    """
     folder = prepare.SOURCES / "textures" / name
     folder.mkdir(parents=True, exist_ok=True)
     for role, pin in (("color", "Base Color"), ("arm", "Roughness"), ("normal", "Normal")):
-        picture = picture_of(material, pin)
+        picture = bpy.data.images.load(str(files[role])) if files and files[role].exists() else None if files else picture_of(material, pin)
         if not picture:
             print("SANS TEXTURE", name, role, flush=True)
             continue
-        if role != "arm":
+        if files and max(picture.size) > 2048:
+            picture.scale(2048, 2048)
+        if role != "arm" and not (files and role == "normal"):
             pixels = np.empty(len(picture.pixels), np.float32)
             picture.pixels.foreach_get(pixels)
             pixels = pixels.reshape(-1, 4)
             if role == "normal":
                 pixels[:, 1] = 1 - pixels[:, 1]
             else:
+                if files:
+                    greened(pixels, hue)
                 # Même clarté de vert pour toutes, celle que M_Car prend pour la teinte exacte de la peinture.
                 panels = painted(pixels[:, :3])
                 gain = 0.665 / np.median(pixels[panels, 1]) if panels.any() else 1
@@ -151,23 +168,24 @@ def textures(name, material):
         picture.save(filepath=str(folder / f"{role}.png"))
 
 
-def open_arches(item, fit, color):
+def open_arches(item, fit, panel):
     """Repousse la caisse hors du volume balayé par les roues, braquées et suspension comprimée : autour du pneu, ou vers l'intérieur si c'est plus court. En cm.
 
-    Les restes d'essieu et de triangles que ce déplacement étirerait en échardes sont retirés.
+    Les restes d'essieu et de triangles que ce déplacement étirerait en échardes sont retirés, sauf les panneaux : panel(coin, couche d'UV).
     """
     places = np.empty(len(item.data.vertices) * 3)
     item.data.vertices.foreach_get("co", places)
     places = places.reshape(-1, 3) * 100
     before = places.copy()
     radius, gap, soft = fit["wheelRadius"], 0.3, 1.0
+    ride, bump, lock = cars.clearance(fit)
     for front in (1, -1):
         for side in (1, -1):
             x, y = places[:, 0] - front * fit["halfWheelBase"], places[:, 1] * side - fit["halfTrack"]
-            low = np.clip(places[:, 2], -cars.RIDE, cars.BUMP)
+            low = np.clip(places[:, 2], -ride, bump)
             z = places[:, 2] - low
             reach = np.hypot(x, z)
-            half = fit["wheelWidth"] / 2 + gap + (np.minimum(np.abs(x), radius) * math.tan(math.radians(cars.LOCK)) if front > 0 else 0)
+            half = fit["wheelWidth"] / 2 + gap + (np.minimum(np.abs(x), radius) * math.tan(math.radians(lock)) if front > 0 else 0)
             wall = radius + gap
             into = (reach < wall) & (np.abs(y) < half)
             inward = into & (y < 0) & (y + half < wall - reach)
@@ -182,9 +200,14 @@ def open_arches(item, fit, color):
     mesh.from_mesh(item.data)
     layer = mesh.loops.layers.uv.active
     far = np.linalg.norm((places - before)[:, [0, 2]], axis=1) > 1.2
-    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if any(far[loop.vert.index] and not painted(color(np.array(loop[layer].uv))) for loop in f.loops)], context="FACES")
+    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if any(far[loop.vert.index] and not panel(loop, layer) for loop in f.loops)], context="FACES")
     mesh.to_mesh(item.data)
     mesh.free()
+
+
+def save(fits):
+    FIT.write_text(json.dumps(dict(sorted(fits.items())), indent="\t") + "\n")
+    cars.write()
 
 
 def shell(name, length, source, nose_right, turn=0):
@@ -239,7 +262,7 @@ def shell(name, length, source, nose_right, turn=0):
                    halfTrack=round((inner + outer) / 2 * length, 2), wheelWidth=round((outer - inner) * length, 2))
     item.data.transform(Matrix.Scale(length / 100, 4) @ Matrix.Translation((-middle, 0, -radius)))
     if found:
-        open_arches(item, fit, color)
+        open_arches(item, fit, lambda loop, layer: painted(color(np.array(loop[layer].uv))))
     textures(name, item.data.materials[0])
     prepare.export(item, name, "ready_cars")
     print("PRET" if found else "SANS ROUES", name, fit, flush=True)
@@ -251,7 +274,6 @@ if __name__ == "__main__":
     fits = json.loads(FIT.read_text()) if FIT.exists() else {}
     for ident, (_, kind, *_) in cars.CARS.items():
         origin = prepare.SOURCES / "props" / ident / "scene.glb"
-        if origin.exists() and (ident in names or not names and not (prepare.SOURCES / "ready_cars" / f"{ident}.glb").exists()):
+        if ident not in cars.BASES and origin.exists() and (ident in names or not names and not (prepare.SOURCES / "ready_cars" / f"{ident}.glb").exists()):
             fits[ident] = shell(ident, cars.CLASSES[kind]["length"], origin, ident in cars.NOSE_RIGHT, cars.TURN.get(ident, 0))
-    FIT.write_text(json.dumps(dict(sorted(fits.items())), indent="\t") + "\n")
-    cars.write()
+    save(fits)
