@@ -112,8 +112,8 @@ def build(c, moves, origin=(0, 0, 3), yaw=0.0, colors=("Plastic_Orange",), rim="
     return path[:, :2].min(0), path[:, :2].max(0)
 
 
-def toys(c, low, high, seed, kinds, count=26, margin=170):
-    """Jouets semés à l'écart de la piste ; les légers se renversent."""
+def toys(c, low, high, seed, kinds, count=26, margin=170, outside=False):
+    """Jouets semés à l'écart de la piste ; les légers se renversent. outside : seulement autour du rectangle."""
     pick = random.Random(seed)
     path = mesh.spline([tuple(p.values()) for p in c.data["route"]], 30.0)
     placed = [(np.array(at), max(hx, hy)) for at, hx, hy, _, _, high, *_ in c.boxes() if high > 6 and max(hx, hy) < 300]
@@ -125,6 +125,8 @@ def toys(c, low, high, seed, kinds, count=26, margin=170):
         wide, deep, tall = SIZES[prop]
         reach = math.hypot(wide, deep) / 2 * (height / tall if height else 1)
         at = np.array([pick.uniform(low[0] - margin, high[0] + margin), pick.uniform(low[1] - margin, high[1] + margin)])
+        if outside and (at + reach > low).all() and (at - reach < high).all():
+            continue
         if np.linalg.norm(path[:, :2] - at, axis=1).min() > 62 + reach and all(np.linalg.norm(at - other) > 30 + reach + size for other, size in placed):
             placed.append((at, reach))
             c.add(prop, (*at, 0), height, yaw=pick.randrange(360), mass=mass)

@@ -540,5 +540,10 @@
 		"prefix": "Lab_",
 		"take": "BulletinBoard1 BulletinBoard2 Chair1 Chair2 Chair3 CopierMFP FilingCabinets1 FilingCabinets2 FilingCabinetsBox Monitor1 Monitor2 PaperBox PC Phone SM_WaterCooler TableFan Trashcan WallClock",
 		"turn": -90
+	},
+	"Low_Poly_Town/Models/*/": {
+		"prefix": "Town_",
+		"take": "House/Garrage_1 House/Garrage_2 House/Gas_Station House/House_1 House/House_10 House/House_11 House/House_12 House/House_13 House/House_14 House/House_15 House/House_16 House/House_17 House/House_18 House/House_19 House/House_2 House/House_20 House/House_21 House/House_3 House/House_4 House/House_5 House/House_6 House/House_7 House/House_8 House/House_9 Props/Barrel_1A Props/Barrel_2A Props/Barrel_2C Props/Bench Props/Bus_Stop Props/Container_1 Props/Container_2 Props/Crate_1 Props/DustBin_1 Props/DustBin_2 Props/Electric_Pole_1 Props/Fence_1 Props/Gas_Tank Props/Hoarding_03 Props/Hoarding_04 Props/Hoarding_07 Props/MailBox Props/Table Props/Umbrella_1 Road/Hydrant Road/Road_Barrier Road/SignBoard_1 Road/SignBoard_3 Road/Street_Board_3 Road/Street_Light_2 Road/Traffic_Light_2 Vegetation/Bush_1 Vegetation/Bush_3 Vegetation/Bush_4 Vegetation/Lumber Vegetation/Mushrooms_1 Vegetation/Tree_1 Vegetation/Tree_2 Vegetation/Tree_3 Vegetation/Tree_4",
+		"turn": -90
 	}
 }

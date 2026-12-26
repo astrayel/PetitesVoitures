@@ -53,6 +53,15 @@ def rounded(corners, radius=90.0, closed=True):
     return [tuple(float(v) for v in point) for point in path]
 
 
+def stroll(path, start, step, margin):
+    """Marche régulière le long d'un chemin : (point, cap en degrés, pente en degrés), de `start` à `margin` de la fin."""
+    walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+    for at in np.arange(start, walked[-1] - margin, step):
+        here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
+        dx, dy, dz = ahead - here
+        yield here, math.degrees(math.atan2(dy, dx)), math.degrees(math.asin(np.clip(dz / 10, -0.5, 0.5)))
+
+
 def loop(entry, heading, radius, shift):
     """Points et verticales d'un looping : entre et ressort au sol, décalé de `shift` vers la droite."""
     forward = np.array([math.cos(math.radians(heading)), math.sin(math.radians(heading)), 0])
@@ -267,7 +276,7 @@ class Circuit:
         if chimney:
             self.add("Box", (*place(-depth * 0.2, width * 0.3), z + height), (60, 90, depth * pitch + 60), "Brick_Red", yaw=yaw)
 
-    def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, floor=0.0):
+    def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, walk="Sidewalk"):
         """Chaussée, trottoirs et ligne axiale le long d'un chemin ; la chaussée reste à la hauteur du chemin."""
         half, edge = width / 2, width / 2 + sidewalk
         self.surface(name, mesh.sweep(path, [(-half, 0), (0, 5), (half, 0)]), material)
@@ -275,12 +284,9 @@ class Circuit:
             for side in (-1, 1):
                 # Bordures biseautées : une roue de 4 cm ne monte pas une marche.
                 profile = [(half * side, -4), (half * side, 0), ((half + 14) * side, kerb), (edge * side, kerb), ((edge + 24) * side, -6)][::side]
-                self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), "Sidewalk")
-        walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+                self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), walk)
         if closed_line:
-            for at in np.arange(150, walked[-1] - 150, 420):
-                here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
-                heading = math.degrees(math.atan2(ahead[1] - here[1], ahead[0] - here[0]))
+            for here, heading, _ in stroll(path, 150, 420, 150):
                 self.add("Box", (*here[:2], here[2] + 4.6), (160, 10, 0.8), "Road_Line", yaw=heading, solid=False)
 
     def panel(self, x, y, z, width, height, material, yaw=0.0, frame=None):
