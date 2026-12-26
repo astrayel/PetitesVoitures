@@ -1,5 +1,5 @@
 ﻿# Génère sons, images et objets 3D manquants, un par un. Reprenable. Le serveur est relancé dès qu'il garde trop de mémoire.
-param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string[]]$Steps = @('sounds', 'images', 'meshes'), [int]$LimitGB = 28)
+param([string]$Root = 'D:\UnrealProjects\Tools\ComfyUI', [string[]]$Steps = @('sounds', 'images', 'meshes'), [int]$LimitGB = 45)
 $assets = "$PSScriptRoot\..\Tools\assets"
 foreach ($step in $Steps) {
 	$files = switch ($step) { 'sounds' { 'sounds.json' } 'images' { 'materials.json', 'props.json', 'cars.json' } default { 'cars.json', 'props.json' } }

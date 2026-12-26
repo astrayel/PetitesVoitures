@@ -79,7 +79,8 @@ def build(c, moves, origin=(0, 0, 0), yaw=0.0, colors=("Plastic_Orange",), rim="
     """Pose la piste : ruban, rebords, piliers, et trajectoire en son milieu."""
     turn = math.radians(yaw)
     spin = np.array([[math.cos(turn), math.sin(turn), 0], [-math.sin(turn), math.cos(turn), 0], [0, 0, 1]])
-    pieces, here, heading = layout(*solve(moves))
+    moves = solve(moves)
+    pieces, here, heading = layout(*moves)
     gap = np.linalg.norm(here[:2])
     if gap > 30 or min(heading, 360 - heading) > 1:
         print("   piste non refermée :", [round(float(v)) for v in here], heading)
@@ -99,7 +100,7 @@ def build(c, moves, origin=(0, 0, 0), yaw=0.0, colors=("Plastic_Orange",), rim="
     if np.linalg.norm(np.array(path[0]) - path[-1]) < 45:
         path.pop()
     # Ligne de départ au milieu de la première droite : la grille tient derrière, l'élan devant.
-    lead = next(i for i, p in enumerate(path) if np.linalg.norm(np.array(p) - path[0]) > solve(moves)[0][1] * 0.45)
+    lead = next(i for i, p in enumerate(path) if np.linalg.norm(np.array(p) - path[0]) > moves[0][1] * 0.45)
     path = path[lead:] + path[:lead]
     c.route(*path)
     path = np.array(path)
@@ -149,7 +150,7 @@ def bedroom():
 def attic():
     c = Circuit("Le grenier", laps=3, sun=(-22, 80), sun_lux=9000, max_offset=120, fog=0.03)
     low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 420, -40), ("t", -180, 170, -20), ("s", 420, -20), ("o", 80, -98), ("s", 260), ("t", 90, 220), ("s", None),
-                          ("t", 90, 220), ("s", 860), ("t", 90, 220), ("s", 900), ("t", 90, 220)], colors=("Plastic_Red",), rim="Plastic_Yellow", posts="Planks")
+                          ("t", 90, 220), ("s", 860), ("t", 90, 220), ("s", 1040), ("t", 90, 220)], colors=("Plastic_Red",), rim="Plastic_Yellow", posts="Planks")
     x0, y0, x1, y1 = low[0] - 240, low[1] - 240, high[0] + 240, high[1] + 240
     c.box(x0, y0, x1, y1, -10, 0, "Planks")
     for x in (x0, x1):

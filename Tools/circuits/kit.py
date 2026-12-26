@@ -16,7 +16,7 @@ CLEARANCE = 15.0
 
 
 def xyz(x, y, z=0.0):
-    return {"x": round(x, 2), "y": round(y, 2), "z": round(z, 2)}
+    return {key: round(float(value), 2) for key, value in zip("xyz", (x, y, z))}
 
 
 def rounded(corners, radius=90.0, closed=True):
@@ -73,7 +73,7 @@ class Circuit:
         if not solid:
             piece["solid"] = False
         if count:
-            piece.update(count=dict(zip("xyz", (*count, 1, 1))), step=xyz(*(*step, 0, 0)[:3]))
+            piece.update(count=dict(zip("xyz", map(int, (*count, 1, 1)))), step=xyz(*(*step, 0, 0)[:3]))
         self.data["pieces"].append(piece)
 
     def box(self, x0, y0, x1, y1, z0, z1, material, **options):
@@ -167,6 +167,34 @@ class Circuit:
             self.box(x0 - 12, y0 - 12, x1 + 12, y1 + 12, height, height + 10, ceiling)
         for side, start, end in (("S", (x0, y0), (x1, y0)), ("N", (x0, y1), (x1, y1)), ("O", (x0, y0), (x0, y1)), ("E", (x1, y0), (x1, y1))):
             self.wall(start, end, wall, openings.get(side, ()), height=height, **options)
+
+    def house(self, x, y, width, depth, yaw=0.0, facade="House_Front", wall="Render_Cream", roof="Roof_Tiles", height=560.0, pitch=0.55, z=0.0, chimney=True):
+        """Maison à deux pans, façade tournée vers yaw ; (x, y) est son centre."""
+        turn = math.radians(yaw)
+        place = lambda u, v: (x + u * math.cos(turn) - v * math.sin(turn), y + u * math.sin(turn) + v * math.cos(turn))
+        self.add("Box", (x, y, z), (depth, width, height), wall, yaw=yaw)
+        self.panel(*place(depth / 2, 0), z, width, height, facade, yaw=yaw)
+        self.panel(*place(-depth / 2, 0), z, width, height, facade, yaw=yaw + 180)
+        self.add("kit__prism", (x, y, z + height), (depth + 90, width + 60, depth * pitch), roof, yaw=yaw)
+        self.add("Box", (*place(depth / 2 + 40, 0), z), (70, 160, 12), "Sidewalk", yaw=yaw)
+        if chimney:
+            self.add("Box", (*place(-depth * 0.2, width * 0.3), z + height), (60, 90, depth * pitch + 60), "Brick_Red", yaw=yaw)
+
+    def street(self, name, path, width=520.0, sidewalk=170.0, material="Asphalt", kerb=5.0, closed_line=True, floor=0.0):
+        """Chaussée, trottoirs et ligne axiale le long d'un chemin ; la chaussée reste à la hauteur du chemin."""
+        half, edge = width / 2, width / 2 + sidewalk
+        self.surface(name, mesh.sweep(path, [(-half, 0), (0, 5), (half, 0)]), material)
+        if sidewalk:
+            for side in (-1, 1):
+                # Bordures biseautées : une roue de 4 cm ne monte pas une marche.
+                profile = [(half * side, -4), (half * side, 0), ((half + 14) * side, kerb), (edge * side, kerb), ((edge + 24) * side, -6)][::side]
+                self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), "Sidewalk")
+        walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        if closed_line:
+            for at in np.arange(150, walked[-1] - 150, 420):
+                here, ahead = (np.array([np.interp(at + d, walked, path[:, k]) for k in range(3)]) for d in (0, 10))
+                heading = math.degrees(math.atan2(ahead[1] - here[1], ahead[0] - here[0]))
+                self.add("Box", (*here[:2], here[2] + 4.6), (160, 10, 0.8), "Road_Line", yaw=heading, solid=False)
 
     def panel(self, x, y, z, width, height, material, yaw=0.0, frame=None):
         """Image plate au mur, tournée vers yaw ; frame : matériau d'un cadre."""
