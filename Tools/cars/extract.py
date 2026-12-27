@@ -28,6 +28,7 @@ def save(item, file, exporter, options=None):
 options = unreal.FbxExportOption()
 options.set_editor_properties({"collision": False, "level_of_detail": False})
 slots = {}
+meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 registry = unreal.AssetRegistryHelpers.get_asset_registry()
 for base in cars.BASES.values():
     for path in base.get("meshes", []) + base.get("wheels", []):
@@ -35,6 +36,11 @@ for base in cars.BASES.values():
         if not isinstance(mesh, unreal.StaticMesh):
             unreal.log_error(f"PV sans maillage : {path}")
             continue
+        # L'export prend le maillage affiché : sous Nanite, un repli simplifié et troué. L'original revient, sans rien enregistrer dans le pack.
+        nanite = mesh.get_editor_property("nanite_settings")
+        if nanite.enabled:
+            nanite.enabled = False
+            meshes.set_nanite_settings(mesh, nanite, True)
         save(mesh, TARGET / f"{mesh.get_name()}.fbx", unreal.StaticMeshExporterFBX(), options)
         for slot in mesh.get_editor_property("static_materials"):
             material = slot.get_editor_property("material_interface")

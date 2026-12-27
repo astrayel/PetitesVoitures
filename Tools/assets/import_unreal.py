@@ -85,7 +85,7 @@ def car_master():
     output, sampler = unreal.MaterialProperty, unreal.MaterialSamplerType
     images = {"color": ("/Engine/EngineResources/WhiteSquareTexture", sampler.SAMPLERTYPE_COLOR),
               "arm": (None, sampler.SAMPLERTYPE_MASKS),
-              "normal": ("/Engine/EngineMaterials/DefaultNormal", sampler.SAMPLERTYPE_NORMAL)}
+              "normal": ("/Engine/EngineMaterials/FlatNormal", sampler.SAMPLERTYPE_NORMAL)}
     color, arm, normal = (add(unreal.MaterialExpressionTextureSampleParameter2D, -900, 300 * i, parameter_name=role, texture=assets.load_asset(path) if path else texture(SOURCES / "textures" / "white_stucco", role), sampler_type=kind)
                           for i, (role, (path, kind)) in enumerate(images.items()))
     vectors = [add(unreal.MaterialExpressionVectorParameter, -900, -600 + 200 * i, parameter_name=name, default_value=unreal.LinearColor(1, 1, 1, 1))
