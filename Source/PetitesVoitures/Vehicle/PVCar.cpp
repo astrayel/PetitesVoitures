@@ -502,7 +502,7 @@ void APVCar::ServerNextHandling_Implementation()
 		Race->SetHandling((Race->GetHandlingIndex() + 1) % FPVHandling::All().Num());
 		if (IsLocallyControlled())
 		{
-			UPVSettings::Get()->Handling = Race->GetHandlingIndex();
+			UPVSettings::Get()->Feel = Race->GetHandlingIndex();
 			UPVSettings::Get()->SaveSettings();
 		}
 	}

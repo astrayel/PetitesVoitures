@@ -1,6 +1,7 @@
 {
 	"name": "Tournée",
 	"class": "Rétro",
+	"trait": "Utilitaire chargé, sûr",
 	"shell": "estafette",
 	"shellHeight": -1.42,
 	"suspensionShown": 0.92,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 12.97,
 		"halfTrack": 6.66,
 		"suspensionTravel": 2.8,
-		"springStiffness": 410.4,
-		"springDamping": 17.28,
-		"topSpeed": 1668,
-		"engineForce": 2430,
-		"gripFront": 1.494,
-		"gripRear": 1.401,
-		"maxSteer": 32,
-		"frontDrive": 0.1,
-		"mass": 2.052,
-		"brakeForce": 2794
+		"springStiffness": 478.8,
+		"springDamping": 20.16,
+		"topSpeed": 1617,
+		"engineForce": 2778,
+		"gripFront": 1.566,
+		"gripRear": 1.488,
+		"maxSteer": 31.4,
+		"frontDrive": 1,
+		"mass": 2.394,
+		"brakeForce": 3195,
+		"turnRate": 2.98,
+		"turnGrip": 0.888,
+		"steerRate": 7.5,
+		"slideGrip": 0.725,
+		"stability": 13.5
 	}
 }

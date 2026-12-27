@@ -98,7 +98,7 @@ void UPVRules::SpawnPickups(bool bSurprise)
 	{
 		const float At = Route.GetLength() * (i + 0.5f) / Rows;
 		const FVector Side = FVector::UpVector ^ Route.Direction(At);
-		for (const double Offset : { -38., 0., 38. })
+		for (const double Offset : { -50., 0., 50. })
 		{
 			GetWorld()->SpawnActor<APVPickup>(Route.At(At) + Side * Offset + FVector(0., 0., 4.), FRotator::ZeroRotator)->bSurprise = bSurprise;
 		}

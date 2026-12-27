@@ -1,6 +1,7 @@
 {
 	"name": "Théière",
 	"class": "Fantaisie",
+	"trait": "Sous pression : bondit à chaque relance",
 	"shell": "teapot",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.88,
 		"halfTrack": 9.72,
 		"suspensionTravel": 3.2,
-		"springStiffness": 416.0,
-		"springDamping": 17.68,
-		"topSpeed": 1680,
-		"engineForce": 2488,
+		"springStiffness": 424.0,
+		"springDamping": 18.02,
+		"topSpeed": 1575,
+		"engineForce": 3023,
 		"gripFront": 1.46,
-		"gripRear": 1.42,
-		"maxSteer": 31,
-		"frontDrive": 0.4,
-		"mass": 1.976,
-		"brakeForce": 2861
+		"gripRear": 1.404,
+		"maxSteer": 32.2,
+		"frontDrive": 0,
+		"mass": 2.014,
+		"brakeForce": 3477,
+		"turnRate": 3.35,
+		"turnGrip": 0.924,
+		"steerRate": 9.1,
+		"slideGrip": 0.77,
+		"stability": 10.8
 	}
 }

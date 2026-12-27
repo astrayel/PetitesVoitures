@@ -1,6 +1,7 @@
 {
 	"name": "Pomme de pin",
 	"class": "Rallye",
+	"trait": "Démarre fort, encaisse bien",
 	"shell": "pinecone",
 	"shellHeight": -1.63,
 	"suspensionShown": 1.03,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 12.0,
 		"halfTrack": 7.9,
 		"suspensionTravel": 2.8,
-		"springStiffness": 445.2,
-		"springDamping": 18.55,
-		"topSpeed": 1764,
-		"engineForce": 2402,
-		"gripFront": 1.485,
-		"gripRear": 1.406,
-		"maxSteer": 30,
+		"springStiffness": 495.6,
+		"springDamping": 20.65,
+		"topSpeed": 1710,
+		"engineForce": 3011,
+		"gripFront": 1.455,
+		"gripRear": 1.365,
+		"maxSteer": 30.0,
 		"frontDrive": 0.5,
-		"mass": 2.12,
-		"brakeForce": 2762
+		"mass": 2.36,
+		"brakeForce": 3463,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.765,
+		"stability": 11.1
 	}
 }

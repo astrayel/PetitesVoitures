@@ -1,6 +1,7 @@
 {
 	"name": "Fusée 51",
 	"class": "Fantaisie",
+	"trait": "Pointe folle, virages héroïques",
 	"shell": "rocket",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 10.56,
 		"halfTrack": 8.64,
 		"suspensionTravel": 3.2,
-		"springStiffness": 380.0,
-		"springDamping": 16.15,
-		"topSpeed": 1838,
-		"engineForce": 2185,
-		"gripFront": 1.387,
-		"gripRear": 1.349,
-		"maxSteer": 31,
-		"frontDrive": 0.4,
-		"mass": 1.805,
-		"brakeForce": 2513
+		"springStiffness": 368.0,
+		"springDamping": 15.64,
+		"topSpeed": 1995,
+		"engineForce": 2328,
+		"gripFront": 1.197,
+		"gripRear": 1.136,
+		"maxSteer": 30.1,
+		"frontDrive": 0,
+		"mass": 1.748,
+		"brakeForce": 2677,
+		"turnRate": 2.91,
+		"turnGrip": 0.882,
+		"steerRate": 7.2,
+		"slideGrip": 0.785,
+		"stability": 9.9
 	}
 }

@@ -1,6 +1,7 @@
 {
 	"name": "Affineur",
 	"class": "Fantaisie",
+	"trait": "Trapu, relances franches",
 	"shell": "cheese",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.55,
 		"halfTrack": 9.45,
 		"suspensionTravel": 3.2,
-		"springStiffness": 408.0,
-		"springDamping": 17.34,
-		"topSpeed": 1698,
-		"engineForce": 2416,
+		"springStiffness": 440.0,
+		"springDamping": 18.7,
+		"topSpeed": 1610,
+		"engineForce": 2884,
 		"gripFront": 1.46,
-		"gripRear": 1.42,
-		"maxSteer": 31,
-		"frontDrive": 0.4,
-		"mass": 1.938,
-		"brakeForce": 2779
+		"gripRear": 1.412,
+		"maxSteer": 31.9,
+		"frontDrive": 0.3,
+		"mass": 2.09,
+		"brakeForce": 3317,
+		"turnRate": 3.29,
+		"turnGrip": 0.918,
+		"steerRate": 8.8,
+		"slideGrip": 0.76,
+		"stability": 11.4
 	}
 }

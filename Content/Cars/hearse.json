@@ -1,6 +1,7 @@
 {
 	"name": "Corbillard",
 	"class": "Monster",
+	"trait": "Imperturbable une fois lancé",
 	"shell": "hearse",
 	"shellHeight": -2.79,
 	"suspensionShown": 1.4,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.88,
 		"halfTrack": 11.6,
 		"suspensionTravel": 5.0,
-		"springStiffness": 315.0,
-		"springDamping": 17.85,
-		"topSpeed": 1648,
-		"engineForce": 2546,
-		"gripFront": 1.35,
-		"gripRear": 1.32,
-		"maxSteer": 30,
-		"frontDrive": 0.5,
-		"mass": 2.835,
-		"brakeForce": 2928
+		"springStiffness": 336.0,
+		"springDamping": 19.04,
+		"topSpeed": 1760,
+		"engineForce": 2464,
+		"gripFront": 1.323,
+		"gripRear": 1.286,
+		"maxSteer": 28.8,
+		"frontDrive": 0,
+		"mass": 3.024,
+		"brakeForce": 2834,
+		"turnRate": 2.85,
+		"turnGrip": 0.876,
+		"steerRate": 6.9,
+		"slideGrip": 0.76,
+		"stability": 11.4
 	}
 }

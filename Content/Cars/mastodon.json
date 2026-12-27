@@ -1,6 +1,7 @@
 {
 	"name": "Mastodonte",
 	"class": "Monster",
+	"trait": "Écrase tout, vire large",
 	"shell": "mastodon",
 	"shellHeight": -2.29,
 	"suspensionShown": 1.09,
@@ -24,9 +25,14 @@
 		"engineForce": 2500,
 		"gripFront": 1.35,
 		"gripRear": 1.32,
-		"maxSteer": 30,
+		"maxSteer": 30.0,
 		"frontDrive": 0.5,
 		"mass": 2.7,
-		"brakeForce": 2875
+		"brakeForce": 2875,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.75,
+		"stability": 12.0
 	}
 }

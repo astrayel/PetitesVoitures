@@ -1,6 +1,7 @@
 {
 	"name": "Basket GT",
 	"class": "Fantaisie",
+	"trait": "Rebondit, repart",
 	"shell": "sneaker_gt",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.88,
 		"halfTrack": 9.72,
 		"suspensionTravel": 3.2,
-		"springStiffness": 384.0,
-		"springDamping": 16.32,
-		"topSpeed": 1785,
-		"engineForce": 2230,
-		"gripFront": 1.416,
-		"gripRear": 1.377,
-		"maxSteer": 31,
-		"frontDrive": 0.4,
-		"mass": 1.824,
-		"brakeForce": 2565
+		"springStiffness": 352.0,
+		"springDamping": 14.96,
+		"topSpeed": 1838,
+		"engineForce": 2186,
+		"gripFront": 1.372,
+		"gripRear": 1.323,
+		"maxSteer": 31.9,
+		"frontDrive": 0.3,
+		"mass": 1.672,
+		"brakeForce": 2514,
+		"turnRate": 3.29,
+		"turnGrip": 0.918,
+		"steerRate": 8.8,
+		"slideGrip": 0.765,
+		"stability": 11.1
 	}
 }

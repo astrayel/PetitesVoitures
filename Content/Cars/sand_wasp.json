@@ -1,6 +1,7 @@
 {
 	"name": "Sand Wasp",
 	"class": "Buggy",
+	"trait": "Légère et nerveuse, l'arrière danse",
 	"shell": "sand_wasp",
 	"shellHeight": -2.16,
 	"suspensionShown": 0.76,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 13.2,
 		"halfTrack": 10.8,
 		"suspensionTravel": 3.6,
-		"springStiffness": 323.0,
-		"springDamping": 15.2,
-		"topSpeed": 1820,
-		"engineForce": 2141,
-		"gripFront": 1.421,
-		"gripRear": 1.392,
-		"maxSteer": 29,
-		"frontDrive": 0.4,
-		"mass": 1.9,
-		"brakeForce": 2462
+		"springStiffness": 292.4,
+		"springDamping": 13.76,
+		"topSpeed": 1872,
+		"engineForce": 1859,
+		"gripFront": 1.363,
+		"gripRear": 1.315,
+		"maxSteer": 29.9,
+		"frontDrive": 0.2,
+		"mass": 1.72,
+		"brakeForce": 2138,
+		"turnRate": 3.29,
+		"turnGrip": 0.918,
+		"steerRate": 8.8,
+		"slideGrip": 0.775,
+		"stability": 10.5
 	}
 }

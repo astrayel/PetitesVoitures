@@ -1,6 +1,7 @@
 {
 	"name": "Bathyscaphe",
 	"class": "Fantaisie",
+	"trait": "Lourd, calme, inexorable",
 	"shell": "sub_marine",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.22,
 		"halfTrack": 9.18,
 		"suspensionTravel": 3.2,
-		"springStiffness": 424.0,
-		"springDamping": 18.02,
-		"topSpeed": 1750,
-		"engineForce": 2365,
-		"gripFront": 1.504,
-		"gripRear": 1.463,
-		"maxSteer": 31,
+		"springStiffness": 504.0,
+		"springDamping": 21.42,
+		"topSpeed": 1785,
+		"engineForce": 2492,
+		"gripFront": 1.577,
+		"gripRear": 1.566,
+		"maxSteer": 30.1,
 		"frontDrive": 0.4,
-		"mass": 2.014,
-		"brakeForce": 2720
+		"mass": 2.394,
+		"brakeForce": 2866,
+		"turnRate": 2.91,
+		"turnGrip": 0.882,
+		"steerRate": 7.2,
+		"slideGrip": 0.71,
+		"stability": 14.4
 	}
 }

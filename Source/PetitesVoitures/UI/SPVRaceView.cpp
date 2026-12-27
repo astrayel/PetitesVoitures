@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/PVPlayer.h"
+#include "Net/PVLanSubsystem.h"
 #include "Race/PVRace.h"
 #include "Race/PVReplay.h"
 #include "Race/PVTelemetry.h"
@@ -52,6 +53,17 @@ FText SPVRaceView::Handling() const
 	const UPVSettings* Settings = UPVSettings::Get();
 	return FText::Format(INVTEXT("Conduite {0}   {1} : changer   {2} : là, ça ne va pas"), Str(Race()->GetHandling().Name),
 		UPVSettings::GetKeyName(Settings->GetKey(EPVCommand::NextHandling, false)), UPVSettings::GetKeyName(Settings->GetKey(EPVCommand::Mark, false)));
+}
+
+FText SPVRaceView::Leaving() const
+{
+	const APVRacer* Me = Self();
+	if (!Race() || UPVLanSubsystem::IsBroadcast() || !Race()->bReplay && Race()->Phase != EPVPhase::Finished && !(Me && Me->FinishTime > 0.f))
+	{
+		return FText::GetEmpty();
+	}
+	const UPVSettings* Settings = UPVSettings::Get();
+	return FText::Format(INVTEXT("{0} ou {1} : menu, revoir, recommencer, quitter"), UPVSettings::GetKeyName(Settings->GetKey(EPVCommand::Pause, false)), UPVSettings::GetKeyName(Settings->GetKey(EPVCommand::Pause, true)));
 }
 
 FText SPVRaceView::Watching() const
@@ -286,6 +298,13 @@ void SPVRaceView::Construct(const FArguments& Args)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
 				PVStyle::Text(TAttribute<FText>::CreateSP(this, &SPVRaceView::Watching), PVStyle::Label(20))
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)
+			[
+				SNew(SBox).Visibility_Lambda([this] { return Leaving().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+				[
+					PVStyle::Card(PVStyle::Text(TAttribute<FText>::CreateSP(this, &SPVRaceView::Leaving), PVStyle::Title(26), FSlateColor(PVStyle::Accent)), FMargin(22.f, 10.f))
+				]
 			]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 24.f, 0.f, 0.f)

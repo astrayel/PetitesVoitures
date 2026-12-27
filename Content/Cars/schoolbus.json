@@ -1,6 +1,7 @@
 {
 	"name": "Ramassage",
 	"class": "Monster",
+	"trait": "Le plus lourd : rien ne le dévie",
 	"shell": "schoolbus",
 	"shellHeight": -2.79,
 	"suspensionShown": 1.4,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.88,
 		"halfTrack": 11.6,
 		"suspensionTravel": 5.0,
-		"springStiffness": 336.0,
-		"springDamping": 19.04,
-		"topSpeed": 1536,
-		"engineForce": 2828,
-		"gripFront": 1.391,
-		"gripRear": 1.36,
-		"maxSteer": 30,
+		"springStiffness": 450.0,
+		"springDamping": 25.5,
+		"topSpeed": 1504,
+		"engineForce": 3825,
+		"gripFront": 1.458,
+		"gripRear": 1.456,
+		"maxSteer": 28.5,
 		"frontDrive": 0.5,
-		"mass": 3.024,
-		"brakeForce": 3252
+		"mass": 4.05,
+		"brakeForce": 4399,
+		"turnRate": 2.79,
+		"turnGrip": 0.87,
+		"steerRate": 6.7,
+		"slideGrip": 0.71,
+		"stability": 14.4
 	}
 }

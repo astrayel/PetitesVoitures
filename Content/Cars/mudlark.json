@@ -1,6 +1,7 @@
 {
 	"name": "Mudlark",
 	"class": "Buggy",
+	"trait": "Lourd et collé au sol, quatre roues motrices",
 	"shell": "mudlark",
 	"shellHeight": -1.66,
 	"suspensionShown": 0.46,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 12.51,
 		"halfTrack": 6.64,
 		"suspensionTravel": 3.6,
-		"springStiffness": 360.4,
-		"springDamping": 16.96,
-		"topSpeed": 1680,
-		"engineForce": 2438,
-		"gripFront": 1.508,
-		"gripRear": 1.477,
-		"maxSteer": 29,
-		"frontDrive": 0.4,
-		"mass": 2.12,
-		"brakeForce": 2804
+		"springStiffness": 435.2,
+		"springDamping": 20.48,
+		"topSpeed": 1610,
+		"engineForce": 3238,
+		"gripFront": 1.566,
+		"gripRear": 1.554,
+		"maxSteer": 28.1,
+		"frontDrive": 0.5,
+		"mass": 2.56,
+		"brakeForce": 3724,
+		"turnRate": 2.91,
+		"turnGrip": 0.882,
+		"steerRate": 7.2,
+		"slideGrip": 0.725,
+		"stability": 13.5
 	}
 }

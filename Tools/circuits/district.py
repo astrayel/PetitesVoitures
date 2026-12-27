@@ -100,7 +100,7 @@ class District:
         self.name, self.scale, self.box, self.reach, self.landmark = name, scale, box, reach, landmark
         self.origin = np.array([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
         self.pick, self.facades = random.Random(name), facades
-        self.circuit = Circuit(title, laps=laps, max_offset=900 * scale + 100, ambience="amb_street", **options)
+        self.circuit = Circuit(title, laps=laps, max_offset=900 * scale + 100, ambience="amb_street", scale=1.75 if scale < 1 else 1.0, **options)
         ground, self.top = Raster(source, "mnt", box), Raster(source, "mns", box)
         ground.data = gaussian_filter(ground.data, 2)
         self.top.data = median_filter(self.top.data, 3)

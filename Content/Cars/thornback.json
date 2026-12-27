@@ -1,6 +1,7 @@
 {
 	"name": "Thornback",
 	"class": "Buggy",
+	"trait": "Rapide et glissant : pour pilotes patients",
 	"shell": "thornback",
 	"shellHeight": -2.16,
 	"suspensionShown": 0.76,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 13.53,
 		"halfTrack": 11.07,
 		"suspensionTravel": 3.6,
-		"springStiffness": 340.0,
-		"springDamping": 16.0,
-		"topSpeed": 1802,
-		"engineForce": 2323,
-		"gripFront": 1.392,
-		"gripRear": 1.363,
-		"maxSteer": 29,
-		"frontDrive": 0.4,
-		"mass": 2.0,
-		"brakeForce": 2671
+		"springStiffness": 353.6,
+		"springDamping": 16.64,
+		"topSpeed": 1908,
+		"engineForce": 2583,
+		"gripFront": 1.305,
+		"gripRear": 1.241,
+		"maxSteer": 28.4,
+		"frontDrive": 0,
+		"mass": 2.08,
+		"brakeForce": 2971,
+		"turnRate": 2.98,
+		"turnGrip": 0.888,
+		"steerRate": 7.5,
+		"slideGrip": 0.795,
+		"stability": 9.3
 	}
 }

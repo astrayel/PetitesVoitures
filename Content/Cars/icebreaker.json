@@ -1,6 +1,7 @@
 {
 	"name": "Brise-glace",
 	"class": "Monster",
+	"trait": "Accroche partout, sans hâte",
 	"shell": "icebreaker",
 	"shellHeight": -2.29,
 	"suspensionShown": 1.09,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 13.37,
 		"halfTrack": 7.68,
 		"suspensionTravel": 5.0,
-		"springStiffness": 330.0,
-		"springDamping": 18.7,
-		"topSpeed": 1600,
-		"engineForce": 2668,
-		"gripFront": 1.391,
-		"gripRear": 1.36,
-		"maxSteer": 30,
+		"springStiffness": 384.0,
+		"springDamping": 21.76,
+		"topSpeed": 1568,
+		"engineForce": 3008,
+		"gripFront": 1.485,
+		"gripRear": 1.478,
+		"maxSteer": 29.4,
 		"frontDrive": 0.5,
-		"mass": 2.97,
-		"brakeForce": 3068
+		"mass": 3.456,
+		"brakeForce": 3459,
+		"turnRate": 2.98,
+		"turnGrip": 0.888,
+		"steerRate": 7.5,
+		"slideGrip": 0.715,
+		"stability": 14.1
 	}
 }

@@ -54,9 +54,24 @@ void APVDirector::Tick(float DeltaTime)
 	const FPVRoute& Route = Circuit->GetRoute();
 	if (Shot == EShot::Intro)
 	{
-		// Glisse au ras de la piste, à rebours, et finit derrière la grille.
-		const float At = float(260. - Age * 330.);
-		Aim(Route.At(At) + FVector(0., 0., 34. + 14. * FMath::Sin(Age * 0.8)), Route.At(At + 190.f) + FVector(0., 0., 14.), 72.f);
+		// Part de devant la ligne, recule au-dessus de la grille et finit exactement sur la caméra de la voiture du joueur.
+		const float Eased = FMath::InterpEaseInOut(0.f, 1.f, FMath::Clamp(Opening, 0.f, 1.f), 1.6f);
+		const float Last = Subject.IsValid() ? float(Subject->GetProgress().Total) - 105.f : -820.f;
+		const float At = FMath::Lerp(900.f, Last, Eased);
+		const FVector From = Route.At(At) + FVector(0., 0., 48.);
+		const FTransform Rail((Route.At(At + 260.f) + FVector(0., 0., 10.) - From).Rotation(), From);
+		FMinimalViewInfo View;
+		View.FOV = 72.f;
+		FTransform Own = Rail;
+		if (Subject.IsValid())
+		{
+			Subject->CalcCamera(DeltaTime, View);
+			Own = FTransform(View.Rotation, View.Location);
+		}
+		FTransform Here;
+		Here.Blend(Rail, Own, FMath::SmoothStep(0.55f, 1.f, Eased));
+		SetActorLocationAndRotation(Here.GetLocation(), Here.GetRotation());
+		GetCameraComponent()->SetFieldOfView(View.FOV);
 		return;
 	}
 	const APVCar* Car = Subject.Get();

@@ -1,6 +1,7 @@
 {
 	"name": "Gravel King",
 	"class": "Rallye",
+	"trait": "Longues dérives contrôlées",
 	"shell": "gravel_king",
 	"shellHeight": -1.48,
 	"suspensionShown": 0.98,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 13.1,
 		"halfTrack": 6.66,
 		"suspensionTravel": 2.8,
-		"springStiffness": 436.8,
-		"springDamping": 18.2,
-		"topSpeed": 1854,
-		"engineForce": 2288,
-		"gripFront": 1.455,
-		"gripRear": 1.377,
-		"maxSteer": 30,
-		"frontDrive": 0.5,
-		"mass": 2.08,
-		"brakeForce": 2631
+		"springStiffness": 462.0,
+		"springDamping": 19.25,
+		"topSpeed": 1908,
+		"engineForce": 2517,
+		"gripFront": 1.365,
+		"gripRear": 1.26,
+		"maxSteer": 30.0,
+		"frontDrive": 0.4,
+		"mass": 2.2,
+		"brakeForce": 2894,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.79,
+		"stability": 9.6
 	}
 }

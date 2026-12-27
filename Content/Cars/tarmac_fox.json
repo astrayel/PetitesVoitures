@@ -1,6 +1,7 @@
 {
 	"name": "Tarmac Fox",
 	"class": "Rallye",
+	"trait": "Rapide sur le lisse, lente à relancer",
 	"shell": "tarmac_fox",
 	"shellHeight": -1.63,
 	"suspensionShown": 1.03,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 12.5,
 		"halfTrack": 8.4,
 		"suspensionTravel": 2.8,
-		"springStiffness": 407.4,
-		"springDamping": 16.97,
-		"topSpeed": 1872,
-		"engineForce": 2070,
+		"springStiffness": 378.0,
+		"springDamping": 15.75,
+		"topSpeed": 1944,
+		"engineForce": 1703,
 		"gripFront": 1.485,
-		"gripRear": 1.406,
-		"maxSteer": 30,
-		"frontDrive": 0.5,
-		"mass": 1.94,
-		"brakeForce": 2380
+		"gripRear": 1.414,
+		"maxSteer": 30.6,
+		"frontDrive": 0.3,
+		"mass": 1.8,
+		"brakeForce": 1958,
+		"turnRate": 3.22,
+		"turnGrip": 0.912,
+		"steerRate": 8.5,
+		"slideGrip": 0.74,
+		"stability": 12.6
 	}
 }

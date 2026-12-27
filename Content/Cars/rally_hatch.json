@@ -1,6 +1,7 @@
 {
 	"name": "Colline 16",
 	"class": "Rallye",
+	"trait": "Traction rassurante, idéale pour débuter",
 	"shell": "rally_hatch",
 	"shellHeight": -1.48,
 	"suspensionShown": 0.98,
@@ -24,9 +25,14 @@
 		"engineForce": 2200,
 		"gripFront": 1.5,
 		"gripRear": 1.42,
-		"maxSteer": 30,
-		"frontDrive": 0.5,
+		"maxSteer": 30.0,
+		"frontDrive": 0.6,
 		"mass": 2.0,
-		"brakeForce": 2530
+		"brakeForce": 2530,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.75,
+		"stability": 12.0
 	}
 }

@@ -1,6 +1,7 @@
 {
 	"name": "Stiletto",
 	"class": "Piste",
+	"trait": "La référence sur piste",
 	"shell": "stiletto",
 	"shellHeight": -1.55,
 	"suspensionShown": 0.95,
@@ -21,13 +22,18 @@
 		"springStiffness": 520.0,
 		"springDamping": 21.0,
 		"rollCompensation": 0.8,
-		"topSpeed": 2000,
+		"topSpeed": 2040,
 		"engineForce": 2100,
-		"gripFront": 1.58,
-		"gripRear": 1.57,
-		"maxSteer": 26,
-		"frontDrive": 0.0,
+		"gripFront": 1.612,
+		"gripRear": 1.601,
+		"maxSteer": 26.0,
+		"frontDrive": 0,
 		"mass": 1.8,
-		"brakeForce": 2415
+		"brakeForce": 2415,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.75,
+		"stability": 12.0
 	}
 }

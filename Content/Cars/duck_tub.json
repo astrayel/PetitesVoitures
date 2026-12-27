@@ -1,6 +1,7 @@
 {
 	"name": "Canard",
 	"class": "Fantaisie",
+	"trait": "Flotte sur les bosses",
 	"shell": "duck_tub",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 11.55,
 		"halfTrack": 9.45,
 		"suspensionTravel": 3.2,
-		"springStiffness": 400.0,
-		"springDamping": 17.0,
-		"topSpeed": 1715,
-		"engineForce": 2300,
-		"gripFront": 1.489,
-		"gripRear": 1.448,
-		"maxSteer": 31,
-		"frontDrive": 0.4,
-		"mass": 1.9,
-		"brakeForce": 2645
+		"springStiffness": 376.0,
+		"springDamping": 15.98,
+		"topSpeed": 1645,
+		"engineForce": 2205,
+		"gripFront": 1.577,
+		"gripRear": 1.554,
+		"maxSteer": 31.0,
+		"frontDrive": 0.5,
+		"mass": 1.786,
+		"brakeForce": 2536,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.725,
+		"stability": 13.5
 	}
 }

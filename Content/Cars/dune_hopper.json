@@ -1,6 +1,7 @@
 {
 	"name": "Dune Hopper",
 	"class": "Buggy",
+	"trait": "Équilibré : pardonne tout, partout",
 	"shell": "dune_hopper",
 	"shellHeight": -2.16,
 	"suspensionShown": 0.76,
@@ -25,9 +26,14 @@
 		"engineForce": 2300,
 		"gripFront": 1.45,
 		"gripRear": 1.42,
-		"maxSteer": 29,
+		"maxSteer": 29.0,
 		"frontDrive": 0.4,
 		"mass": 2.0,
-		"brakeForce": 2645
+		"brakeForce": 2645,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.75,
+		"stability": 12.0
 	}
 }

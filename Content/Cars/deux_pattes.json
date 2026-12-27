@@ -1,6 +1,7 @@
 {
 	"name": "Escargot",
 	"class": "Rétro",
+	"trait": "Roule sur l'eau, ne lâche jamais",
 	"shell": "deux_pattes",
 	"shellHeight": -1.57,
 	"suspensionShown": 0.97,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 12.6,
 		"halfTrack": 8.4,
 		"suspensionTravel": 2.8,
-		"springStiffness": 349.6,
-		"springDamping": 14.72,
-		"topSpeed": 1651,
-		"engineForce": 2070,
-		"gripFront": 1.508,
-		"gripRear": 1.414,
-		"maxSteer": 32,
-		"frontDrive": 0.1,
-		"mass": 1.748,
-		"brakeForce": 2380
+		"springStiffness": 288.8,
+		"springDamping": 12.16,
+		"topSpeed": 1514,
+		"engineForce": 1744,
+		"gripFront": 1.624,
+		"gripRear": 1.543,
+		"maxSteer": 33.3,
+		"frontDrive": 1,
+		"mass": 1.444,
+		"brakeForce": 2006,
+		"turnRate": 3.35,
+		"turnGrip": 0.924,
+		"steerRate": 9.1,
+		"slideGrip": 0.725,
+		"stability": 13.5
 	}
 }

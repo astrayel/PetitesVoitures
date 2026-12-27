@@ -1,6 +1,7 @@
 {
 	"name": "Aileron",
 	"class": "Fantaisie",
+	"trait": "Chasseur des lignes droites",
 	"shell": "shark",
 	"shellHeight": -2.04,
 	"suspensionShown": 0.64,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 10.39,
 		"halfTrack": 8.51,
 		"suspensionTravel": 3.2,
-		"springStiffness": 400.0,
-		"springDamping": 17.0,
-		"topSpeed": 1820,
-		"engineForce": 2254,
+		"springStiffness": 408.0,
+		"springDamping": 17.34,
+		"topSpeed": 1925,
+		"engineForce": 2158,
 		"gripFront": 1.431,
-		"gripRear": 1.392,
-		"maxSteer": 31,
-		"frontDrive": 0.4,
-		"mass": 1.9,
-		"brakeForce": 2592
+		"gripRear": 1.396,
+		"maxSteer": 30.7,
+		"frontDrive": 0.2,
+		"mass": 1.938,
+		"brakeForce": 2482,
+		"turnRate": 3.04,
+		"turnGrip": 0.894,
+		"steerRate": 7.7,
+		"slideGrip": 0.745,
+		"stability": 12.3
 	}
 }

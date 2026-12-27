@@ -1,7 +1,7 @@
 """Catalogue des voitures : écrit Content/Cars/<id>.json. Modèles : bases.py ; roues : wheels.py.
 
-Une classe fixe le caractère, une voiture s'en écarte par (vitesse, accélération, adhérence, masse), en % ; la somme
-vitesse + accélération + adhérence reste proche de zéro pour que les 50 voitures se valent.
+Une classe fixe le caractère, une voiture s'en écarte franchement, et le garage dit comment. Ce qui fait gagner du temps se compense
+(`budget`) : aucune ne domine partout.
 """
 import json
 from pathlib import Path
@@ -35,64 +35,64 @@ def clearance(fit):
     return fit.get("ride", RIDE), fit.get("bump", BUMP), fit.get("lock", LOCK)
 
 
-# identifiant : (nom, classe, teinte, (vitesse, accélération, adhérence, masse) %)
+# identifiant : (nom, classe, teinte, (vitesse, accélération, adhérence, masse, maniabilité, glisse %, part de couple à l'avant), caractère)
 CARS = {
-    "dune_hopper": ("Dune Hopper", "Buggy", "#F28C1A", (0, 0, 0, 0)),
-    "sand_wasp": ("Sand Wasp", "Buggy", "#F2C71A", (4, -2, -2, -5)),
-    "scorpio": ("Scorpio", "Buggy", "#2B2F36", (-3, 5, -2, 0)),
-    "mudlark": ("Mudlark", "Buggy", "#6E4B2A", (-4, 0, 4, 6)),
-    "baja_kid": ("Baja Kid", "Buggy", "#2C8FD6", (2, -3, 1, 2)),
-    "gecko": ("Gecko", "Buggy", "#58B947", (-2, 2, 0, -8)),
-    "thornback": ("Thornback", "Buggy", "#7A2FA0", (3, 1, -4, 0)),
-    "pebble": ("Pebble", "Buggy", "#C9B79C", (-5, 3, 2, -4)),
-    "ridgeback": ("Ridgeback", "Buggy", "#B3261E", (1, -1, 0, 8)),
+    "dune_hopper": ("Dune Hopper", "Buggy", "#F28C1A", (0, 0, 0, 0, 0, 0, 0.4), "Équilibré : pardonne tout, partout"),
+    "sand_wasp": ("Sand Wasp", "Buggy", "#F2C71A", (7, -6, -6, -14, 6, 10, 0.2), "Légère et nerveuse, l'arrière danse"),
+    "scorpio": ("Scorpio", "Buggy", "#2B2F36", (-7, 22, -4, 0, 4, 8, 0), "Propulsion : jaillit des virages lents"),
+    "mudlark": ("Mudlark", "Buggy", "#6E4B2A", (-8, 10, 8, 28, -6, -10, 0.5), "Lourd et collé au sol, quatre roues motrices"),
+    "baja_kid": ("Baja Kid", "Buggy", "#2C8FD6", (5, -10, 2, 6, -4, -6, 0.5), "Stable à pleine vitesse, départs tranquilles"),
+    "gecko": ("Gecko", "Buggy", "#58B947", (-6, 6, 5, -20, 6, -14, 0.5), "Colle à tout, craint les chocs"),
+    "thornback": ("Thornback", "Buggy", "#7A2FA0", (9, 8, -10, 4, -4, 18, 0), "Rapide et glissant : pour pilotes patients"),
+    "pebble": ("Pebble", "Buggy", "#C9B79C", (-10, 14, 2, -24, 16, 0, 0.6), "Minuscule et vif, se faufile"),
+    "ridgeback": ("Ridgeback", "Buggy", "#B3261E", (4, -6, -2, 32, -4, -8, 0.4), "Un bloc : pousse les autres"),
 
-    "rally_hatch": ("Colline 16", "Rallye", "#D62828", (0, 0, 0, 0)),
-    "gravel_king": ("Gravel King", "Rallye", "#1D5FBF", (3, 0, -3, 4)),
-    "snowdrift": ("Snowdrift", "Rallye", "#E8EDF2", (-3, 0, 3, 0)),
-    "tarmac_fox": ("Tarmac Fox", "Rallye", "#F26B1D", (4, -3, -1, -3)),
-    "group_b": ("Bison B", "Rallye", "#E6C229", (2, 4, -6, 0)),
-    "moss": ("Sous-bois", "Rallye", "#3E6B3A", (-4, 1, 3, 2)),
-    "alpine_goat": ("Chamois", "Rallye", "#1F4E8C", (0, 2, -2, -8)),
-    "ember": ("Braise", "Rallye", "#8C1C13", (1, -2, 1, 0)),
-    "pinecone": ("Pomme de pin", "Rallye", "#A35B2A", (-2, 3, -1, 6)),
+    "rally_hatch": ("Colline 16", "Rallye", "#D62828", (0, 0, 0, 0, 0, 0, 0.6), "Traction rassurante, idéale pour débuter"),
+    "gravel_king": ("Gravel King", "Rallye", "#1D5FBF", (6, 4, -9, 10, 0, 16, 0.4), "Longues dérives contrôlées"),
+    "snowdrift": ("Snowdrift", "Rallye", "#E8EDF2", (-6, 0, 10, 0, 0, -12, 0.5), "Adhérence tranquille, jamais en travers"),
+    "tarmac_fox": ("Tarmac Fox", "Rallye", "#F26B1D", (8, -14, -1, -10, 4, -4, 0.3), "Rapide sur le lisse, lente à relancer"),
+    "group_b": ("Bison B", "Rallye", "#E6C229", (7, 28, -14, 0, -4, 22, 0.35), "Puissance brute, à doser"),
+    "moss": ("Sous-bois", "Rallye", "#3E6B3A", (-8, 4, 8, 8, 4, -6, 0.5), "Suspension souple, avale les bosses"),
+    "alpine_goat": ("Chamois", "Rallye", "#1F4E8C", (-5, 10, 0, -24, 12, 12, 0), "Poids plume, tourne sur place"),
+    "ember": ("Braise", "Rallye", "#8C1C13", (3, -6, 3, 2, 0, -6, 0.4), "Précise, sans caprice"),
+    "pinecone": ("Pomme de pin", "Rallye", "#A35B2A", (-5, 16, -3, 18, 0, 6, 0.5), "Démarre fort, encaisse bien"),
 
-    "stiletto": ("Stiletto", "Piste", "#D7263D", (0, 0, 0, 0)),
-    "apex": ("Apex", "Piste", "#14A098", (4, -3, -1, 0)),
-    "needle": ("Aiguille", "Piste", "#F4F4F4", (6, -5, -1, -5)),
-    "grid_one": ("Grille Un", "Piste", "#F2A900", (1, 1, -2, -8)),
-    "night_owl": ("Hulotte", "Piste", "#23305E", (2, 0, -2, 2)),
-    "touring_s": ("Touring S", "Piste", "#4A90D9", (-3, 1, 2, 3)),
-    "drift_koi": ("Koï", "Piste", "#F25C54", (-2, 6, -4, 0)),
-    "comet": ("Comète", "Piste", "#8E44AD", (3, -1, -2, -3)),
-    "clubman": ("Clubman", "Piste", "#2E7D32", (-4, 2, 2, -10)),
+    "stiletto": ("Stiletto", "Piste", "#D7263D", (2, 0, 2, 0, 0, 0, 0), "La référence sur piste"),
+    "apex": ("Apex", "Piste", "#14A098", (5, -14, 2, -4, 4, -8, 0), "Vitesse de passage en courbe"),
+    "needle": ("Aiguille", "Piste", "#F4F4F4", (14, -20, 0, -14, -8, -4, 0), "La plus rapide, il faut la lancer"),
+    "grid_one": ("Grille Un", "Piste", "#F2A900", (2, 2, 3, -20, -2, -14, 0), "Monoplace : colle et file, ne supporte aucun choc"),
+    "night_owl": ("Hulotte", "Piste", "#23305E", (8, 2, -6, 6, -4, 8, 0), "Grande routière, glisse au lever de pied"),
+    "touring_s": ("Touring S", "Piste", "#4A90D9", (-4, 6, 6, 12, 0, -14, 0.9), "Traction franche, très stable"),
+    "drift_koi": ("Koï", "Piste", "#F25C54", (-2, 14, -12, 0, 14, 40, 0), "Faite pour le travers"),
+    "comet": ("Comète", "Piste", "#8E44AD", (10, 14, -8, 10, -8, -6, 0.5), "Couple électrique, courbes prudentes"),
+    "clubman": ("Clubman", "Piste", "#2E7D32", (-10, 2, 6, -26, 18, 8, 0), "Légère et agile, peu de pointe"),
 
-    "mastodon": ("Mastodonte", "Monster", "#C62828", (0, 0, 0, 0)),
-    "bigfang": ("Croc Géant", "Monster", "#2E8B57", (-2, 4, -2, 3)),
-    "hearse": ("Corbillard", "Monster", "#2A2A2E", (3, -3, 0, 5)),
-    "schoolbus": ("Ramassage", "Monster", "#F6B40E", (-4, 1, 3, 12)),
-    "bulldog": ("Bouledogue", "Monster", "#7B8794", (-3, 3, 0, 8)),
-    "van_go": ("Van Go", "Monster", "#E07A9B", (2, -1, -1, 2)),
-    "icebreaker": ("Brise-glace", "Monster", "#7FC8E8", (0, -3, 3, 10)),
-    "firehouse": ("Caserne 9", "Monster", "#D1201F", (1, 1, -2, 10)),
+    "mastodon": ("Mastodonte", "Monster", "#C62828", (0, 0, 0, 0, 0, 0, 0.5), "Écrase tout, vire large"),
+    "bigfang": ("Croc Géant", "Monster", "#2E8B57", (-6, 18, -4, 14, 0, 12, 0.5), "Du couple à revendre"),
+    "hearse": ("Corbillard", "Monster", "#2A2A2E", (10, -12, -2, 12, -8, 4, 0), "Imperturbable une fois lancé"),
+    "schoolbus": ("Ramassage", "Monster", "#F6B40E", (-6, 2, 8, 50, -10, -16, 0.5), "Le plus lourd : rien ne le dévie"),
+    "bulldog": ("Bouledogue", "Monster", "#7B8794", (-6, 12, 4, 24, 0, -8, 0.5), "Bélier trapu"),
+    "van_go": ("Van Go", "Monster", "#E07A9B", (4, -2, -4, -18, 10, 10, 0.3), "Le plus agile des gros"),
+    "icebreaker": ("Brise-glace", "Monster", "#7FC8E8", (-2, -6, 10, 28, -4, -14, 0.5), "Accroche partout, sans hâte"),
+    "firehouse": ("Caserne 9", "Monster", "#D1201F", (4, 10, -6, 38, -10, 0, 0.4), "Puissant et massif, freine tôt"),
 
-    "boulevard": ("Boulevard", "Rétro", "#3FA7A0", (0, 0, 0, 0)),
-    "muscle_68": ("Bitume 68", "Rétro", "#1B1B1E", (3, 3, -6, 5)),
-    "hot_rod": ("Fournaise", "Rétro", "#E4572E", (2, 5, -7, -3)),
-    "bubble": ("Bulle", "Rétro", "#F7E08B", (-5, 2, 3, -10)),
-    "deux_pattes": ("Escargot", "Rétro", "#9DB4C0", (-4, 0, 4, -8)),
-    "estafette": ("Tournée", "Rétro", "#D9A441", (-3, 0, 3, 8)),
-    "roadster": ("Dimanche", "Rétro", "#7A1F2B", (3, -2, -1, -3)),
-    "lowrider": ("Tapis volant", "Rétro", "#6C3FB4", (1, -3, 2, 4)),
+    "boulevard": ("Boulevard", "Rétro", "#3FA7A0", (0, 0, 0, 0, 0, 0, 0), "Souple, l'arrière suit gentiment"),
+    "muscle_68": ("Bitume 68", "Rétro", "#1B1B1E", (10, 24, -14, 20, -8, 24, 0), "Moteur énorme, pneus dépassés"),
+    "hot_rod": ("Fournaise", "Rétro", "#E4572E", (2, 34, -14, -10, 0, 20, 0), "Accélération furieuse, arrière volage"),
+    "bubble": ("Bulle", "Rétro", "#F7E08B", (-14, 6, 6, -34, 24, -6, 0), "Une puce : tourne dans un mouchoir"),
+    "deux_pattes": ("Escargot", "Rétro", "#9DB4C0", (-12, 2, 12, -24, 8, -10, 1), "Roule sur l'eau, ne lâche jamais"),
+    "estafette": ("Tournée", "Rétro", "#D9A441", (-6, -2, 8, 26, -4, -10, 1), "Utilitaire chargé, sûr"),
+    "roadster": ("Dimanche", "Rétro", "#7A1F2B", (4, -6, 0, -16, 6, 8, 0), "Élégant, joueur en sortie"),
+    "lowrider": ("Tapis volant", "Rétro", "#6C3FB4", (6, -10, 4, 16, -8, -12, 0), "Bas et large, imperturbable"),
 
-    "duck_tub": ("Canard", "Fantaisie", "#F9D423", (-2, 0, 2, 0)),
-    "sneaker_gt": ("Basket GT", "Fantaisie", "#E63946", (2, 1, -3, -4)),
-    "sub_marine": ("Bathyscaphe", "Fantaisie", "#F4A300", (0, -3, 3, 6)),
-    "saucer": ("Soucoupe", "Fantaisie", "#9AA5B1", (3, 0, -3, -5)),
-    "cheese": ("Affineur", "Fantaisie", "#F2B134", (-3, 3, 0, 2)),
-    "shark": ("Aileron", "Fantaisie", "#4F6D8F", (4, -2, -2, 0)),
-    "teapot": ("Théière", "Fantaisie", "#2A9D8F", (-4, 4, 0, 4)),
-    "rocket": ("Fusée 51", "Fantaisie", "#D94F30", (5, 0, -5, -5)),
+    "duck_tub": ("Canard", "Fantaisie", "#F9D423", (-6, 2, 8, -6, 0, -10, 0.5), "Flotte sur les bosses"),
+    "sneaker_gt": ("Basket GT", "Fantaisie", "#E63946", (5, 8, -6, -12, 6, 6, 0.3), "Rebondit, repart"),
+    "sub_marine": ("Bathyscaphe", "Fantaisie", "#F4A300", (2, -14, 8, 26, -6, -16, 0.4), "Lourd, calme, inexorable"),
+    "saucer": ("Soucoupe", "Fantaisie", "#9AA5B1", (10, 0, -14, -14, 14, 26, 0.4), "Glisse comme sur un coussin d'air"),
+    "cheese": ("Affineur", "Fantaisie", "#F2B134", (-8, 14, 0, 10, 6, 4, 0.3), "Trapu, relances franches"),
+    "shark": ("Aileron", "Fantaisie", "#4F6D8F", (10, -8, -2, 2, -2, -2, 0.2), "Chasseur des lignes droites"),
+    "teapot": ("Théière", "Fantaisie", "#2A9D8F", (-10, 24, 0, 6, 8, 8, 0), "Sous pression : bondit à chaque relance"),
+    "rocket": ("Fusée 51", "Fantaisie", "#D94F30", (14, 10, -18, -8, -6, 14, 0), "Pointe folle, virages héroïques"),
 }
 
 
@@ -187,13 +187,18 @@ def write():
     fits = json.loads(FIT.read_text()) if FIT.exists() else {}
     folder = ROOT / "Content" / "Cars"
     folder.mkdir(parents=True, exist_ok=True)
-    for ident, (name, kind, paint, (speed, pull, grip, mass)) in CARS.items():
+    for ident, (name, kind, paint, (speed, pull, grip, mass, turn, slide, drive), trait) in CARS.items():
+        budget = speed + 0.35 * pull + 0.9 * grip + 0.35 * turn
+        if abs(budget) > 5:
+            print(f"   {ident} : budget {budget:+.1f}")
         base = dict(CLASSES[kind])
         width, _, wheel = (base.pop(key) for key in ("width", "length", "wheel"))
         base.update(mass=round(MASS[kind] * (1 + mass / 100), 3), topSpeed=round(base["topSpeed"] * (1 + speed / 100)),
                     engineForce=round(base["engineForce"] * (1 + pull / 100) * (1 + mass / 100)), brakeForce=round(base["engineForce"] * 1.15 * (1 + pull / 100) * (1 + mass / 100)),
                     springStiffness=round(base["springStiffness"] * (1 + mass / 100), 1), springDamping=round(base["springDamping"] * (1 + mass / 100), 2),
-                    gripFront=round(base["gripFront"] * (1 + grip / 100), 3), gripRear=round(base["gripRear"] * (1 + grip / 100), 3))
+                    gripFront=round(base["gripFront"] * (1 + grip / 100), 3), gripRear=round(base["gripRear"] * (1 + grip / 100 - slide / 700), 3),
+                    maxSteer=round(base["maxSteer"] * (1 + turn / 200), 1), turnRate=round(3.1 * (1 + turn / 100), 2), turnGrip=round(0.9 * (1 + turn / 300), 3), steerRate=round(8 * (1 + turn / 60), 1),
+                    slideGrip=round(0.75 + slide / 400, 3), stability=round(12 * (1 - slide / 80), 1), frontDrive=drive)
         # Mesures du modèle, écrites par bases.py : les roues tombent dans leurs passages.
         fit = fits.get(ident, {})
         base.update({key: fit[key] for key in ("wheelRadius", "halfWheelBase", "halfTrack") if key in fit})
@@ -203,7 +208,7 @@ def write():
         own = BASES.get(ident, {})
         kit = own.get("kit")
         wheel = own.get("wheel", kit["wheelName"] if kit else wheel)
-        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + ride, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - ride - bump), 2), "steerShown": lock, **({"arms": True} if kit else {}),
+        data = {"name": name, "class": kind, "trait": trait, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + ride, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - ride - bump), 2), "steerShown": lock, **({"arms": True} if kit else {}),
                 "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     print(len(CARS), "voitures")

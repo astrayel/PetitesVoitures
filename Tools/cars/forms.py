@@ -61,7 +61,7 @@ class Body:
         caps = []
         for end, sign, depth in ((body[0], -1, bulge[1]), (body[-1], 1, bulge[0])):
             middle = np.array([end[0, 0], 0, (end[:, 2].min() + end[:, 2].max()) / 2])
-            caps.append([middle + (end - middle) * [1, math.cos(a), math.cos(a)] + [sign * depth * math.sin(a), 0, 0] for a in np.linspace(0, math.pi / 2 - 0.02, 25)[1:]])
+            caps.append([middle + (end - middle) * [1, math.cos(a), math.cos(a)] + [sign * depth * math.sin(a), 0, 0] for a in np.linspace(0, math.pi / 2 - 0.08, 25)[1:]])
         grid = np.array([*caps[0][::-1], *body, *caps[1]])
         for side in (1, -1) if shift and shift[1] else (1,):
             self.skins.append(grid + (np.array(shift) * [1, side, 1] if shift else 0))

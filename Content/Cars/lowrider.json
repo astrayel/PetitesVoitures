@@ -1,6 +1,7 @@
 {
 	"name": "Tapis volant",
 	"class": "Rétro",
+	"trait": "Bas et large, imperturbable",
 	"shell": "lowrider",
 	"shellHeight": -1.42,
 	"suspensionShown": 0.92,
@@ -18,15 +19,20 @@
 		"halfWheelBase": 12.24,
 		"halfTrack": 6.37,
 		"suspensionTravel": 2.8,
-		"springStiffness": 395.2,
-		"springDamping": 16.64,
-		"topSpeed": 1737,
-		"engineForce": 2270,
-		"gripFront": 1.479,
-		"gripRear": 1.387,
-		"maxSteer": 32,
-		"frontDrive": 0.1,
-		"mass": 1.976,
-		"brakeForce": 2610
+		"springStiffness": 440.8,
+		"springDamping": 18.56,
+		"topSpeed": 1823,
+		"engineForce": 2349,
+		"gripFront": 1.508,
+		"gripRear": 1.438,
+		"maxSteer": 30.7,
+		"frontDrive": 0,
+		"mass": 2.204,
+		"brakeForce": 2701,
+		"turnRate": 2.85,
+		"turnGrip": 0.876,
+		"steerRate": 6.9,
+		"slideGrip": 0.72,
+		"stability": 13.8
 	}
 }

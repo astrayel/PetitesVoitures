@@ -1,6 +1,7 @@
 {
 	"name": "Ridgeback",
 	"class": "Buggy",
+	"trait": "Un bloc : pousse les autres",
 	"shell": "ridgeback",
 	"shellHeight": -2.16,
 	"suspensionShown": 0.76,
@@ -19,15 +20,20 @@
 		"halfWheelBase": 13.2,
 		"halfTrack": 10.8,
 		"suspensionTravel": 3.6,
-		"springStiffness": 367.2,
-		"springDamping": 17.28,
-		"topSpeed": 1768,
-		"engineForce": 2459,
-		"gripFront": 1.45,
-		"gripRear": 1.42,
-		"maxSteer": 29,
+		"springStiffness": 448.8,
+		"springDamping": 21.12,
+		"topSpeed": 1820,
+		"engineForce": 2854,
+		"gripFront": 1.421,
+		"gripRear": 1.408,
+		"maxSteer": 28.4,
 		"frontDrive": 0.4,
-		"mass": 2.16,
-		"brakeForce": 2828
+		"mass": 2.64,
+		"brakeForce": 3282,
+		"turnRate": 2.98,
+		"turnGrip": 0.888,
+		"steerRate": 7.5,
+		"slideGrip": 0.73,
+		"stability": 13.2
 	}
 }

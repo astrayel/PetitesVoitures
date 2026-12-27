@@ -218,8 +218,7 @@ namespace
 
 float PVTrackside::HalfWidth(const FPVCircuitData& Data)
 {
-	// Une tolérance de 120 cm signale une piste de jouet, déjà bordée.
-	return Data.Arena || Data.MaxOffset <= 150.f ? 0.f : Data.HalfWidth > 0.f ? Data.HalfWidth : FMath::Clamp(Data.MaxOffset * 0.55f, 130.f, 190.f);
+	return Data.HalfWidth;
 }
 
 TArray<FPVPiece> PVTrackside::Mark(const UWorld& World, const FPVRoute& Route, const FPVCircuitData& Data)
