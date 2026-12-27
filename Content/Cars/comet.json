@@ -2,10 +2,10 @@
 	"name": "Comète",
 	"class": "Piste",
 	"shell": "comet",
-	"shellHeight": -1.05,
-	"suspensionShown": 0,
-	"steerShown": 24,
-	"wheel": "wheel_slick",
+	"shellHeight": -1.55,
+	"suspensionShown": 0.95,
+	"steerShown": 20,
+	"wheel": "wheel_turbine",
 	"wheelWidth": 3.6,
 	"paint": {
 		"r": 142,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.63,
-		"halfWheelBase": 12.39,
-		"halfTrack": 8.12,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 13.0,
+		"halfTrack": 8.4,
 		"suspensionTravel": 2.4,
 		"springStiffness": 504.4,
 		"springDamping": 20.37,

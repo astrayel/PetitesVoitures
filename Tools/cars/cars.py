@@ -131,6 +131,11 @@ BUGGY = dict(folder="buggy", parts={"SK_Buggy_Chassis": (0, 0, 0), "SK_Buggy_Sho
              wheelRadius=5.8, halfWheelBase=16.5, halfTrack=13.5, wheelWidth=4.4, clearance=dict(ride=0, bump=1.4, lock=25))
 
 
+def drawn(radius, base, track, width, wheel=None, arches=True):
+    """Voiture dessinée autour de ses roues ; arches : passages creusés dans la coque."""
+    return dict(drawn=dict(wheelRadius=radius, halfWheelBase=base, halfTrack=track, wheelWidth=width, arches=arches), **({"wheel": wheel} if wheel else {}))
+
+
 # Voitures bâties sur un modèle des packs Fab de Renaud (bases.py) ; les autres sont générées (shells.py). radius : roue plus grande que l'origine, cm.
 BASES = {
     "dune_hopper": dict(kit=BUGGY, scale=0.8),
@@ -152,6 +157,24 @@ BASES = {
     "bigfang": dict(kit=BUGGY, scale=0.68, wheel="wheel_monster", wheelRadius=5.9, wheelWidth=4.8, halfTrack=10.2, swap={"mint": "yellow", "navy": "black"}),
     "grid_one": dict(kit=BUGGY, scale=0.78, wheel="wheel_slick", swap={"mint": "white", "navy": "black"}),
     "ridgeback": dict(kit=BUGGY, scale=0.8, wheel="wheel_rally", swap={"mint": "red", "navy": "black"}),
+    # Dessinées par roads.py : rayon de roue, demi-empattement, demi-voie, largeur de roue.
+    "snowdrift": drawn(3.4, 12.5, 8.1, 3.4),
+    "tarmac_fox": drawn(3.3, 12.5, 8.4, 3.6, "wheel_mesh"),
+    "group_b": drawn(3.4, 12.0, 8.8, 3.6, "wheel_toy"),
+    "alpine_goat": drawn(3.2, 11.6, 7.4, 3.0, "wheel_wire"),
+    "ember": drawn(3.5, 12.5, 8.6, 3.8, "wheel_turbine"),
+    "stiletto": drawn(3.2, 14.0, 8.5, 3.8),
+    "needle": drawn(3.0, 14.0, 7.6, 2.8, "wheel_turbine"),
+    "drift_koi": drawn(3.2, 12.5, 8.7, 3.6, "wheel_mesh"),
+    "comet": drawn(3.4, 13.0, 8.4, 3.6, "wheel_turbine"),
+    "clubman": drawn(3.5, 12.5, 8.6, 3.2, arches=False),
+    "boulevard": drawn(3.2, 13.0, 8.0, 2.8),
+    "muscle_68": drawn(3.3, 12.6, 8.2, 3.2),
+    "hot_rod": drawn(3.8, 13.0, 8.9, 3.4, arches=False),
+    "bubble": drawn(2.8, 9.4, 7.4, 2.4),
+    "deux_pattes": drawn(3.6, 12.6, 8.4, 2.4, arches=False),
+    "roadster": drawn(3.8, 13.0, 8.2, 2.6, "wheel_wire", arches=False),
+    "hearse": dict(kit=BUGGY, scale=0.72, wheel="wheel_monster", wheelRadius=6.2, wheelWidth=5.6, halfTrack=11.6, swap={"mint": "purple", "navy": "black"}),
     "apex": city(6, "Car"),
     "gravel_king": city(7, "Car"),
     "lowrider": city(3, "Car"),
@@ -159,6 +182,11 @@ BASES = {
     "mastodon": city(4, "Truck", radius=6.2),
     "icebreaker": city(5, "Car", radius=6.0),
     "estafette": city(9, "Van"),
+    "touring_s": city(12, "Car"),
+    "pinecone": city(13, "Car", radius=3.7),
+    "schoolbus": city(10, "Bus", radius=6.0),
+    "van_go": city(1, "Van", radius=6.0),
+    "firehouse": city(11, "Truck", radius=6.0),
     "night_owl": variety("SportsCar", skin="SportsCar_Body", hue=0.0),
     "rally_hatch": variety("Hatchback", skin="Hatchback_BODY", hue=0.53),
     "mudlark": variety("Pickup", skin="Pickup_Body", hue=0.12, radius=4.4),
@@ -184,9 +212,9 @@ def write():
         ride, bump, lock = clearance(fit)
         sag = base["mass"] * 980 / (4 * base["springStiffness"])
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
-        kit = BASES.get(ident, {}).get("kit")
-        if kit:
-            wheel = BASES[ident].get("wheel", kit["wheelName"])
+        own = BASES.get(ident, {})
+        kit = own.get("kit")
+        wheel = own.get("wheel", kit["wheelName"] if kit else wheel)
         data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + ride, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - ride - bump), 2), "steerShown": lock, **({"arms": True} if kit else {}),
                 "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")

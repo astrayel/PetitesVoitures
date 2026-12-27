@@ -4,7 +4,7 @@ import math
 import numpy as np
 from mathutils import Vector
 
-from forms import Body, Livery, curve
+from forms import Livery, curve
 
 # Part arrondie des angles d'une coque à quatre points : bas, flanc, épaule, toit.
 SHARP, ROUND, EGG = (0.12, 0.25, 0.25, 0.3), (0.2, 0.42, 0.42, 0.45), (0.3, 0.5, 0.5, 0.5)
@@ -477,12 +477,3 @@ def grid_one(car):
     look.fill("face", [(0, 13.6), (1.1, 13.6), (1.0, 17.0), (0, 17.2)], "black", lambda x, y, z: x > -4.4, [3])
     look.fill("side", [(-6, 20), (-6, 16.0), (-9, 16.0), (-12, 20)], "white", skins=[3])
     return look
-
-
-def build(ident):
-    """Pièces de cette carrosserie, prêtes à être réunies à son châssis."""
-    car = Body(ident)
-    look = globals()[ident](car)
-    if car.skins:
-        car.weave(look)
-    return car.items

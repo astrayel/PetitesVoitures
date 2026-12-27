@@ -1,14 +1,13 @@
 {
 	"alpine_goat": {
-		"votes": [
-			356,
-			706
-		],
-		"length": 42.6,
-		"wheelRadius": 3.87,
-		"halfWheelBase": 12.55,
-		"halfTrack": 7.57,
-		"wheelWidth": 3.37
+		"length": 41.6,
+		"wheelRadius": 3.2,
+		"halfWheelBase": 11.6,
+		"halfTrack": 7.4,
+		"wheelWidth": 3.0,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"apex": {
 		"length": 45.6,
@@ -41,26 +40,24 @@
 		"lock": 25
 	},
 	"boulevard": {
-		"votes": [
-			492,
-			324
-		],
-		"length": 42.1,
-		"wheelRadius": 2.91,
-		"halfWheelBase": 11.63,
-		"halfTrack": 6.39,
-		"wheelWidth": 2.35
+		"length": 49.3,
+		"wheelRadius": 3.2,
+		"halfWheelBase": 13.0,
+		"halfTrack": 8.0,
+		"wheelWidth": 2.8,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"bubble": {
-		"votes": [
-			245,
-			318
-		],
-		"length": 33.9,
-		"wheelRadius": 4.72,
-		"halfWheelBase": 11.54,
-		"halfTrack": 10.53,
-		"wheelWidth": 2.88
+		"length": 35.3,
+		"wheelRadius": 2.8,
+		"halfWheelBase": 9.4,
+		"halfTrack": 7.4,
+		"wheelWidth": 2.4,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"bulldog": {
 		"length": 42.4,
@@ -80,48 +77,44 @@
 		"lock": 25
 	},
 	"clubman": {
-		"votes": [
-			468,
-			1299
-		],
-		"length": 41.4,
-		"wheelRadius": 4.94,
-		"halfWheelBase": 13.92,
-		"halfTrack": 9.17,
-		"wheelWidth": 3.84
+		"length": 38.6,
+		"wheelRadius": 3.5,
+		"halfWheelBase": 12.5,
+		"halfTrack": 8.6,
+		"wheelWidth": 3.2,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"comet": {
-		"votes": [
-			811,
-			1603
-		],
-		"length": 43.9,
-		"wheelRadius": 3.63,
-		"halfWheelBase": 12.39,
-		"halfTrack": 8.12,
-		"wheelWidth": 3.6
+		"length": 46.2,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 13.0,
+		"halfTrack": 8.4,
+		"wheelWidth": 3.6,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"deux_pattes": {
-		"votes": [
-			977,
-			315
-		],
-		"length": 41.8,
-		"wheelRadius": 4.09,
-		"halfWheelBase": 12.96,
-		"halfTrack": 7.69,
-		"wheelWidth": 2.74
+		"length": 41.6,
+		"wheelRadius": 3.6,
+		"halfWheelBase": 12.6,
+		"halfTrack": 8.4,
+		"wheelWidth": 2.4,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"drift_koi": {
-		"votes": [
-			559,
-			773
-		],
-		"length": 43.7,
-		"wheelRadius": 3.73,
-		"halfWheelBase": 11.75,
-		"halfTrack": 8.37,
-		"wheelWidth": 3.57
+		"length": 46.1,
+		"wheelRadius": 3.2,
+		"halfWheelBase": 12.5,
+		"halfTrack": 8.7,
+		"wheelWidth": 3.6,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"duck_tub": {
 		"length": 35.6,
@@ -144,15 +137,14 @@
 		"lock": 25
 	},
 	"ember": {
-		"votes": [
-			524,
-			921
-		],
-		"length": 40.7,
-		"wheelRadius": 3.92,
-		"halfWheelBase": 11.28,
-		"halfTrack": 8.46,
-		"wheelWidth": 3.87
+		"length": 44.6,
+		"wheelRadius": 3.5,
+		"halfWheelBase": 12.5,
+		"halfTrack": 8.6,
+		"wheelWidth": 3.8,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"estafette": {
 		"length": 44.7,
@@ -206,37 +198,34 @@
 		"lock": 25
 	},
 	"group_b": {
-		"votes": [
-			1101,
-			1169
-		],
-		"length": 41.0,
-		"wheelRadius": 3.71,
-		"halfWheelBase": 11.42,
-		"halfTrack": 7.95,
-		"wheelWidth": 3.32
+		"length": 41.2,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 12.0,
+		"halfTrack": 8.8,
+		"wheelWidth": 3.6,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"hearse": {
-		"votes": [
-			227,
-			483
-		],
-		"length": 38.7,
-		"wheelRadius": 5.66,
-		"halfWheelBase": 11.47,
-		"halfTrack": 8.8,
-		"wheelWidth": 4.46
+		"length": 43.3,
+		"wheelRadius": 6.2,
+		"halfWheelBase": 11.88,
+		"halfTrack": 11.6,
+		"wheelWidth": 5.6,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"hot_rod": {
-		"votes": [
-			768,
-			803
-		],
-		"length": 38.5,
-		"wheelRadius": 4.29,
-		"halfWheelBase": 12.61,
-		"halfTrack": 9.12,
-		"wheelWidth": 4.41
+		"length": 39.6,
+		"wheelRadius": 3.8,
+		"halfWheelBase": 13.0,
+		"halfTrack": 8.9,
+		"wheelWidth": 3.4,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"icebreaker": {
 		"length": 43.0,
@@ -277,26 +266,24 @@
 		"wheelWidth": 4.6
 	},
 	"muscle_68": {
-		"votes": [
-			548,
-			605
-		],
-		"length": 42.8,
-		"wheelRadius": 3.25,
-		"halfWheelBase": 12.54,
-		"halfTrack": 7.35,
-		"wheelWidth": 2.91
+		"length": 45.4,
+		"wheelRadius": 3.3,
+		"halfWheelBase": 12.6,
+		"halfTrack": 8.2,
+		"wheelWidth": 3.2,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"needle": {
-		"votes": [
-			676,
-			1508
-		],
-		"length": 44.2,
-		"wheelRadius": 3.9,
-		"halfWheelBase": 13.73,
-		"halfTrack": 8.35,
-		"wheelWidth": 3.23
+		"length": 58.8,
+		"wheelRadius": 3.0,
+		"halfWheelBase": 14.0,
+		"halfTrack": 7.6,
+		"wheelWidth": 2.8,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"night_owl": {
 		"length": 43.0,
@@ -350,15 +337,14 @@
 		"lock": 25
 	},
 	"roadster": {
-		"votes": [
-			480,
-			362
-		],
-		"length": 40.3,
-		"wheelRadius": 4.42,
-		"halfWheelBase": 14.07,
-		"halfTrack": 8.37,
-		"wheelWidth": 3.03
+		"length": 42.4,
+		"wheelRadius": 3.8,
+		"halfWheelBase": 13.0,
+		"halfTrack": 8.2,
+		"wheelWidth": 2.6,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"rocket": {
 		"length": 41.7,
@@ -432,26 +418,24 @@
 		"lock": 25
 	},
 	"snowdrift": {
-		"votes": [
-			302,
-			484
-		],
-		"length": 42.1,
-		"wheelRadius": 3.6,
-		"halfWheelBase": 12.15,
+		"length": 44.3,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 12.5,
 		"halfTrack": 8.1,
-		"wheelWidth": 2.68
+		"wheelWidth": 3.4,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"stiletto": {
-		"votes": [
-			563,
-			705
-		],
-		"length": 45.8,
-		"wheelRadius": 3.53,
-		"halfWheelBase": 13.4,
-		"halfTrack": 7.61,
-		"wheelWidth": 3.31
+		"length": 49.8,
+		"wheelRadius": 3.2,
+		"halfWheelBase": 14.0,
+		"halfTrack": 8.5,
+		"wheelWidth": 3.8,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"sub_marine": {
 		"length": 37.6,
@@ -464,15 +448,14 @@
 		"lock": 25
 	},
 	"tarmac_fox": {
-		"votes": [
-			871,
-			1027
-		],
-		"length": 39.6,
-		"wheelRadius": 4.1,
-		"halfWheelBase": 11.64,
-		"halfTrack": 8.91,
-		"wheelWidth": 2.99
+		"length": 44.1,
+		"wheelRadius": 3.3,
+		"halfWheelBase": 12.5,
+		"halfTrack": 8.4,
+		"wheelWidth": 3.6,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"teapot": {
 		"length": 34.6,

@@ -2,11 +2,11 @@
 	"name": "Snowdrift",
 	"class": "Rallye",
 	"shell": "snowdrift",
-	"shellHeight": -1.13,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.63,
+	"suspensionShown": 1.03,
+	"steerShown": 20,
 	"wheel": "wheel_rally",
-	"wheelWidth": 2.68,
+	"wheelWidth": 3.4,
 	"paint": {
 		"r": 232,
 		"g": 237,
@@ -14,8 +14,8 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 12.15,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 12.5,
 		"halfTrack": 8.1,
 		"suspensionTravel": 2.8,
 		"springStiffness": 420.0,

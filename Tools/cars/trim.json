@@ -20,6 +20,8 @@
 	"purple": {"tint": [0.147, 0.022, 0.342], "rough": 0.3, "metal": 0, "cover": 0},
 	"white": {"tint": [0.85, 0.83, 0.78], "rough": 0.3, "metal": 0, "cover": 0},
 	"scale": {"tint": [0.02, 0.07, 0.03], "rough": 0.4, "metal": 0, "cover": 0},
+	"gum": {"tint": [0.15, 0.005, 0.007], "rough": 0.45, "metal": 0, "cover": 0},
+	"leather": {"tint": [0.13, 0.045, 0.015], "rough": 0.5, "metal": 0, "cover": 0},
 	"ivory": {"tint": [0.88, 0.85, 0.76], "rough": 0.25, "metal": 0, "cover": 0},
 	"black": {"tint": [0.02, 0.02, 0.022], "rough": 0.5, "metal": 0, "cover": 0}
 }

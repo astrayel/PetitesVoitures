@@ -2,11 +2,11 @@
 	"name": "Bulle",
 	"class": "Rétro",
 	"shell": "bubble",
-	"shellHeight": -1.07,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.57,
+	"suspensionShown": 0.97,
+	"steerShown": 20,
 	"wheel": "wheel_retro",
-	"wheelWidth": 2.88,
+	"wheelWidth": 2.4,
 	"paint": {
 		"r": 247,
 		"g": 224,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.72,
-		"halfWheelBase": 11.54,
-		"halfTrack": 10.53,
+		"wheelRadius": 2.8,
+		"halfWheelBase": 9.4,
+		"halfTrack": 7.4,
 		"suspensionTravel": 2.8,
 		"springStiffness": 342.0,
 		"springDamping": 14.4,

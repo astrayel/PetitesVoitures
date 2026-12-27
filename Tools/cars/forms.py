@@ -61,7 +61,7 @@ class Body:
         caps = []
         for end, sign, depth in ((body[0], -1, bulge[1]), (body[-1], 1, bulge[0])):
             middle = np.array([end[0, 0], 0, (end[:, 2].min() + end[:, 2].max()) / 2])
-            caps.append([middle + (end - middle) * [1, math.cos(a), math.cos(a)] + [sign * depth * math.sin(a), 0, 0] for a in np.linspace(0, math.pi / 2, 9)[1:]])
+            caps.append([middle + (end - middle) * [1, math.cos(a), math.cos(a)] + [sign * depth * math.sin(a), 0, 0] for a in np.linspace(0, math.pi / 2 - 0.05, 9)[1:]])
         grid = np.array([*caps[0][::-1], *body, *caps[1]])
         for side in (1, -1) if shift and shift[1] else (1,):
             self.skins.append(grid + (np.array(shift) * [1, side, 1] if shift else 0))
@@ -77,13 +77,22 @@ class Body:
 
     def carve(self, trim, *balls):
         """Creux ronds dans les coques : (centre, rayon) ; trim : matière du fond."""
-        self.cuts.append((trim, balls))
+        for centre, radius in balls:
+            self.cuts.append((trim, lambda mesh, centre=centre, radius=radius: bmesh.ops.create_uvsphere(mesh, u_segments=36, v_segments=20, radius=radius / 100, matrix=Matrix.Translation(Vector(centre) / 100))))
+
+    def drill(self, trim, place, axis, radius, depth):
+        """Logement cylindrique depuis `place`, des deux côtés de la voiture."""
+        for side in (1, -1):
+            turn = Matrix.Diagonal((1, side, 1, 1)) @ Matrix.Translation(Vector(place) / 100) @ Vector(axis).to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Translation((0, 0, depth / 200))
+            self.cuts.append((trim, lambda mesh, turn=turn: bmesh.ops.create_cone(mesh, cap_ends=True, segments=72, radius1=radius / 100, radius2=radius / 100, depth=depth / 100, matrix=turn)))
 
     def cut(self, item):
-        for trim, balls in self.cuts:
+        for trim in dict.fromkeys(trim for trim, _ in self.cuts):
             mesh = bmesh.new()
-            for centre, radius in balls:
-                bmesh.ops.create_uvsphere(mesh, u_segments=36, v_segments=20, radius=radius / 100, matrix=Matrix.Translation(Vector(centre) / 100))
+            for other, shape in self.cuts:
+                if other == trim:
+                    shape(mesh)
+            bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
             tool = bpy.data.objects.new("Creux", bpy.data.meshes.new("Creux"))
             mesh.to_mesh(tool.data)
             mesh.free()
@@ -91,7 +100,7 @@ class Body:
             tool.data.shade_smooth()
             bpy.context.collection.objects.link(tool)
             change = item.modifiers.new("Creux", "BOOLEAN")
-            change.object, change.operation, change.solver, change.material_mode = tool, "DIFFERENCE", "EXACT", "TRANSFER"
+            change.object, change.operation, change.solver, change.material_mode, change.use_self = tool, "DIFFERENCE", "EXACT", "TRANSFER", True
             bpy.context.view_layer.objects.active = item
             bpy.ops.object.modifier_apply(modifier=change.name)
             bpy.data.objects.remove(tool)
@@ -110,7 +119,7 @@ class Body:
         """Place chaque coque dans l'image, peint la livrée et rend l'objet."""
         areas = [np.linalg.norm(np.diff(g, axis=0), axis=2).sum(0).max() * np.linalg.norm(np.diff(g, axis=1), axis=2).sum(1).max() for g in self.skins]
         colour, rough, metal, relief = np.zeros((SIZE, SIZE, 3), np.float32), np.full((SIZE, SIZE), 0.5, np.float32), np.zeros((SIZE, SIZE), np.float32), np.zeros((SIZE, SIZE, 2), np.float32)
-        points, faces, uvs, low = [], [], [], 0
+        points, faces, uvs, lids, low = [], [], [], [], 0
         for index, (grid, area) in enumerate(zip(self.skins, areas)):
             high = SIZE if index == len(areas) - 1 else low + int(SIZE * area / sum(areas))
             pixels = slice(low, high)
@@ -125,19 +134,21 @@ class Body:
             colour[pixels], rough[pixels], metal[pixels] = c, r, m
             for axis, sign in ((1, -1), (0, 1)):
                 span = np.linalg.norm(np.gradient(place, axis=axis), axis=2)
-                relief[pixels, :, 0 if axis else 1] = sign * np.gradient(height, axis=axis) / np.maximum(span, 1e-3)
+                relief[pixels, :, 0 if axis else 1] = sign * np.gradient(height, axis=axis) / np.maximum(span, 0.012)
             base = sum(map(len, points))
             across = grid.shape[1]
             points.append(grid.reshape(-1, 3))
             n, k = np.meshgrid(np.arange(len(grid) - 1), np.arange(across), indexing="ij")
             n, k = n.ravel(), k.ravel()
             faces.append(base + np.stack([n * across + k, n * across + (k + 1) % across, (n + 1) * across + (k + 1) % across, (n + 1) * across + k], 1))
+            lids += [(range(base, base + across), (low + 5) / SIZE), (range(base + len(grid) * across - across, base + len(grid) * across), (low + rows - 5) / SIZE)]
             along = lambda n: (low + 4 + n / (len(grid) - 1) * (rows - 8)) / SIZE
             uvs.append(np.stack([np.stack([k / across, along(n)], 1), np.stack([(k + 1) / across, along(n)], 1), np.stack([(k + 1) / across, along(n + 1)], 1), np.stack([k / across, along(n + 1)], 1)], 1))
             low = high
         mesh = bpy.data.meshes.new(self.name)
-        mesh.from_pydata(np.concatenate(points) / 100, [], np.concatenate(faces).tolist())
-        mesh.uv_layers.new(name="UVMap").uv.foreach_set("vector", np.concatenate(uvs).astype(np.float32).ravel())
+        mesh.from_pydata(np.concatenate(points) / 100, [], [*np.concatenate(faces).tolist(), *(tuple(ring) for ring, _ in lids)])
+        flat = [np.stack([np.arange(len(ring)) / len(ring), np.full(len(ring), v)], 1) for ring, v in lids]
+        mesh.uv_layers.new(name="UVMap").uv.foreach_set("vector", np.concatenate([np.concatenate(uvs).reshape(-1, 2), *flat]).astype(np.float32).ravel())
         mesh.shade_smooth()
         item = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(item)

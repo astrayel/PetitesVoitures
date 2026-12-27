@@ -14,9 +14,9 @@ from mathutils import Matrix
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "assets")]
-import bodies
 import cars
 import prepare
+import roads
 import shells
 
 SOURCE = prepare.SOURCES / "fabcars"
@@ -92,8 +92,8 @@ def assemble(ident, base):
     """Modèle démontable : châssis, amortisseurs et carrosserie réunis, celle du modèle ou celle de bodies.py. Une seconde couche d'UV dit de combien chaque point suit sa roue (u) et laquelle (v) : M_Car y plie les bras."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     kit, scale = base["kit"], base["scale"]
-    own = {} if ident in vars(bodies) else kit["body"]
-    items = bodies.build(ident) if not own else []
+    own = {} if roads.maker(ident) else kit["body"]
+    items = roads.build(ident) if not own else []
     for item in items:
         item.data.uv_layers.new(name="Suivi").uv.foreach_set("vector", [0.0, 1.0] * len(item.data.loops))
         item.data.uv_layers.active_index = 0
@@ -128,9 +128,24 @@ def assemble(ident, base):
     return fit
 
 
+def draw(ident, wheels):
+    """Voiture entièrement dessinée par roads.py autour de ses roues."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    body = prepare.fuse(roads.build(ident, wheels))
+    order = relabel(body, [m.name.split(".")[0] for m in body.data.materials])
+    body.data.transform(Matrix.Translation((0, 0, -wheels["wheelRadius"] / 100)))
+    prepare.export(body, ident, "ready_cars", keep=[key for key in order if key != "skin"])
+    xs = [v.co.x for v in body.data.vertices]
+    fit = {"length": round((max(xs) - min(xs)) * 100, 1), **{key: value for key, value in wheels.items() if key != "arches"}, "ride": 0, "bump": 0.6, "lock": 20}
+    print("PRET", ident, fit, flush=True)
+    return fit
+
+
 def convert(ident, base):
     if "kit" in base:
         return assemble(ident, base)
+    if "drawn" in base:
+        return draw(ident, base["drawn"])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     slots, skin = json.loads((SOURCE / "slots.json").read_text()), base.get("skin")
     item = load(base["meshes"])

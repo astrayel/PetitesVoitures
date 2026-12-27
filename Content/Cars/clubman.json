@@ -2,11 +2,11 @@
 	"name": "Clubman",
 	"class": "Piste",
 	"shell": "clubman",
-	"shellHeight": -1.05,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.55,
+	"suspensionShown": 0.95,
+	"steerShown": 20,
 	"wheel": "wheel_slick",
-	"wheelWidth": 3.84,
+	"wheelWidth": 3.2,
 	"paint": {
 		"r": 46,
 		"g": 125,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.94,
-		"halfWheelBase": 13.92,
-		"halfTrack": 9.17,
+		"wheelRadius": 3.5,
+		"halfWheelBase": 12.5,
+		"halfTrack": 8.6,
 		"suspensionTravel": 2.4,
 		"springStiffness": 468.0,
 		"springDamping": 18.9,

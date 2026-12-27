@@ -2,11 +2,11 @@
 	"name": "Fournaise",
 	"class": "Rétro",
 	"shell": "hot_rod",
-	"shellHeight": -1.07,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.57,
+	"suspensionShown": 0.97,
+	"steerShown": 20,
 	"wheel": "wheel_retro",
-	"wheelWidth": 4.41,
+	"wheelWidth": 3.4,
 	"paint": {
 		"r": 228,
 		"g": 87,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.29,
-		"halfWheelBase": 12.61,
-		"halfTrack": 9.12,
+		"wheelRadius": 3.8,
+		"halfWheelBase": 13.0,
+		"halfTrack": 8.9,
 		"suspensionTravel": 2.8,
 		"springStiffness": 368.6,
 		"springDamping": 15.52,
