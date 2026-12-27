@@ -130,6 +130,11 @@ FPVStepResult PVVehicleModel::Step(const FPVChassis& C, const FPVBodyState& Body
 	if (Out.GroundedWheels > 0)
 	{
 		Out.Force += Forward * (C.Thrust * C.Mass * FMath::Max(0.f, Throttle) * (1.f - SpeedRatio));
+		// Les gaz effacent une part de la pente : une voiture arrêtée sur une rampe repart. Rien au-delà de 50°, réservé à l'élan.
+		const FVector Slope = Ground.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+		const FVector Climb = FVector::UpVector - Slope * Slope.Z;
+		const float Climbing = FMath::Clamp((Climb | Forward) * Throttle * 10.f, 0.f, 1.f) * FMath::Clamp((Slope.Z - 0.64f) * 5.f, 0.f, 1.f);
+		Out.Force += Climb * (C.ClimbAssist * Climbing * 980.f * C.Mass * Out.GroundedWheels / 4.f);
 		const float Yaw = Body.AngularVelocity | Up;
 		// Plus l'arrière décroche, moins le lacet qui l'aggrave est admis : une glisse s'arrête d'elle-même vers 25°.
 		const float Slipping = Controls.bHandbrake || Drift * SteerAngle > 0.f ? 0.f : FMath::Clamp((FMath::Abs(Drift) - 0.12f) / 0.3f, 0.f, 1.f);

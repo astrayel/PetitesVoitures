@@ -28,6 +28,8 @@ struct FPVChassis
 	UPROPERTY() float BrakeForce = 2530.f;
 	/** Retenue du moteur gaz relâchés, en fraction de sa force : lever le pied ralentit. */
 	UPROPERTY() float EngineBrake = 0.3f;
+	/** Part de la pente effacée quand les gaz la remontent. */
+	UPROPERTY() float ClimbAssist = 0.7f;
 	UPROPERTY() float RollingDrag = 60.f;
 	UPROPERTY() float TopSpeed = 1800.f;
 	/** Part du couple envoyée à l'avant : 0 propulsion, 1 traction. */

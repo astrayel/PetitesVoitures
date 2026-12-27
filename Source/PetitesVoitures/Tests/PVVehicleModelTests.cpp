@@ -6,15 +6,22 @@
 
 namespace
 {
-	/** Intégrateur minimal sur sol plan (Z = 0), pour juger le modèle sans moteur physique. */
+	/** Intégrateur minimal sur sol plan passant par l'origine, pour juger le modèle sans moteur physique. */
 	struct FFlatRig
 	{
 		FPVChassis Chassis;
 		FPVBodyState Body;
 		FPVStepResult Last;
 		float Steer = 0.f;
+		FVector Normal = FVector::UpVector;
 
-		explicit FFlatRig(float Height = 8.f) { Body.Position.Z = Height; }
+		/** Pitch : pente montante, en degrés. */
+		explicit FFlatRig(float Height = 8.f, float Pitch = 0.f)
+		{
+			Body.Rotation = FRotator(Pitch, 0.f, 0.f).Quaternion();
+			Normal = Body.Rotation.GetUpVector();
+			Body.Position = Normal * Height;
+		}
 
 		void Run(const FPVControls& Controls, float Seconds, float Dt = 1.f / 60.f)
 		{
@@ -23,10 +30,12 @@ namespace
 			for (float T = 0.f; T < Seconds; T += Dt)
 			{
 				Last = PVVehicleModel::Step(Chassis, Body, Controls, Dt, Steer,
-					[](const FVector& Start, const FVector& End, FPVGroundHit& Hit)
+					[this](const FVector& Start, const FVector& End, FPVGroundHit& Hit)
 					{
-						if (Start.Z < 0.f || End.Z > 0.f) { return false; }
-						const float Alpha = Start.Z / (Start.Z - End.Z);
+						const float From = Start | Normal, To = End | Normal;
+						if (From < 0.f || To > 0.f) { return false; }
+						const float Alpha = From / (From - To);
+						Hit.Normal = Normal;
 						Hit.Point = FMath::Lerp(Start, End, Alpha);
 						Hit.Distance = (End - Start).Size() * Alpha;
 						return true;
@@ -75,6 +84,25 @@ PV_TEST(AcceleratesAndBrakes)
 	Controls.Throttle = -1.f;
 	Rig.Run(Controls, 1.f);
 	TestTrue(TEXT("freine"), Rig.Body.Velocity.X < Speed * 0.4f);
+	return true;
+}
+
+/** Relevé dans une course : arrêtée sur la rampe à 22° du centre commercial, la voiture mettait cinq secondes à remonter. */
+PV_TEST(ClimbsFromStandstill)
+{
+	for (const FPVHandling& Handling : FPVHandling::All())
+	{
+		float Speeds[2];
+		for (int32 i = 0; i < 2; ++i)
+		{
+			FFlatRig Rig(7.f, i * 22.f);
+			Rig.Chassis.EngineForce = 1500.f;
+			Handling.Apply(Rig.Chassis);
+			Rig.Run({ .Throttle = 1.f }, 1.f);
+			Speeds[i] = Rig.Body.Velocity | Rig.Body.Rotation.GetForwardVector();
+		}
+		TestTrue(FString::Printf(TEXT("%s : %.0f cm/s en côte, %.0f à plat"), Handling.Name, Speeds[1], Speeds[0]), Speeds[1] > 0.6f * Speeds[0]);
+	}
 	return true;
 }
 
