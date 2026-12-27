@@ -235,7 +235,7 @@ def garden():
 
 def neon():
     c = Circuit("Nuit fluo", laps=3, sun=(-30, 70), sun_lux=0.01, max_offset=120, night=0.25, exposure=-1.2)
-    low, high = build(c, [("s", 700), ("o", 60, 98), ("s", None), ("t", 90, 230), ("s", 1500, 70), ("t", 90, 210, 40), ("s", 620, 30), ("o", 60, 98), ("s", 420), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
+    low, high = build(c, [("s", 900), ("o", 58, 98), ("s", None), ("t", 90, 230), ("s", 1500, 90), ("t", 90, 210, 40), ("s", 900, -20), ("o", 58, 98), ("s", 420), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
                           ("t", 90, 200), ("s", 200), *finger(700), ("s", None), ("t", 90, 230)], colors=("Plastic_Black",), rim="Neon_Cyan", posts="Neon_Pink")
     x0, y0, x1, y1 = low[0] - 260, low[1] - 260, high[0] + 260, high[1] + 260
     c.room(x0, y0, x1, y1, 420, "Museum_Blue", "Plastic_Black", ceiling="Plastic_Black", skirting="Neon_Pink")
