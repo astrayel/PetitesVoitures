@@ -102,6 +102,9 @@ private:
 	/** Commandes demandées, puis envoyées à la simulation. */
 	FPVControls Controls;
 	FPVControls Sent;
+	/** Vitesse des commandes en cours d'adoucissement, 1/s. */
+	float SteerEase = 0.f;
+	float ThrottleEase = 0.f;
 	float KeySteer = 0.f;
 	float StickSteer = 0.f;
 	float Loads[4] = {};

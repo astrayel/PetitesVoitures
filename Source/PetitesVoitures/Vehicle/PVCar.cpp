@@ -482,16 +482,22 @@ FPVControls APVCar::Smooth(float DeltaTime)
 	{
 		Controls.Steer = StickSteer = Wanted.Steer;
 	}
-	// Une touche est tout ou rien : elle s'établit en un quart de seconde et se relâche deux fois plus vite. Le stick dose déjà.
+	// Une touche est tout ou rien : chaque commande part en douceur, sans à-coup, et se relâche plus vite qu'elle ne s'établit. Le stick dose déjà.
+	const auto Ease = [DeltaTime](float From, float& Rate, float To, float Seconds)
+	{
+		FMath::CriticallyDampedSmoothing(From, Rate, To, 0.f, DeltaTime, Seconds);
+		if (FMath::Abs(To - From) < 0.01f)
+		{
+			Rate = 0.f;
+			return To;
+		}
+		return FMath::Clamp(From, -1.f, 1.f);
+	};
 	const bool bStick = FMath::Abs(StickSteer) > FMath::Abs(KeySteer);
 	const bool bRelease = FMath::Abs(Wanted.Steer) < FMath::Abs(Sent.Steer) || Wanted.Steer * Sent.Steer < 0.f;
-	const float Speed = UPVSettings::Get()->SteeringSpeed;
-	Wanted.Steer = FMath::FInterpConstantTo(Sent.Steer, Wanted.Steer, DeltaTime, (bStick ? 12.f : bRelease ? 9.f : 4.5f) * Speed);
-	// Gaz : montée en un cinquième de seconde ; lever ou freiner est immédiat.
-	if (Wanted.Throttle > FMath::Max(0.f, Sent.Throttle))
-	{
-		Wanted.Throttle = FMath::FInterpConstantTo(FMath::Max(0.f, Sent.Throttle), Wanted.Throttle, DeltaTime, 5.f);
-	}
+	Wanted.Steer = Ease(Sent.Steer, SteerEase, Wanted.Steer, (bStick ? 0.05f : bRelease ? 0.08f : 0.15f) / UPVSettings::Get()->SteeringSpeed);
+	const bool bLift = FMath::Abs(Wanted.Throttle) < FMath::Abs(Sent.Throttle);
+	Wanted.Throttle = Ease(Sent.Throttle, ThrottleEase, Wanted.Throttle, bLift ? 0.1f : Wanted.Throttle < 0.f ? 0.13f : 0.2f);
 	return Wanted;
 }
 
