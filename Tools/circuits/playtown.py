@@ -17,16 +17,16 @@ GREEN = [("Tree_1", 0), ("Bush_4", 0), ("Tree_3", 0), ("Barrel_2A", 0.3), ("Tree
 RISE = 85
 
 
-def town(x1=2850, y1=2000):
+def town(x1=4250, y1=2950):
     c, pick = Circuit("La ville en bois", laps=3, sun=(-32, 65), sun_lux=9000, max_offset=200, ambience="amb_play"), random.Random(6)
     margin = 420
-    c.room(-margin, -margin, x1 + margin, y1 + margin, 480, "Plaster_Blue", "Oak_Floor", openings={side: [(at, 260, 90, 380) for at in range(400, 3400, 520)] for side in "SN"})
+    c.room(-margin, -margin, x1 + margin, y1 + margin, 480, "Plaster_Blue", "Oak_Floor", openings={side: [(at, 260, 90, 380) for at in range(400, int(x1), 520)] for side in "SN"})
     c.box(0, 0, x1, y1, 0, 2, "Court_Green")
     for a, b in (((0, 0), (x1, 14)), ((0, y1 - 14), (x1, y1)), ((0, 14), (14, y1 - 14)), ((x1 - 14, 14), (x1, y1 - 14))):
         c.box(*a, *b, 0, 6, "Plywood")
     # Tracé en huit : la rue du retour enjambe l'avenue par un pont.
     z = 3
-    corners = [(300, 300, z), (1800, 300, z), (1800, 1700, z), (2550, 1700, z), (2550, 1000, z), (2330, 1000, z), (1980, 1000, RISE), (1620, 1000, RISE), (1270, 1000, z), (950, 1000, z), (950, 1700, z), (300, 1700, z)]
+    corners = [(300, 300, z), (1800, 300, z), (1800, 1700, z), (2700, 1700, z), (2700, 2600, z), (3900, 2600, z), (3900, 300, z), (2700, 300, z), (2700, 1000, z), (2330, 1000, z), (1980, 1000, RISE), (1620, 1000, RISE), (1270, 1000, z), (950, 1000, z), (950, 1700, z), (1400, 1700, z), (1400, 2600, z), (300, 2600, z)]
     path = mesh.spline(rounded(corners, 190), 30.0)
     high = path[:, 2] > z + 0.5
     first, last = np.flatnonzero(high)[[0, -1]] + (-1, 2)
@@ -55,9 +55,9 @@ def town(x1=2850, y1=2000):
         c.add(prop, (x, y, base), tall, yaw=yaw, mass=mass)
         return True
 
-    put("Gas_Station", 1370, 1500, 0)
+    put("Gas_Station", 3300, 1200, 0)
     for i, name in enumerate(("Container_1", "Container_2", "Container_1")):
-        put(name, 2350, 1330 + i * 62, 90)
+        put(name, 2250, 1330 + i * 62, 90)
     waiting = HOUSES * 3
     for here, turn, slope in stroll(path, 50, 25, 0):
         for side in (-1, 1):
