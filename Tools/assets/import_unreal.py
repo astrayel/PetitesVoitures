@@ -19,6 +19,7 @@ CONTENT = HERE.parents[1] / "Content"
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 graph = unreal.MaterialEditingLibrary
+meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 
 
 def import_file(file, folder, name=""):
@@ -285,7 +286,6 @@ def cutout(label, foliage):
 
 
 def props():
-    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     described = json.loads((HERE / "props.json").read_text(encoding="utf-8"))
     for file in sorted((SOURCES / "ready").glob("*.glb")):
         name = file.stem
@@ -322,7 +322,6 @@ def props():
 
 def pack_props():
     """Objets de packs.json qu'un circuit emploie : la copie garde les matières du pack, reçoit Nanite et les collisions qui lui manquent."""
-    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     used = {piece["mesh"] for file in (CONTENT / "Circuits").glob("*.json") for piece in json.loads(file.read_text(encoding="utf-8"))["pieces"]}
     for name, (source, _) in packs().items():
         path, origin = f"/Game/Props/{name}", f"/Game/{source}"
