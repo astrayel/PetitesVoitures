@@ -360,6 +360,10 @@ def cars():
         parts = import_file(file, f"/Game/Cars/Parts/{file.stem}")
         assets.rename_loaded_asset(next(part for part in parts if isinstance(part, unreal.StaticMesh)), path)
         mesh = assets.load_asset(path)
+        # Les livrées portent des lignes d'un pixel sur 2048 : les coordonnées de texture à demi-précision les font onduler.
+        build = meshes.get_lod_build_settings(mesh, 0)
+        build.set_editor_property("use_full_precision_u_vs", True)
+        meshes.set_lod_build_settings(mesh, 0, build)
         folder = SOURCES / "textures" / file.stem
         for index, slot in enumerate(mesh.get_editor_property("static_materials")):
             label = str(slot.get_editor_property("material_slot_name"))

@@ -61,7 +61,7 @@ class Body:
         caps = []
         for end, sign, depth in ((body[0], -1, bulge[1]), (body[-1], 1, bulge[0])):
             middle = np.array([end[0, 0], 0, (end[:, 2].min() + end[:, 2].max()) / 2])
-            caps.append([middle + (end - middle) * [1, math.cos(a), math.cos(a)] + [sign * depth * math.sin(a), 0, 0] for a in np.linspace(0, math.pi / 2 - 0.05, 9)[1:]])
+            caps.append([middle + (end - middle) * [1, math.cos(a), math.cos(a)] + [sign * depth * math.sin(a), 0, 0] for a in np.linspace(0, math.pi / 2 - 0.02, 25)[1:]])
         grid = np.array([*caps[0][::-1], *body, *caps[1]])
         for side in (1, -1) if shift and shift[1] else (1,):
             self.skins.append(grid + (np.array(shift) * [1, side, 1] if shift else 0))
@@ -150,7 +150,7 @@ class Body:
             low = high
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(np.concatenate(points) / 100, [], [*np.concatenate(faces).tolist(), *(tuple(ring) for ring, _ in lids)])
-        flat = [np.stack([np.arange(len(ring)) / len(ring), np.full(len(ring), v)], 1) for ring, v in lids]
+        flat = [np.tile([0.5, v], (len(ring), 1)) for ring, v in lids]
         mesh.uv_layers.new(name="UVMap").uv.foreach_set("vector", np.concatenate([np.concatenate(uvs).reshape(-1, 2), *flat]).astype(np.float32).ravel())
         mesh.shade_smooth()
         item = bpy.data.objects.new(self.name, mesh)
