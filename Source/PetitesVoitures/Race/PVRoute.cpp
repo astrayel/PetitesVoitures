@@ -78,6 +78,11 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 	return FMath::Wrap(Best, 0.f, Length);
 }
 
+bool FPVRoute::IsSteep(float Distance, float Margin) const
+{
+	return FMath::Abs(Direction(Distance).Z) > LaunchSlope || (Margin > 0.f && (IsSteep(Distance - Margin) || IsSteep(Distance + Margin)));
+}
+
 float FPVRoute::Restart(float Distance) const
 {
 	// Looping ou rampe : il faut huit mètres de lancée, plaque d'accélération comprise.
@@ -85,7 +90,7 @@ float FPVRoute::Restart(float Distance) const
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{
-		Flat = FMath::Abs(Direction(Back).Z) > LaunchSlope ? 0.f : Flat + Step;
+		Flat = IsSteep(Back) ? 0.f : Flat + Step;
 		if (Flat >= RunUp + 2.f * Step)
 		{
 			return Back + Step;
@@ -117,8 +122,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 {
 	const float Here = float(Progress.Total);
 	// Dans un looping, viser court : au-delà d'un quart de tour, le point visé repasse derrière la voiture.
-	const auto IsSteep = [&Route](float At) { return FMath::Abs(Route.Direction(At).Z) > LaunchSlope; };
-	const bool bLooping = IsSteep(Here) || IsSteep(Here - 80.f) || IsSteep(Here + 80.f);
+	const bool bLooping = Route.IsSteep(Here, 80.f);
 	const float Aimed = Here + (bLooping ? 80.f : 50.f + Speed * 0.22f);
 	// Au départ chacun garde son couloir, puis rejoint la trajectoire en 10 m : sinon les deux files se percutent dès le feu vert.
 	const FVector Right = (FVector::UpVector ^ Route.Direction(Here)).GetSafeNormal();
@@ -133,7 +137,7 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	for (float Ahead = 0.f; Ahead < 100.f + Speed * 0.6f; Ahead += 40.f)
 	{
 		// Une bosse, un looping se passent à fond : seuls comptent les virages qui les précèdent.
-		bLaunch = IsSteep(Here + Ahead);
+		bLaunch = Route.IsSteep(Here + Ahead);
 		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
