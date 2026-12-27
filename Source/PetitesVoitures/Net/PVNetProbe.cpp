@@ -83,6 +83,10 @@ bool UPVNetProbe::TakeCamera(float Fov)
 		Tour = GetWorld()->SpawnActor<ACameraActor>();
 		Tour->GetCameraComponent()->SetFieldOfView(Fov);
 		Tour->GetCameraComponent()->bConstrainAspectRatio = false;
+	}
+	// Prendre le volant rend la vue à la voiture.
+	if (Player && Player->GetViewTarget() != Tour)
+	{
 		Player->SetViewTarget(Tour);
 	}
 	return Tour != nullptr;
