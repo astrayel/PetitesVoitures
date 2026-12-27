@@ -55,6 +55,22 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
     return c, pick
 
 
+def finish(c, name):
+    """Retire les voitures garées qui mordent sur la chaussée balisée, puis écrit le circuit."""
+    path = mesh.spline([tuple(p.values()) for p in c.data["route"]], 40.0)[:, :2]
+    parked, blocking = {kind for kind, _ in CARS}, set()
+    for (x, y), hx, hy, yaw, *_, mesh_name, _ in c.boxes():
+        if mesh_name in parked:
+            along, across = np.array([math.cos(yaw), math.sin(yaw)]), np.array([-math.sin(yaw), math.cos(yaw)])
+            away = path - (x, y)
+            gap = np.hypot(np.maximum(abs(away @ along) - hx, 0), np.maximum(abs(away @ across) - hy, 0)).min()
+            if gap < c.data["halfWidth"]:
+                blocking.add((mesh_name, x, y))
+    c.data["pieces"] = [p for p in c.data["pieces"] if (p["mesh"], p["at"]["x"], p["at"]["y"]) not in blocking]
+    print(f"   {len(blocking)} voitures garées retirées de la chaussée")
+    c.save(name)
+
+
 def scatter(c, pick, region, kinds, count, clear=80):
     x0, y0, x1, y1 = region
     path = mesh.spline([tuple(p.values()) for p in c.data["route"]], 40.0)
@@ -101,7 +117,7 @@ def street():
     c.route(*rounded([(2000, -60, 6), (6060, -60, 6, 300), (6060, 2010, 6, 250), (330, 2010, 9, 200), (330, 3940, 8, 250), (5570, 3940, 6, 250), (5570, 330, 9, 200), (-60, 330, 6, 190), (-60, -60, 6, 190)], 300))
     gardens_of(c, pick)
     scatter(c, pick, (500, 1500, 5500, 2500), GARDEN, 34, 110)
-    c.save("suburb_street")
+    finish(c, "suburb_street")
 
 
 def gardens():
@@ -123,7 +139,7 @@ def gardens():
     c.ramp(2400, 2250, 100, 100, 16, "Plywood", yaw=180)
     gardens_of(c, pick)
     scatter(c, pick, (540, 1500, 5460, 2500), GARDEN, 46, 80)
-    c.save("suburb_gardens")
+    finish(c, "suburb_gardens")
 
 
 def yard_sale():
@@ -147,7 +163,7 @@ def yard_sale():
     c.route(*rounded([(1500, 0, 6), (6000, 0, 6), (6010, 1800, 6, 250), (560, 1800, 4, 240), (560, 2300, 4, 240), (6010, 2300, 6, 250), (6010, 4020, 6, 300), (-20, 4020, 6, 300), (-20, 0, 6)], 420))
     gardens_of(c, pick)
     scatter(c, pick, (500, 1500, 5500, 2500), GARDEN, 26, 110)
-    c.save("suburb_yard_sale")
+    finish(c, "suburb_yard_sale")
 
 
 def night():
@@ -160,7 +176,7 @@ def night():
     c.route(*rounded([(4000, 330, 9), (330, 330, 9, 200), (330, 2010, 9, 200), (5940, 2010, 6, 250), (5940, 3940, 6, 300), (-60, 3940, 6, 300), (-60, -60, 6, 300), (6000, -60, 6, 190), (6000, 330, 6, 190)], 300))
     gardens_of(c, pick)
     scatter(c, pick, (500, 1500, 5500, 2500), GARDEN, 26, 110)
-    c.save("suburb_night")
+    finish(c, "suburb_night")
 
 
 def autumn():
@@ -172,7 +188,7 @@ def autumn():
         c.add("Trash_Bag", (400 + i * 470, 330 - 660 * (i % 2), 9), 48, yaw=i * 40, mass=1.2)
         c.add("Stump", (700 + i * 400, 1500 + (i % 3) * 420, -4), 45)
     c.route(*rounded([(3000, 3670, 9), (330, 3670, 9, 200), (330, 2010, 9, 200), (5940, 2010, 6, 250), (5940, 60, 6, 300), (-60, 60, 6, 300), (-60, 4060, 6, 300), (6000, 4060, 6, 190), (6000, 3670, 6, 190)], 300))
-    c.save("suburb_autumn")
+    finish(c, "suburb_autumn")
 
 
 if __name__ == "__main__":
