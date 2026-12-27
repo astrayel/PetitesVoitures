@@ -80,8 +80,8 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 
 float FPVRoute::Restart(float Distance) const
 {
-	// La plaque d'accélération d'un looping ou d'une rampe, 245 cm avant, doit rester devant.
-	constexpr float RunUp = 380.f;
+	// Looping ou rampe : il faut huit mètres de lancée, plaque d'accélération comprise.
+	constexpr float RunUp = 800.f;
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{
