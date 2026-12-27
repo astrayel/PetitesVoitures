@@ -19,5 +19,6 @@
 	"yellow": {"tint": [0.95, 0.54, 0.007], "rough": 0.3, "metal": 0, "cover": 0},
 	"purple": {"tint": [0.147, 0.022, 0.342], "rough": 0.3, "metal": 0, "cover": 0},
 	"white": {"tint": [0.85, 0.83, 0.78], "rough": 0.3, "metal": 0, "cover": 0},
+	"ivory": {"tint": [0.88, 0.85, 0.76], "rough": 0.25, "metal": 0, "cover": 0},
 	"black": {"tint": [0.02, 0.02, 0.022], "rough": 0.5, "metal": 0, "cover": 0}
 }

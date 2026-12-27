@@ -418,15 +418,14 @@
 		"lock": 25
 	},
 	"shark": {
-		"votes": [
-			522,
-			384
-		],
-		"length": 36.3,
-		"wheelRadius": 3.87,
-		"halfWheelBase": 9.0,
-		"halfTrack": 6.99,
-		"wheelWidth": 3.45
+		"length": 43.5,
+		"wheelRadius": 3.65,
+		"halfWheelBase": 10.39,
+		"halfTrack": 8.51,
+		"wheelWidth": 2.77,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"sneaker_gt": {
 		"votes": [

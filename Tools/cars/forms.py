@@ -12,7 +12,7 @@ SIZE = 2048
 FINISHES = {"paint": ((0, 0.665, 0), 0.25, 0), "glass": ((0.09, 0.095, 0.11), 0.05, 0), "black": ((0.10, 0.10, 0.11), 0.5, 0), "white": ((0.93, 0.92, 0.89), 0.25, 0), "red": ((0.80, 0.07, 0.05), 0.25, 0),
             "blue": ((0.06, 0.22, 0.62), 0.25, 0), "yellow": ((0.98, 0.76, 0.08), 0.25, 0), "orange": ((0.97, 0.42, 0.05), 0.25, 0), "mint": ((0.21, 0.88, 0.74), 0.25, 0),
             "navy": ((0.07, 0.10, 0.29), 0.25, 0), "purple": ((0.42, 0.16, 0.62), 0.25, 0), "pink": ((0.95, 0.40, 0.55), 0.3, 0), "chrome": ((0.90, 0.90, 0.90), 0.12, 1), "grey": ((0.42, 0.44, 0.47), 0.4, 0),
-            "lamp": ((0.95, 0.94, 0.88), 0.08, 0), "tail": ((0.70, 0.03, 0.03), 0.1, 0)}
+            "lamp": ((0.95, 0.94, 0.88), 0.08, 0), "gum": ((0.42, 0.06, 0.08), 0.35, 0), "tail": ((0.70, 0.03, 0.03), 0.1, 0)}
 
 
 def curve(knots, values, at):
@@ -64,6 +64,15 @@ class Body:
         grid = np.array([*caps[0][::-1], *body, *caps[1]])
         for side in (1, -1) if shift and shift[1] else (1,):
             self.skins.append(grid + (np.array(shift) * [1, side, 1] if shift else 0))
+
+    def spot(self, skin, x, z):
+        """Point du flanc gauche d'une coque le plus proche de (x, z), et sa normale."""
+        grid = self.skins[skin]
+        far = np.hypot(grid[..., 0] - x, grid[..., 2] - z) + np.where(grid[..., 1] > 0, 0, 1e3) - 1e-3 * grid[..., 1]
+        i, j = np.unravel_index(np.argmin(far), far.shape)
+        i = min(max(i, 1), len(grid) - 2)
+        normal = np.cross(grid[i + 1, j] - grid[i - 1, j], grid[i, (j + 1) % grid.shape[1]] - grid[i, j - 1])
+        return Vector(grid[i, j]), Vector(normal * (1 if normal[1] > 0 else -1)).normalized()
 
     def weave(self, livery):
         """Place chaque coque dans l'image, peint la livrée et rend l'objet."""

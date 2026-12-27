@@ -141,6 +141,7 @@ BASES = {
     "gecko": dict(kit=BUGGY, scale=0.76, swap={"mint": "yellow", "navy": "black"}),
     "thornback": dict(kit=BUGGY, scale=0.82, wheel="wheel_knobby", swap={"mint": "purple", "navy": "black"}),
     "pebble": dict(kit=BUGGY, scale=0.76, wheel="wheel_knobby", swap={"mint": "orange", "navy": "black"}),
+    "shark": dict(kit=BUGGY, scale=0.63, wheel="wheel_turbine", swap={"mint": "white", "navy": "black"}),
     "ridgeback": dict(kit=BUGGY, scale=0.8, wheel="wheel_rally", swap={"mint": "red", "navy": "black"}),
     "apex": city(6, "Car"),
     "gravel_king": city(7, "Car"),
