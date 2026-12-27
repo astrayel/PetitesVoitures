@@ -525,15 +525,16 @@ bool APVCar::IsLost()
 {
 	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
 	const double Now = GetWorld()->GetTimeSeconds();
-	const float Limit = Circuit->GetTrackLimit();
-	if (Progress.Offset <= Limit)
+	// Une piste à rebords n'a pas d'abords : à côté ou dessous, on n'y remonte pas, inutile d'attendre.
+	const bool bRimmed = Circuit->GetData().HalfWidth <= 0.f;
+	const float Limit = bRimmed ? FMath::Min(Circuit->GetTrackLimit(), 130.f) : Circuit->GetTrackLimit();
+	const double Below = Circuit->GetRoute().At(float(Progress.Total)).Z - GetActorLocation().Z;
+	if (Progress.Offset <= Limit && !(bRimmed && Below > 45.))
 	{
 		OnTrackAt = Now;
 		return false;
 	}
-	const bool bFallen = GetActorLocation().Z < Circuit->GetRoute().At(float(Progress.Total)).Z - 120.;
-	// Sorti d'une piste à rebords, on n'y remonte pas : inutile d'attendre.
-	return bFallen || Progress.Offset > FMath::Max(3.f * Limit, 700.f) || Now - OnTrackAt > (Limit <= 150.f ? 0.5 : 4.);
+	return Below > 120. || Progress.Offset > FMath::Max(3.f * Limit, 700.f) || Now - OnTrackAt > (bRimmed ? 0.5 : 4.);
 }
 
 void APVCar::Recover()

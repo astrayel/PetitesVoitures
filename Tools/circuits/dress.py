@@ -139,7 +139,7 @@ class Dresser:
         """Garnit les deux côtés du tour d'une rangée de scènes, sans répéter une scène avant d'avoir passé les autres. low : hauteur au plus à la corde d'un virage."""
         turn = np.einsum("ij,ij->i", np.roll(self.ahead, -20, 0) - np.roll(self.ahead, 20, 0), self.left)
         # Objets mobiles : assez pour en croiser partout, pas plus que la physique et le réseau n'en suivent sans peine.
-        rate = min(0.002, LOOSE / 2 / (len(self.path) * STEP))
+        rate = min(0.004, LOOSE / 2 / (len(self.path) * STEP))
         for side in (1, -1):
             loose = 0
             bag, at = [], self.pick.uniform(0, gap[1])
