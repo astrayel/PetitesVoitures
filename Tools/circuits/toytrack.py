@@ -138,7 +138,7 @@ def toys(c, low, high, seed, kinds, count=26, margin=170, outside=False):
             c.add(prop, (*at, 0), height, yaw=pick.randrange(360), mass=mass)
 
 
-TOYS = [("Toy_Castle", 60, 0), ("Teddy_Bear", 45, 0.7), ("Toy_Robot", 34, 0.6), ("Wooden_Block", 14, 0.2), ("Beach_Ball", 40, 0.2), ("Plastic_Dino", 26, 0.4), ("Toy_Crane", 70, 0),
+TOYS = [("Toy_Castle", 60, 0), ("Plastic_Dino", 45, 0.7), ("Toy_Robot", 34, 0.6), ("Wooden_Block", 14, 0.2), ("Beach_Ball", 40, 0.2), ("Plastic_Dino", 26, 0.4), ("Toy_Crane", 70, 0),
         ("Rubber_Duck", 16, 0.1), ("Skittle", 26, 0.4), ("Game_Dice", 15, 0.2), ("Toy_Ball", 22, 0.15), ("Tin_Bus", 18, 0.5),
         ("Craft_Horse", 0, 0), ("Craft_Train_01", 0, 0.4), ("Craft_DollHouse", 0, 2), ("Craft_Plane_Toy_02", 0, 0.2), ("Craft_SmallShip", 0, 0.3), ("Craft_Duck_Toy", 0, 0.3), ("Play_KidsGame21", 0, 0), ("Play_Toy11", 0, 0.8), ("Play_Toy27", 0, 4), ("Play_KidsGame22Cube", 0, 0),
         ("Play_Toy09", 0, 0.5), ("Play_Toy06", 0, 0), ("Play_Toy19", 0, 0.3), ("Play_Toy22", 0, 0.4), ("Play_KidsGame23", 0, 0)]
@@ -184,7 +184,7 @@ def attic():
             c.add("Box", (x, y + side * slope / 2, 40 + rise / 2 - 24), (14, long, 16), "Oak", roll=-side * angle)
     for x in np.arange(x0 + 180, x1, 480):
         c.box(x - 8, y0 + 60, x + 8, y1 - 60, 300, 318, "Oak")
-    old = [("Suitcase", 38, 3), ("Trunk", 45, 0), ("Cardboard_Box", 42, 1), ("Old_Tv", 48, 6), ("Rocking_Chair", 100, 0), ("Lantern", 34, 0.8), ("Teddy_Bear", 40, 0.6), ("Globe", 42, 1), ("Spinning_Wheel", 100, 0),
+    old = [("Suitcase", 38, 3), ("Trunk", 45, 0), ("Cardboard_Box", 42, 1), ("Old_Tv", 48, 6), ("Rocking_Chair", 100, 0), ("Lantern", 34, 0.8), ("Plastic_Dino", 40, 0.6), ("Globe", 42, 1), ("Spinning_Wheel", 100, 0),
            ("Cardboard_Box", 34, 0.8), ("Mannequin", 170, 0), ("Doll_House", 90, 0), ("Cassette", 14, 0.5), ("Treasure", 50, 0)]
     toys(c, low, high, 8, old, 30, margin=150)
     for x in np.linspace(x0 + 250, x1 - 250, 3):

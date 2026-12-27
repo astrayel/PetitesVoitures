@@ -117,15 +117,15 @@ RAMPART = {"long": 160, "side": "Plastic_Blue", "roof": "Plastic_Red", "post": N
 LEDGE = {"wide": 84, "depth": 520, "gap": (15, 130)}
 
 TOYROOM = LEDGE | {
-    "litter": "Litter_3 Litter_4 Craft_PlasticSquares",
+    "litter": "Litter_4",
     "scenes": [SKITTLES, CUBES, BOOKS, stack("Tin_Can", (15, 14), 0.1), lot(("Toy_Robot", 40, 40, 0.5), ("Plastic_Dino", 50, 40, 0.4), ("Toy_Robot", 40, 34, 0.5)), lot(("Craft_Train_01", 45, 0, 0.4), ("Craft_Train_01", 45, 0, 0.4), ("Craft_Train_01", 45, 0, 0.4)),
-               lot(("Teddy_Bear", 60, 60, 0.6), ("Teddy_Bear", 45, 42, 0.5), ("Toy_Ball", 30, 0, 0.15)), lot(("Dominoes", 34, 50, 0.4), ("Game_Dice", 26, 22, 0.2), ("Game_Dice", 30, 22, 0.2)), lot(("Rubber_Duck", 30, 24, 0.1), ("Rubber_Duck", 30, 24, 0.1), ("Rubber_Duck", 30, 24, 0.1)),
+               lot(("Plastic_Dino", 60, 60, 0.6), ("Plastic_Dino", 45, 42, 0.5), ("Toy_Ball", 30, 0, 0.15)), lot(("Dominoes", 34, 50, 0.4), ("Game_Dice", 26, 22, 0.2), ("Game_Dice", 30, 22, 0.2)), lot(("Rubber_Duck", 30, 24, 0.1), ("Rubber_Duck", 30, 24, 0.1), ("Rubber_Duck", 30, 24, 0.1)),
                lot(("Car_Taxi", 60, 28, 0), ("Car_Van", 60, 34, 0), ("Tin_Bus", 60, 30, 0.6)), *each("Play_Toy15 Play_Toy14 Play_Toy27 Craft_DollHouse Play_KidsGame09Table Wagon"), *each("Play_Toy09 Play_Toy19 Play_Toy23 Craft_Horse Play_KidsGame24 Beach_Ball", 0.4, 42)],
     "marks": each("Play_KidsGame21 Play_KidsGame13 Play_KidsGame02 Play_KidsGame14 Play_KidsGame19 Play_KidsGame38 Craft_ChildsDrawer Craft_Horse") + [("Toy_Castle", 120, 0), ("Rubber_Duck", 120, 0), ("Windmill", 130, 0), ("Toy_Crane", 140, 0), ("Locomotive", 80, 0), ("Doll_House", 130, 0), ("Kiddie_Ride", 120, 0)],
     "covers": [TUNNEL, RAMPART],
 }
 LUMBER = TOYROOM | {
-    "scenes": [BOXES, SKITTLES, BOOKS, stack("Suitcase", (130, 34), 2, 2), lot(("Trunk", 130, 0, 0), ("Lantern", 40, 45, 0.6), ("Globe", 50, 50, 0.8)), lot(("Old_Tv", 60, 60, 4), ("Boombox", 70, 45, 1.5)), lot(("Cardboard_Box", 60, 0, 0.5), ("Junk_Cardboard3", 55, 0, 0.3), ("Teddy_Bear", 50, 50, 0.5)),
+    "scenes": [BOXES, SKITTLES, BOOKS, stack("Suitcase", (130, 34), 2, 2), lot(("Trunk", 130, 0, 0), ("Lantern", 40, 45, 0.6), ("Globe", 50, 50, 0.8)), lot(("Old_Tv", 60, 60, 4), ("Boombox", 70, 45, 1.5)), lot(("Cardboard_Box", 60, 0, 0.5), ("Junk_Cardboard3", 55, 0, 0.3), ("Plastic_Dino", 50, 50, 0.5)),
                lot(("Junk_Bottle1", 14, 0, 0.2), ("Junk_Bottle3", 14, 0, 0.2), ("Wine_Bottles", 70, 0, 0.8), ("Junk_Bottle2", 14, 0, 0.2)), *each("Rocking_Chair Trunk Side_Table Drawer_Cabinet Crate_Wood Wine_Barrel Spinning_Wheel Night_Table"), *each("Bird_Cage Typewriter Antique_Vase Suitcase".replace("Typewriter ", ""), 1)],
     "marks": each("Grandfather_Clock Gothic_Cabinet Wardrobe Dresser Bookcase Sofa_Old Old_Bed Armchair Chinese_Screen Music_DrumKit03 Bathtub Knight Mannequin".replace("Knight Mannequin", "Barrel_Stove")) + [("Mannequin", 170, 0), ("Craft_Horse", 0, 0)],
 }
@@ -171,7 +171,7 @@ ROOF = {
 }
 
 MUSEUM = {
-    "litter": "Litter_3 Mall_Carpet",
+    "litter": "Litter_3 Mall_Carpet", "apart": 1000,
     "scenes": [line("Rope_Post", 5, 90, 0, 1), BOXES, line("Queue_Barrier", 3, 118, 0, 1.5), lot(("Bust", 40, 0, 1.5), ("Bust", 40, 0, 1.5)), stack("Crate_Wood_2", (56, 46), 1.5, 2), lot(("Wet_Floor", 40, 0, 0.5), ("Big_Cleaner", 30, 0, 0.5)), lot(("Info_Desk_1", 215, 0, 0), ("Office_Chair1", 80, 0, 2)),
                *each("Museum_Bench Museum_BlackBox01 Museum_BlackBox02 Museum_Stand_square Museum_Stand03 Museum_Stand_front Waiting_Chairs Mall_Flowerpot_05 Green_Pot5 Ray_Statue Lion_Head Museum_StairDetail08 Potted_Plant"), *each("Antique_Vase Brass_Vase Clay_Pot Globe", 1.2, 70)],
     "marks": each("Museum_PillarStand01 Museum_Column01 Gothic_Statue Obelisk_2 Museum_Hebe Museum_Philosopher Chinese_Cabinet Info_Desk_2 Whale_Statue Green_Tree4 Gothic_Cabinet") + [("Museum_Banner01", 260, 0), ("Horse_Head", 170, 0), ("Astronaut", 200, 0), ("Moon_Rock", 90, 0), ("Totem", 280, 0), ("Mammoth", 260, 0)],
@@ -180,6 +180,7 @@ MUSEUM = {
     "hurdles": [stack("Crate_Wood_2", (56, 46), 1, 2), line("Rope_Post", 3, 70, 0, 0.8), BOXES],
 }
 READING = {
+    "apart": 1000,
     "scenes": [stack("Cardboard_Box", (52, 34), 0.8), line("Rope_Post", 4, 90, 0, 1), lot(("Library_Chair", 80, 110, 2), ("Side_Table", 60, 0, 1.5), ("Globe", 60, 60, 0.8)), lot(("Craft_CardboardBox_01", 55, 0, 0.6), ("Craft_CardboardBox_02", 45, 0, 0.6)), *each("Green_Pot5 Waiting_Chairs Trolley_Cart Lab_CopierMFP Potted_Plant Drinks_Fountain Office_Table1"), *each("Office_Stool1 Lab_PaperBox Globe", 1.2, 45)],
     "marks": each("Info_Desk_2 Grandfather_Clock Green_Tree4 Ticket_Machine Museum_Philosopher") + [("Globe", 190, 0)],
     "covers": [{"long": 700, "side": "Books_Old", "roof": "Oak", "post": None, "glow": "Glow_Warm", "crown": [("Globe", 0, 0.3, 110, 0), ("Museum_Philosopher", 0, -0.5, 0, 0)]}, {"long": 600, "side": "Books_New", "roof": "Walnut", "post": None, "glow": "Glow_White", "crown": [("Green_Pot10", 0, 0, 0, 0)]}],

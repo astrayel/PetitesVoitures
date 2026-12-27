@@ -50,7 +50,7 @@ def toys(put, shelf, pick):
         shelf("Store_WoodenShelvings2", u, DEEP - 45, TOYS)
     put("Craft_Horse", -150, 90, 20)
     put("Craft_DollHouse", 140, 90, -15)
-    put("Teddy_Bear", 40, 110, 10, 60)
+    put("Plastic_Dino", 40, 110, 10, 60)
     put("Craft_ChildsDrawer", 190, 190)
 
 
@@ -189,7 +189,7 @@ def christmas():
     for x in range(400, W, 420):
         for y in (703, D - 703):
             c.add("Sphere", (x, y, UP - 70), 0 or (34, 34, 34), ("Plastic_Red", "Brass", "Plastic_Green")[x // 420 % 3], solid=False)
-    scatter(c, pick, (300, 120, 6700, 3480), [("Gift_Box", 32, 0.4), ("Gift_Box", 44, 0.7), ("Teddy_Bear", 48, 0.7), ("Fir", 160, 0), ("Toy_Robot", 40, 0.6), ("Wet_Floor", 62, 0.8)], 46, 110)
+    scatter(c, pick, (300, 120, 6700, 3480), [("Gift_Box", 32, 0.4), ("Gift_Box", 44, 0.7), ("Plastic_Dino", 48, 0.7), ("Fir", 160, 0), ("Toy_Robot", 40, 0.6), ("Wet_Floor", 62, 0.8)], 46, 110)
     c.dress(themes.MALL, 69)
     c.save("mall_christmas")
 

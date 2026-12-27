@@ -139,7 +139,7 @@ def gardens():
 
 def yard_sale():
     c, pick = district("Le vide-grenier", 3, sun=(-50, 60), sun_lux=75000)
-    stock = [("Suitcase", 40, 2), ("Old_Tv", 45, 5), ("Vase", 40, 1), ("Boombox", 28, 1), ("Teddy_Bear", 40, 0.6), ("Globe", 40, 1), ("Cassette", 14, 0.4), ("Camera", 14, 0.4), ("Lantern", 34, 0.8), ("Tin_Bus", 16, 0.4), ("Bird_Cage", 50, 0.8), ("Book_Set", 24, 1)]
+    stock = [("Suitcase", 40, 2), ("Old_Tv", 45, 5), ("Vase", 40, 1), ("Boombox", 28, 1), ("Plastic_Dino", 40, 0.6), ("Globe", 40, 1), ("Cassette", 14, 0.4), ("Camera", 14, 0.4), ("Lantern", 34, 0.8), ("Tin_Bus", 16, 0.4), ("Bird_Cage", 50, 0.8), ("Book_Set", 24, 1)]
     for i in range(14):
         for y, side in ((-170, 1), (170, -1)):
             x = 500 + i * 390

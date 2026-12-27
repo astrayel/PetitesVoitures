@@ -211,7 +211,7 @@ class Dresser:
         for u in np.linspace(-0.5, 0.5, 2 + 2 * round(long / 900)) if kind.get("glow") else ():
             self.c.add("Box", (*(at + along * u * (long + 6)), top - 26), (8, 2 * half, 22), kind["glow"], yaw=yaw, solid=False)
         if kind.get("lamp") or side_material:
-            self.c.lamp(*at, top - 45, 9000, 3400, 900, kind.get("lamp"))
+            self.c.lamp(*at, top - 45, 2200 if self.c.data["nightGlow"] else 9000, 3400, 900, kind.get("lamp"))
         self.ground.take(tuple(at), long / 2, half + thick, math.radians(yaw), base - 5, top + 150)
         return True
 
@@ -224,7 +224,7 @@ class Dresser:
             i = next_or_none(course, done)
         self.count["passages"] = n
 
-    def hurdles(self, entries, apart=1700.0):
+    def hurdles(self, entries, apart):
         """Tas légers posés sur la chaussée, d'un côté puis de l'autre : à contourner, ou à renverser."""
         side, course, n = 1, self.straights(500, apart, 2400), 0
         i = next(course, None)
@@ -263,7 +263,7 @@ def size_z(c, name):
 def build(c, theme, seed=1):
     d = Dresser(c, theme, seed)
     d.covers(theme["covers"]) if theme.get("covers") else None
-    d.hurdles(theme["hurdles"]) if theme.get("hurdles") else None
+    d.hurdles(theme["hurdles"], theme.get("apart", 1700)) if theme.get("hurdles") else None
     d.row(theme["marks"], "repères", d.wide + 260, d.wide + theme.get("depth", 1100), (250, 900), low=260)
     d.row(theme["scenes"], "scènes", d.wide + EDGE + 6, d.wide + 620, theme.get("gap", (30, 260)), low=190)
     d.litter(theme["litter"].split()) if theme.get("litter") else None
