@@ -166,7 +166,7 @@ def bedroom():
 
 def attic():
     c = Circuit("Le grenier", laps=3, sun=(-22, 80), sun_lux=9000, max_offset=120, fog=0.03)
-    low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 420, -40), ("t", -180, 170, -20), ("s", 420, -20), ("o", 58, -98), ("s", 260), ("t", 90, 220), ("s", None),
+    low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 800, -40), ("t", -180, 170, -20), ("s", 800, -20), ("o", 58, -98), ("s", 260), ("t", 90, 220), ("s", None),
                           ("t", 90, 220), ("s", 860), ("t", 90, 220), ("s", 200), *finger(900), ("s", 200), *finger(600), ("s", 200), ("t", 90, 220)], colors=("Plastic_Red",), rim="Plastic_Yellow", posts="Planks")
     x0, y0, x1, y1 = low[0] - 240, low[1] - 240, high[0] + 240, high[1] + 240
     c.floor(x0, y0, x1, y1, "Planks", 6)
