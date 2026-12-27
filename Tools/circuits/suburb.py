@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import SIZES, Circuit, rounded
 
 FACADES = [("House_Front", "Render_Cream", "Roof_Tiles"), ("House_Brick", "Brick_Red", "Roof_Slate"), ("House_Front", "Render_Green", "Roof_Slate"), ("House_Front", "Render_Ochre", "Roof_Tiles"), ("House_Brick", "Brick_Brown", "Roof_Tiles")]
@@ -68,6 +69,7 @@ def finish(c, name):
                 blocking.add((mesh_name, x, y))
     c.data["pieces"] = [p for p in c.data["pieces"] if (p["mesh"], p["at"]["x"], p["at"]["y"]) not in blocking]
     print(f"   {len(blocking)} voitures garées retirées de la chaussée")
+    c.dress(themes.STREET, len(name))
     c.save(name)
 
 

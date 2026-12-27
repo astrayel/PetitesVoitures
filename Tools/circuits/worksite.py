@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import Circuit, rounded
 from suburb import scatter
 
@@ -84,6 +85,7 @@ def dirt():
     for name, x, y, yaw in (("ExcavatorTracks", 2450, 2700, 100), ("EuropeanDumpTruck_Loaded", 5200, 2350, 10), ("WheelLoader", 1300, 2700, -60), ("MotorGrader", 2600, 1180, 5), ("SteamRoller", 1300, 1250, 0), ("Rubble01", 3600, 2500, 30), ("AmericanDumpTruck", 4700, 3330, 0)):
         c.add(f"Site_{name}", (x, y, height(ground, x, y) - 4), yaw=yaw)
     scatter(c, pick, (300, 300, 6300, 4000), LOOSE, 40, 130)
+    c.dress(themes.SITE, 31)
     c.save("site_dirt")
 
 
@@ -120,6 +122,7 @@ def building(name, ident, night):
         for x, y, z in ((900, 330, 0), (2300, 1700, 300), (3700, 2600, 300), (5300, 2300, 0), (4200, 3900, 0), (1500, 3300, 0), (3150, 3150, 0)):
             c.add("Flood_Lights", (x, y, z), 190, yaw=pick.randrange(360))
             c.lamp(x, y, z + 185, 14000, 4800, 1500)
+    c.dress(themes.SITE, 41 + night)
     c.save(ident)
 
 
@@ -142,6 +145,7 @@ def pipes():
     c.add("Site_AsphaltPaver", (5350, 4080, 0), yaw=175)
     c.add("Compressor", (1100, 1200, 0), 120, yaw=80)
     scatter(c, pick, (300, 300, 6300, 4000), LOOSE, 36, 140)
+    c.dress(themes.SITE, 51)
     c.save("site_pipes")
 
 
