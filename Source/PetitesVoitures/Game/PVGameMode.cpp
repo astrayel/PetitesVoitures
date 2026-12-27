@@ -24,6 +24,8 @@ namespace
 	constexpr double StartDelay = 8.;
 	/** Immobilité d'un bot en course avant sa remise en piste : le temps de deux marches arrière. */
 	constexpr double BotPatience = 4.;
+	/** Arrêté dans un looping, on n'en repart pas, et on le bouche. */
+	constexpr double LoopPatience = 1.;
 }
 
 APVGameMode::APVGameMode()
@@ -184,8 +186,9 @@ void APVGameMode::Tick(float DeltaTime)
 			Racer->Travelled = float(Progress.Total);
 			Racer->CompleteLaps(Progress.Laps(Route), *Race);
 		}
+		const double Patience = bArena ? StartDelay : Route.IsSteep(float(Progress.Total), 150.f) ? LoopPatience : BotPatience;
 		// Un humain bloqué se remet en piste lui-même ; un bot, non.
-		if (!bArena && It->IsLost() || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && FMath::Min(It->GetStuckTime(), Elapsed) > (bArena ? StartDelay : BotPatience))
+		if (!bArena && It->IsLost() || It->GetController<APVBot>() && Racer->FinishTime <= 0.f && FMath::Min(It->GetStuckTime(), Elapsed) > Patience)
 		{
 			It->Recover();
 		}

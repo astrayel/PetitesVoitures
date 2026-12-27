@@ -16,6 +16,8 @@ struct FPVRoute
 	float Locate(const FVector& Location, float Hint, float Window) const;
 	/** Recule jusqu'à un endroit à plat d'où reprendre avec assez d'élan pour la pente qui suit. */
 	float Restart(float Distance) const;
+	/** Looping ou rampe de saut, à Margin cm près. */
+	bool IsSteep(float Distance, float Margin = 0.f) const;
 	/** Écart signé le plus court de From à To le long de la boucle. */
 	float Delta(float From, float To) const;
 
