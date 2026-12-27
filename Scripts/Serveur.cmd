@@ -5,4 +5,4 @@ setlocal
 set "COURSE=%*"
 if not defined COURSE set "COURSE=?Bots=4"
 echo Serveur en marche. Fermer cette fenetre ou appuyer sur Entree pour l'arreter.
-powershell -NoProfile -Command "$s = Start-Process '%~dp0PetitesVoitures\Binaries\Win64\PetitesVoitures-Win64-Shipping.exe' '-PVServer','-PVCircuit=%COURSE%','-nullrhi','-nosound','-unattended' -PassThru; try { Read-Host | Out-Null } finally { Stop-Process $s }"
+powershell -NoProfile -Command "$s = Start-Process '%~dp0PetitesVoitures\Binaries\Win64\PetitesVoitures-Win64-Shipping.exe' '-PVServer','-PVCircuit=%COURSE%','-nullrhi','-DisablePlugins=FSR','-nosound','-unattended' -PassThru; try { Read-Host | Out-Null } finally { Stop-Process $s }"
