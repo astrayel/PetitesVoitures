@@ -2,7 +2,7 @@
 from kit import Circuit
 
 W, D, H = 2200, 1600, 260
-c = Circuit("L'appartement", laps=5, sun=(-28, 62), sun_lux=9000, max_offset=260)
+c = Circuit("L'appartement", laps=5, sun=(-28, 62), sun_lux=9000, max_offset=260, half=55)
 
 # Ligne de départ dans le séjour, plein est ; retour par les chambres.
 c.route((300, 325, 4), (450, 325, 4), (610, 325, 4), (770, 325, 4), (930, 320, 4), (1060, 280, 4), (1200, 230, 4), (1420, 330, 4), (1600, 300, 4), (1820, 200, 4),
@@ -10,7 +10,7 @@ c.route((300, 325, 4), (450, 325, 4), (610, 325, 4), (770, 325, 4), (930, 320, 4
         (1190, 1300, 4), (1000, 1300, 4), (780, 1200, 4), (640, 1420, 4), (320, 1440, 4), (170, 1220, 4), (250, 900, 4),
         (170, 690, 4), (180, 430, 4), (225, 345, 4))
 
-c.relief("Play_Rubber", "Plywood", high=50, width=80, seed=3)
+c.relief("Play_Rubber", "Plywood", high=50, seed=3)
 
 # --- Gros œuvre
 c.floor(0, 0, 1000, 900, "Oak_Floor")

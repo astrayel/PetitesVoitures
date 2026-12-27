@@ -7,7 +7,7 @@ TConstArrayView<FPVHandling> FPVHandling::All()
 	// vitesse, mais adoucit ce qu'il trouvait brutal : couple, freinage et lacet à basse vitesse ; la première version reste là pour comparer.
 	static const FPVHandling Handlings[] = {
 		// nom                          pesanteur  pointe  moteur  frein  adhérence  lacet  volant  inertie  rebond  air
-		{ TEXT("Classique 99"),           1.15f,   0.82f,  0.66f,  1.3f,  1.24f,     0.97f, 0.7f,   1.9f,    0.f,    3.f },
+		{ TEXT("Classique 99"),           1.15f,   0.82f,  0.62f,  1.05f, 1.2f,      0.97f, 0.7f,   1.9f,    0.f,    3.f },
 		{ TEXT("Classique 99, origine"),  1.12f,   0.72f,  0.70f,  1.45f, 1.15f,     1.10f, 0.65f,  1.8f,    0.f,    3.f } };
 	return Handlings;
 }

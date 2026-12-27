@@ -68,7 +68,9 @@ namespace
 				const FVector Over = Above + Lateral * Reach;
 				Here.Reach[Side] = float(Reach);
 				Here.Edge[Side] = Over;
-				if (bShared || Reach < 40. || FMath::Abs(Here.Ahead.Z) > 0.5 || !Hit(World, Over, Over - FVector(0., 0., 60.), Ground) || Ground.ImpactNormal.Z < 0.7)
+				if (bShared || Reach < 40. || FMath::Abs(Here.Ahead.Z) > 0.5 || !Hit(World, Over, Over - FVector(0., 0., 60.), Ground) || Ground.ImpactNormal.Z < 0.7
+					// Le capot d'une voiture garée, le pied d'un remblai : hors de la chaussée.
+					|| FMath::Abs(Over.Z - 14. - Ground.ImpactPoint.Z) > 25.)
 				{
 					continue;
 				}
