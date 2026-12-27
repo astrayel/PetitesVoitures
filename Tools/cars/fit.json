@@ -21,15 +21,14 @@
 		"lock": 18
 	},
 	"baja_kid": {
-		"votes": [
-			402,
-			411
-		],
-		"length": 40.5,
-		"wheelRadius": 4.23,
-		"halfWheelBase": 12.13,
-		"halfTrack": 7.85,
-		"wheelWidth": 3.16
+		"length": 39.8,
+		"wheelRadius": 4.64,
+		"halfWheelBase": 13.2,
+		"halfTrack": 10.8,
+		"wheelWidth": 3.52,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"bigfang": {
 		"votes": [
@@ -180,15 +179,14 @@
 		"wheelWidth": 5.14
 	},
 	"gecko": {
-		"votes": [
-			282,
-			269
-		],
-		"length": 35.8,
-		"wheelRadius": 5.01,
-		"halfWheelBase": 12.32,
-		"halfTrack": 9.99,
-		"wheelWidth": 3.89
+		"length": 33.7,
+		"wheelRadius": 4.41,
+		"halfWheelBase": 12.54,
+		"halfTrack": 10.26,
+		"wheelWidth": 3.34,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"gravel_king": {
 		"length": 42.4,
@@ -315,15 +313,14 @@
 		"lock": 18
 	},
 	"pebble": {
-		"votes": [
-			359,
-			492
-		],
-		"length": 34.5,
-		"wheelRadius": 5.96,
-		"halfWheelBase": 10.67,
-		"halfTrack": 10.67,
-		"wheelWidth": 4.47
+		"length": 33.9,
+		"wheelRadius": 4.41,
+		"halfWheelBase": 12.54,
+		"halfTrack": 10.26,
+		"wheelWidth": 3.34,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"pinecone": {
 		"votes": [
@@ -347,15 +344,14 @@
 		"lock": 18
 	},
 	"ridgeback": {
-		"votes": [
-			317,
-			515
-		],
-		"length": 42.1,
-		"wheelRadius": 3.97,
-		"halfWheelBase": 12.13,
-		"halfTrack": 6.77,
-		"wheelWidth": 3.15
+		"length": 40.7,
+		"wheelRadius": 4.64,
+		"halfWheelBase": 13.2,
+		"halfTrack": 10.8,
+		"wheelWidth": 3.52,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"roadster": {
 		"votes": [
@@ -380,15 +376,14 @@
 		"wheelWidth": 3.26
 	},
 	"sand_wasp": {
-		"votes": [
-			321,
-			494
-		],
-		"length": 38.0,
-		"wheelRadius": 4.85,
-		"halfWheelBase": 12.11,
-		"halfTrack": 8.68,
-		"wheelWidth": 3.89
+		"length": 39.5,
+		"wheelRadius": 4.64,
+		"halfWheelBase": 13.2,
+		"halfTrack": 10.8,
+		"wheelWidth": 3.52,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"saucer": {
 		"votes": [
@@ -413,15 +408,14 @@
 		"wheelWidth": 4.3
 	},
 	"scorpio": {
-		"votes": [
-			980,
-			2435
-		],
-		"length": 37.4,
-		"wheelRadius": 4.58,
-		"halfWheelBase": 13.3,
-		"halfTrack": 9.1,
-		"wheelWidth": 4.45
+		"length": 37.6,
+		"wheelRadius": 4.64,
+		"halfWheelBase": 13.2,
+		"halfTrack": 10.8,
+		"wheelWidth": 3.52,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"shark": {
 		"votes": [
@@ -501,15 +495,14 @@
 		"wheelWidth": 3.4
 	},
 	"thornback": {
-		"votes": [
-			701,
-			634
-		],
-		"length": 39.4,
-		"wheelRadius": 3.57,
-		"halfWheelBase": 11.15,
-		"halfTrack": 8.52,
-		"wheelWidth": 3.35
+		"length": 43.8,
+		"wheelRadius": 4.76,
+		"halfWheelBase": 13.53,
+		"halfTrack": 11.07,
+		"wheelWidth": 3.61,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"touring_s": {
 		"votes": [

@@ -14,6 +14,7 @@ from mathutils import Matrix
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "assets")]
+import bodies
 import cars
 import prepare
 import shells
@@ -69,8 +70,8 @@ FINISH = {"Alu": "alloy", "Alu_Dark": "gunmetal", "Alu_Gold": "gold", "Battery":
           "Paint_Navy": "navy", "Plastic": "black", "Rim": "rim", "Rubber": "rubber", "Spring": "mint", "Steel": "alloy"}
 
 
-def piece(kit, part):
-    """Pièce d'un modèle démontable, au niveau de détail le plus fin, à ses matières."""
+def piece(kit, part, swap={}):
+    """Pièce d'un modèle démontable, au niveau de détail le plus fin, à ses matières ; swap : matière -> celle qui la remplace."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=str(prepare.SOURCES / kit / f"{part}.fbx"))
     fresh = [item for item in bpy.data.objects if item not in before]
@@ -79,7 +80,8 @@ def piece(kit, part):
     bones = [max(((g.weight, groups[g.group]) for g in v.groups), default=(0, "root"))[1] for v in item.data.vertices]
     item.modifiers.clear()
     prepare.fuse([item])
-    relabel(item, [FINISH[m.name.split(".")[0].removeprefix("M_Buggy_")] for m in item.data.materials])
+    trims = [FINISH[m.name.split(".")[0].removeprefix("M_Buggy_")] for m in item.data.materials]
+    relabel(item, [swap.get(trim, trim) for trim in trims])
     for other in fresh:
         if other != item:
             bpy.data.objects.remove(other)
@@ -87,12 +89,16 @@ def piece(kit, part):
 
 
 def assemble(ident, base):
-    """Modèle démontable : châssis, amortisseurs, coque et aileron réunis. Une seconde couche d'UV dit de combien chaque point suit sa roue (u) et laquelle (v) : M_Car y plie les bras."""
+    """Modèle démontable : châssis, amortisseurs et carrosserie réunis, celle du modèle ou celle de bodies.py. Une seconde couche d'UV dit de combien chaque point suit sa roue (u) et laquelle (v) : M_Car y plie les bras."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     kit, scale = base["kit"], base["scale"]
-    items = []
-    for part, place in kit["parts"].items():
-        item, bones = piece(kit["folder"], part)
+    own = {} if ident in vars(bodies) else kit["body"]
+    items = bodies.build(ident) if not own else []
+    for item in items:
+        item.data.uv_layers.new(name="Suivi").uv.foreach_set("vector", [0.0, 1.0] * len(item.data.loops))
+        item.data.uv_layers.active_index = 0
+    for part, place in {**kit["parts"], **own}.items():
+        item, bones = piece(kit["folder"], part, base.get("swap", {}))
         item.data.transform(Matrix.Translation([value / 100 for value in place]))
         follow = item.data.uv_layers.new(name="Suivi")
         for loop in item.data.loops:
@@ -112,9 +118,10 @@ def assemble(ident, base):
     kinds = [m.name.split(".")[0] for m in body.data.materials]
     order = relabel(body, kinds)
     body.data.transform(Matrix.Scale(scale, 4) @ Matrix.Translation((0, 0, -kit["wheelRadius"] / 100)))
-    prepare.export(body, ident, "ready_cars", keep=order)
-    wheel, _ = piece(kit["folder"], kit["wheel"])
-    prepare.export(wheel, kit["wheelName"], "ready_cars", keep=[m.name for m in wheel.data.materials])
+    prepare.export(body, ident, "ready_cars", keep=[key for key in order if key != "skin"])
+    if own:
+        wheel, _ = piece(kit["folder"], kit["wheel"])
+        prepare.export(wheel, kit["wheelName"], "ready_cars", keep=[m.name for m in wheel.data.materials])
     xs = [v.co.x for v in body.data.vertices]
     fit = {"length": round((max(xs) - min(xs)) * 100, 1), **{key: round(kit[key] * scale, 2) for key in ("wheelRadius", "halfWheelBase", "halfTrack", "wheelWidth")}, **kit["clearance"]}
     print("PRET", ident, fit, flush=True)
