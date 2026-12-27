@@ -31,15 +31,14 @@
 		"lock": 25
 	},
 	"bigfang": {
-		"votes": [
-			782,
-			668
-		],
-		"length": 37.4,
-		"wheelRadius": 6.01,
-		"halfWheelBase": 10.65,
-		"halfTrack": 9.3,
-		"wheelWidth": 4.78
+		"length": 50.5,
+		"wheelRadius": 5.9,
+		"halfWheelBase": 11.22,
+		"halfTrack": 10.2,
+		"wheelWidth": 4.8,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"boulevard": {
 		"votes": [
@@ -71,15 +70,14 @@
 		"wheelWidth": 6.29
 	},
 	"cheese": {
-		"votes": [
-			760,
-			1079
-		],
-		"length": 38.5,
-		"wheelRadius": 3.7,
-		"halfWheelBase": 10.68,
-		"halfTrack": 7.27,
-		"wheelWidth": 3.7
+		"length": 33.8,
+		"wheelRadius": 4.06,
+		"halfWheelBase": 11.55,
+		"halfTrack": 9.45,
+		"wheelWidth": 3.08,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"clubman": {
 		"votes": [
@@ -126,15 +124,14 @@
 		"wheelWidth": 3.57
 	},
 	"duck_tub": {
-		"votes": [
-			233,
-			593
-		],
-		"length": 36.6,
-		"wheelRadius": 4.46,
-		"halfWheelBase": 9.29,
-		"halfTrack": 8.24,
-		"wheelWidth": 2.98
+		"length": 35.6,
+		"wheelRadius": 4.06,
+		"halfWheelBase": 11.55,
+		"halfTrack": 9.45,
+		"wheelWidth": 3.08,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"dune_hopper": {
 		"length": 40.1,
@@ -199,15 +196,14 @@
 		"lock": 18
 	},
 	"grid_one": {
-		"votes": [
-			878,
-			1139
-		],
-		"length": 39.0,
-		"wheelRadius": 4.54,
-		"halfWheelBase": 10.66,
-		"halfTrack": 10.45,
-		"wheelWidth": 4.8
+		"length": 43.2,
+		"wheelRadius": 4.52,
+		"halfWheelBase": 12.87,
+		"halfTrack": 10.53,
+		"wheelWidth": 3.43,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"group_b": {
 		"votes": [
@@ -365,15 +361,14 @@
 		"wheelWidth": 3.03
 	},
 	"rocket": {
-		"votes": [
-			1052,
-			1021
-		],
-		"length": 36.8,
-		"wheelRadius": 4.79,
-		"halfWheelBase": 10.86,
-		"halfTrack": 7.96,
-		"wheelWidth": 3.26
+		"length": 41.7,
+		"wheelRadius": 3.71,
+		"halfWheelBase": 10.56,
+		"halfTrack": 8.64,
+		"wheelWidth": 2.82,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"sand_wasp": {
 		"length": 39.5,
@@ -386,15 +381,14 @@
 		"lock": 25
 	},
 	"saucer": {
-		"votes": [
-			250,
-			260
-		],
-		"length": 31.9,
-		"wheelRadius": 3.06,
-		"halfWheelBase": 8.83,
-		"halfTrack": 7.41,
-		"wheelWidth": 2.39
+		"length": 30.5,
+		"wheelRadius": 3.94,
+		"halfWheelBase": 11.22,
+		"halfTrack": 9.18,
+		"wheelWidth": 2.99,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"schoolbus": {
 		"votes": [
@@ -428,15 +422,14 @@
 		"lock": 25
 	},
 	"sneaker_gt": {
-		"votes": [
-			425,
-			307
-		],
-		"length": 39.6,
-		"wheelRadius": 3.58,
-		"halfWheelBase": 9.46,
-		"halfTrack": 7.43,
-		"wheelWidth": 2.49
+		"length": 34.3,
+		"wheelRadius": 4.18,
+		"halfWheelBase": 11.88,
+		"halfTrack": 9.72,
+		"wheelWidth": 3.17,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"snowdrift": {
 		"votes": [
@@ -461,15 +454,14 @@
 		"wheelWidth": 3.31
 	},
 	"sub_marine": {
-		"votes": [
-			456,
-			528
-		],
-		"length": 36.3,
-		"wheelRadius": 4.26,
-		"halfWheelBase": 9.1,
-		"halfTrack": 8.46,
-		"wheelWidth": 3.02
+		"length": 37.6,
+		"wheelRadius": 3.94,
+		"halfWheelBase": 11.22,
+		"halfTrack": 9.18,
+		"wheelWidth": 2.99,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"tarmac_fox": {
 		"votes": [
@@ -483,15 +475,14 @@
 		"wheelWidth": 2.99
 	},
 	"teapot": {
-		"votes": [
-			243,
-			244
-		],
-		"length": 36.1,
-		"wheelRadius": 4.1,
-		"halfWheelBase": 7.88,
-		"halfTrack": 8.13,
-		"wheelWidth": 3.4
+		"length": 34.6,
+		"wheelRadius": 4.18,
+		"halfWheelBase": 11.88,
+		"halfTrack": 9.72,
+		"wheelWidth": 3.17,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"thornback": {
 		"length": 43.8,

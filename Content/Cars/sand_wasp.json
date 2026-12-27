@@ -6,7 +6,7 @@
 	"suspensionShown": 0.76,
 	"steerShown": 25,
 	"arms": true,
-	"wheel": "wheel_turbine",
+	"wheel": "wheel_rally",
 	"wheelWidth": 3.52,
 	"paint": {
 		"r": 242,

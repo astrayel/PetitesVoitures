@@ -123,7 +123,7 @@ def assemble(ident, base):
         wheel, _ = piece(kit["folder"], kit["wheel"])
         prepare.export(wheel, kit["wheelName"], "ready_cars", keep=[m.name for m in wheel.data.materials])
     xs = [v.co.x for v in body.data.vertices]
-    fit = {"length": round((max(xs) - min(xs)) * 100, 1), **{key: round(kit[key] * scale, 2) for key in ("wheelRadius", "halfWheelBase", "halfTrack", "wheelWidth")}, **kit["clearance"]}
+    fit = {"length": round((max(xs) - min(xs)) * 100, 1), **{key: base.get(key) or round(kit[key] * scale, 2) for key in ("wheelRadius", "halfWheelBase", "halfTrack", "wheelWidth")}, **kit["clearance"]}
     print("PRET", ident, fit, flush=True)
     return fit
 

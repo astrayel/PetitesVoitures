@@ -1,6 +1,7 @@
 """Carrosseries modélisées par sections : coques lissées, livrée peinte dans une texture, arceaux et accessoires. Unités : cm ; X avant, Y gauche, Z haut."""
 import math
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -11,7 +12,7 @@ SIZE = 2048
 # Finitions peignables : couleur sRGB, rugosité, métal. « paint » est le vert que M_Car remplace par la peinture du joueur.
 FINISHES = {"paint": ((0, 0.665, 0), 0.25, 0), "glass": ((0.09, 0.095, 0.11), 0.05, 0), "black": ((0.10, 0.10, 0.11), 0.5, 0), "white": ((0.93, 0.92, 0.89), 0.25, 0), "red": ((0.80, 0.07, 0.05), 0.25, 0),
             "blue": ((0.06, 0.22, 0.62), 0.25, 0), "yellow": ((0.98, 0.76, 0.08), 0.25, 0), "orange": ((0.97, 0.42, 0.05), 0.25, 0), "mint": ((0.21, 0.88, 0.74), 0.25, 0),
-            "navy": ((0.07, 0.10, 0.29), 0.25, 0), "purple": ((0.42, 0.16, 0.62), 0.25, 0), "pink": ((0.95, 0.40, 0.55), 0.3, 0), "chrome": ((0.90, 0.90, 0.90), 0.12, 1), "grey": ((0.42, 0.44, 0.47), 0.4, 0),
+            "cream": ((0.90, 0.84, 0.66), 0.35, 0), "navy": ((0.07, 0.10, 0.29), 0.25, 0), "purple": ((0.42, 0.16, 0.62), 0.25, 0), "pink": ((0.95, 0.40, 0.55), 0.3, 0), "chrome": ((0.90, 0.90, 0.90), 0.12, 1), "grey": ((0.42, 0.44, 0.47), 0.4, 0),
             "lamp": ((0.95, 0.94, 0.88), 0.08, 0), "gum": ((0.42, 0.06, 0.08), 0.35, 0), "tail": ((0.70, 0.03, 0.03), 0.1, 0)}
 
 
@@ -28,9 +29,9 @@ def curve(knots, values, at):
 
 
 def ring(half, soft, arc=7, edge=5):
-    """Section fermée et symétrique : demi-contour (y, z) du dessous au dessus, chaque angle arrondi sur la part `soft` de ses côtés (0 à 0,5)."""
+    """Section fermée et symétrique : demi-contour (y, z) du dessous au dessus, chaque angle arrondi sur la part `soft` de ses côtés (bornée à 0,46 : au-delà, les points se confondent et marquent un pli)."""
     corners = np.concatenate([half, half[::-1] * [-1, 1]])
-    soft = np.concatenate([soft, soft[::-1]])
+    soft = np.minimum(np.concatenate([soft, soft[::-1]]), 0.46)
     count, points = len(corners), []
     for i in range(count):
         here, before, after = corners[i], corners[i - 1], corners[(i + 1) % count]
@@ -46,7 +47,7 @@ class Body:
     """Assemblage d'une carrosserie : les coques partagent une texture, le reste prend les matières de trim.json."""
 
     def __init__(self, name):
-        self.name, self.skins, self.items = name, [], []
+        self.name, self.skins, self.items, self.cuts = name, [], [], []
 
     # Coques
 
@@ -64,6 +65,37 @@ class Body:
         grid = np.array([*caps[0][::-1], *body, *caps[1]])
         for side in (1, -1) if shift and shift[1] else (1,):
             self.skins.append(grid + (np.array(shift) * [1, side, 1] if shift else 0))
+
+    def egg(self, x, z, sizes, tip=1.0, steps=90, shift=None):
+        """Coque ovoïde de centre (x, 0, z) et de demi-axes `sizes` ; tip < 1 : avant plus fin."""
+        front, wide, tall = sizes
+        rows = []
+        for a in np.linspace(0.06, math.pi - 0.06, 21):
+            along, size = math.cos(a), math.sin(a) ** 0.95 * (1 - (1 - tip) * (math.cos(a) + 1) / 2)
+            rows.append((x + front * along, *[value for k in range(8) for value in (wide * size * math.sin((k + 0.5) * math.pi / 8) * 1.02, z - tall * size * math.cos((k + 0.5) * math.pi / 8) * 1.02)]))
+        self.loft(rows, (0.5,) * 8, (0.1, 0.1), steps, shift)
+
+    def carve(self, trim, *balls):
+        """Creux ronds dans les coques : (centre, rayon) ; trim : matière du fond."""
+        self.cuts.append((trim, balls))
+
+    def cut(self, item):
+        for trim, balls in self.cuts:
+            mesh = bmesh.new()
+            for centre, radius in balls:
+                bmesh.ops.create_uvsphere(mesh, u_segments=36, v_segments=20, radius=radius / 100, matrix=Matrix.Translation(Vector(centre) / 100))
+            tool = bpy.data.objects.new("Creux", bpy.data.meshes.new("Creux"))
+            mesh.to_mesh(tool.data)
+            mesh.free()
+            tool.data.materials.append(bpy.data.materials.get(trim) or bpy.data.materials.new(trim))
+            tool.data.shade_smooth()
+            bpy.context.collection.objects.link(tool)
+            change = item.modifiers.new("Creux", "BOOLEAN")
+            change.object, change.operation, change.solver, change.material_mode = tool, "DIFFERENCE", "EXACT", "TRANSFER"
+            bpy.context.view_layer.objects.active = item
+            bpy.ops.object.modifier_apply(modifier=change.name)
+            bpy.data.objects.remove(tool)
+        item.data.set_sharp_from_angle(angle=math.radians(40))
 
     def spot(self, skin, x, z):
         """Point du flanc gauche d'une coque le plus proche de (x, z), et sa normale."""
@@ -125,6 +157,8 @@ class Body:
         node.image = bpy.data.images.load(str(folder / "color.png"))
         skin.node_tree.links.new(node.outputs["Color"], skin.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         mesh.materials.append(skin)
+        if self.cuts:
+            self.cut(item)
         self.items.append(item)
 
     # Accessoires
@@ -156,8 +190,8 @@ class Body:
             outward(twin)
             self.items.append(twin)
 
-    def tube(self, points, radius, trim, mirror=False, closed=False, smooth=True):
-        """Tube par ces points, courbé."""
+    def tube(self, points, radius, trim, mirror=False, closed=False, smooth=True, taper=None):
+        """Tube par ces points, courbé ; taper : part du rayon à chaque point."""
         line = bpy.data.curves.new("Tube", "CURVE")
         line.dimensions, line.bevel_depth, line.bevel_resolution, line.resolution_u, line.use_fill_caps = "3D", radius, 5, 10, True
         path = line.splines.new("BEZIER" if smooth else "POLY")
@@ -167,6 +201,8 @@ class Body:
             knot.co = point if smooth else (*point, 1)
             if smooth:
                 knot.handle_left_type = knot.handle_right_type = "AUTO"
+        for knot, part in zip(knots, taper or ()):
+            knot.radius = part
         path.use_cyclic_u = closed
         item = bpy.data.objects.new("Tube", line)
         bpy.context.collection.objects.link(item)
@@ -223,7 +259,6 @@ class Body:
 
 def outward(item):
     """Faces tournées vers l'extérieur."""
-    import bmesh
     mesh = bmesh.new()
     mesh.from_mesh(item.data)
     bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
