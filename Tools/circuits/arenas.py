@@ -146,6 +146,7 @@ def playground():
         c.box(x0 - 4, y0 - 4, x1 + 4, y1 + 4, 130, 230, "Net_Green")
     c.route(*rounded([(900, 850, 4), (3350, 850, 4), (3350, 1150, 4, 150), (4950, 1150, 4), (4950, 3200, 4), (3350, 3200, 4), (3350, 1500, 4, 250), (2880, 1500, 4, 220), (2880, 3150, 4), (220, 3150, 4), (220, 850, 4)], 240))
     c.ramp(1900, 850, 130, 110, 18, "Plywood")
+    c.relief("Court_Blue", "Grass", high=190, seed=41)
     c.ramp(1500, 3150, 130, 110, 18, "Plywood", yaw=180)
     scatter(c, random.Random(9), (150, 450, 5050, 3450), [("School_Bag", 40, 1.2), ("Football", 22, 0.4), ("Scooter", 80, 3), ("Bench", 80, 0), ("Skittle", 28, 0.4), ("Play_KidsGame24", 0, 3), ("Play_Toy26", 0, 3), ("Play_KidsGame29", 0, 4), ("Play_Toy28", 0, 3), ("Play_KidsGame09Table", 0, 0), ("Bicycle_Kid", 62, 4), ("Toy_Ball", 22, 0.2), ("Traffic_Cone", 45, 0.7), ("Metal_Bin", 70, 2)], 44, 90)
     c.forest(-300, -1400, 5500, 3900, 16, 4)

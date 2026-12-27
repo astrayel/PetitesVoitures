@@ -84,10 +84,11 @@ def fuse(meshes):
     return item
 
 
-def export(item, name, folder):
+def export(item, name, folder, keep=()):
+    """keep : matières qui gardent leur nom."""
     item.name = item.data.name = name
     for index, slot in enumerate(s for s in item.material_slots if s.material):
-        if not slot.material.name.startswith("Cut_"):
+        if not slot.material.name.startswith("Cut_") and slot.material.name not in keep:
             slot.material.name = f"{name}_{index}"
     bpy.ops.object.select_all(action="DESELECT")
     item.select_set(True)

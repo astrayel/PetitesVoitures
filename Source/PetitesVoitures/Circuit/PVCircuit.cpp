@@ -224,14 +224,16 @@ float APVCircuit::GetTrackLimit() const
 
 FTransform APVCircuit::GetGridSlot(int32 Slot, double& OutTotal) const
 {
-	OutTotal = -(60. + (Slot / 2) * 65. + (Slot % 2) * 30.);
+	// En quinconce, plus d'une voiture d'écart entre deux de la même file ; douze places tiennent dans la ligne droite de kit.py (GRID).
+	constexpr double First = 70., Pitch = 58.;
+	OutTotal = -(First + Slot * Pitch);
 	if (!Route.IsValid())
 	{
 		return FTransform(FVector(0., Slot * 40., 15.));
 	}
 	// Toute la grille dans l'axe de la ligne de départ ; kit.py place celle-ci au bout d'une ligne droite. La trajectoire donne la hauteur.
 	const FVector Here = Route.At(float(OutTotal));
-	const FVector Axis = Data.Arena ? Route.Direction(float(OutTotal)) : (Route.At(60.f) - Route.At(-440.f)).GetSafeNormal2D();
+	const FVector Axis = Data.Arena ? Route.Direction(float(OutTotal)) : (Route.At(60.f) - Route.At(-700.f)).GetSafeNormal2D();
 	const FVector Centre = Data.Arena ? Here : FVector(FVector2D(Route.At(0.f) + Axis * OutTotal), Here.Z);
-	return FTransform(Axis.Rotation(), Centre + (FVector::UpVector ^ Axis) * (Slot % 2 ? 22. : -22.) + FVector(0., 0., 12.));
+	return FTransform(Axis.Rotation(), Centre + (FVector::UpVector ^ Axis) * (Slot % 2 ? 1. : -1.) * (Data.HalfWidth > 0.f ? FMath::Clamp(Data.HalfWidth * 0.35, 25., 55.) : 38.) + FVector(0., 0., 12.));
 }

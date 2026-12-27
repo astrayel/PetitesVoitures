@@ -34,5 +34,7 @@ private:
 	/** Voiture suivie : 0 caméra embarquée, 1 bord de piste, 2 travelling. */
 	int32 View = 0;
 	double FinishedAt = 0.;
+	/** Secondes avant le départ quand la voiture du joueur est arrivée : durée du plan d'ouverture. */
+	double OpeningFrom = 0.;
 	bool bFinishShown = false;
 };

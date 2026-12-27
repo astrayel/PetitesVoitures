@@ -93,6 +93,7 @@ def mall(name, seed, night=False, shut=False):
     c = Circuit(name, max_offset=300, ambience="amb_hall", sun=(-48, 25), sun_lux=0.03 if night else 14000, night=0.5 if night else 0, exposure=-0.8 if night else 0)
     pick = random.Random(seed)
     c.floor(0, 0, W, D, "Marble_Floor", 12)
+    c.relief("Granite_Floor", "Marble", seed=seed + 20)
     for x in (-6, W + 6):
         c.wall((x, -DEEP - 12), (x, D + DEEP + 12), "Plaster_White", height=1080)
     # Verrière au centre, plafond plein sur les côtés.
@@ -192,7 +193,7 @@ def christmas():
 
 def galleries():
     c, pick = mall("Les galeries", 3)
-    c.route(*rounded([(2600, 330, UP + 4), (EAST, 330, UP + 4, 250), (EAST, 1800, UP + 4, 130), (5590, 1800, UP + 10, 60), (4270, 1800, 4, 60), (3330, 1800, 4, 60), (2010, 1800, UP + 10, 60), (WEST, 1800, UP + 4, 100), (WEST, 330, UP + 4, 250)], 260))
+    c.route(*rounded([(2600, 330, UP + 4), (EAST, 330, UP + 4, 250), (EAST, 1800, UP + 4, 130), (5590, 1800, UP + 10, 60), (4270, 1800, 4, 60), (4120, 1800, 4, 100), (4120, 3270, 4, 250), (6600, 3270, 4, 300), (6600, 330, 4, 300), (3570, 330, 4, 250), (3570, 1800, 4, 100), (3330, 1800, 4, 60), (2010, 1800, UP + 10, 60), (WEST, 1800, UP + 4, 100), (WEST, 330, UP + 4, 250)], 260))
     for x in (3100, 4300):
         c.add("kit__wedge", (x, 330, UP), (100, 120, 14), "Plywood")
     for i in range(7):

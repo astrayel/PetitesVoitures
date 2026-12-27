@@ -114,6 +114,8 @@ void APVPlayer::PlayerTick(float DeltaTime)
 	if (Race->StartTime <= 0. || Left > 3.2)
 	{
 		Film(APVDirector::EShot::Intro, Own);
+		OpeningFrom = OpeningFrom > 0. || Race->StartTime <= 0. || !Own ? OpeningFrom : Left;
+		Director->Opening = OpeningFrom > 0. ? float((OpeningFrom - Left) / FMath::Max(0.1, OpeningFrom - 3.4)) : 0.f;
 		return;
 	}
 	if (Race->Phase == EPVPhase::Finished)

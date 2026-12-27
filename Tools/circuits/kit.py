@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 import mesh
+import relief
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools" / "assets"))
@@ -21,6 +22,10 @@ MATERIALS = json.loads((ROOT / "Tools" / "assets" / "materials.json").read_text(
 SHELVES = json.loads((ROOT / "Tools" / "assets" / "shelves.json").read_text(encoding="utf-8"))
 TURN = {name: turn for name, (_, turn) in packs().items()}
 CLEARANCE = 15.0
+# Décors dessinés à taille réelle pour des voitures au 1/10, puis agrandis d'autant : des voitures au 1/18, des pistes plus larges et plus longues à leur échelle.
+SCALE = 1.75
+# Longueur de la grille de départ (PVCircuit.cpp), de la ligne à la dernière voiture, cm.
+GRID = 720
 
 
 def xyz(x, y, z=0.0):
@@ -71,10 +76,13 @@ def loop(entry, heading, radius, shift):
 
 
 class Circuit:
-    def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300, arena=False, ambience="amb_home", night=0.0, fog=0.0, exposure=0.0):
-        self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
+    def __init__(self, name, laps=3, sun=(-35, 60), sun_lux=60000, max_offset=300, arena=False, ambience="amb_home", night=0.0, fog=0.0, exposure=0.0, scale=None, half=None):
+        """scale : agrandissement à l'écriture, SCALE sauf dans une arène ; half : demi-largeur de la chaussée, déduite de max_offset si elle n'est pas dite, nulle pour une piste de jouet déjà bordée."""
+        self.scale = scale or (1.0 if arena else SCALE)
+        half = half if half is not None else 0 if arena or max_offset <= 150 else min(190, max(130, max_offset * 0.55))
+        self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "halfWidth": half, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
                      "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": [], "boosts": []}
-        self.surfaces = {}
+        self.surfaces, self.hills = {}, None
 
     def route(self, *points):
         self.data["route"] = [xyz(*point) for point in points]
@@ -142,27 +150,28 @@ class Circuit:
         length = math.hypot(x1 - x0, y1 - y0)
         ux, uy = (x1 - x0) / length, (y1 - y0) / length
 
-        def part(a, b, z0, z1, depth, surface):
+        def part(a, b, z0, z1, depth, surface, solid=True):
             if b - a < 0.5 or z1 - z0 < 0.5:
                 return
             px, py = abs(uy) * depth / 2, abs(ux) * depth / 2
             self.box(min(x0 + ux * a, x0 + ux * b) - px, min(y0 + uy * a, y0 + uy * b) - py,
-                     max(x0 + ux * a, x0 + ux * b) + px, max(y0 + uy * a, y0 + uy * b) + py, z0, z1, surface)
+                     max(x0 + ux * a, x0 + ux * b) + px, max(y0 + uy * a, y0 + uy * b) + py, z0, z1, surface, solid=solid)
 
+        # Plinthes et encadrements sans collision : une caisse qui monte sur leur arête est projetée.
         cursor = 0.0
         for center, width, low, high in sorted(openings):
             a, b = center - width / 2, center + width / 2
             part(cursor, a, 0, height, thickness, material)
-            part(cursor, a, 0, 8, thickness + 2.5, skirting)
+            part(cursor, a, 0, 8, thickness + 2.5, skirting, False)
             part(a, b, 0, low, thickness, material)
             part(a, b, high, height, thickness, material)
             frame = thickness + 4
-            part(a - 5, a, low, high + 5, frame, skirting)
-            part(b, b + 5, low, high + 5, frame, skirting)
-            part(a, b, high, high + 5, frame, skirting)
+            part(a - 5, a, low, high + 5, frame, skirting, False)
+            part(b, b + 5, low, high + 5, frame, skirting, False)
+            part(a, b, high, high + 5, frame, skirting, False)
             cursor = b
         part(cursor, length, 0, height, thickness, material)
-        part(cursor, length, 0, 8, thickness + 2.5, skirting)
+        part(cursor, length, 0, 8, thickness + 2.5, skirting, False)
 
     def table(self, x, y, width, depth, height, material, yaw=0.0, legs=5.0):
         """Table dont on passe entre les pieds."""
@@ -187,6 +196,10 @@ class Circuit:
         self.surfaces[name] = corners
         low, high = corners.min((0, 1)), corners.max((0, 1))
         self.add(f"@__{name}", ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]), 0, material, solid=solid)
+
+    def relief(self, top, side, **options):
+        """Remblaie à l'écriture les tronçons plats de la piste ; cotes en cm après agrandissement, voir relief.build."""
+        self.hills = {"top": top, "side_material": side, **options}
 
     def ribbon(self, name, path, width, material, thickness=4.0, rim=0.0, rim_width=2.0, bank=None, ups=None, rim_material=None):
         """Piste d'épaisseur donnée le long d'un chemin, avec rebords éventuels."""
@@ -350,6 +363,19 @@ class Circuit:
                     yield ((piece["at"]["x"] + dx * math.cos(yaw) - dy * math.sin(yaw), piece["at"]["y"] + dx * math.sin(yaw) + dy * math.cos(yaw)),
                            extent[0] / 2, extent[1] / 2, yaw, piece["at"]["z"], piece["at"]["z"] + extent[2], name, piece.get("mass", 0))
 
+    def resize(self):
+        """Agrandit le circuit de `scale`, objets, lampes et surfaces compris."""
+        data, k = self.data, self.scale
+        grow = lambda point, factor=k: {axis: round(value * factor, 2) for axis, value in point.items()}
+        data.update(route=[grow(p) for p in data["route"]], boosts=[grow(p) for p in data["boosts"]], maxOffset=round(data["maxOffset"] * k, 1), halfWidth=round(data["halfWidth"] * k, 1), fog=data["fog"] / k)
+        for piece in data["pieces"]:
+            own = piece["mesh"].startswith("@__")
+            size = piece.get("size") or (None if own else xyz(0, 0, SIZES[piece["mesh"]][2]))
+            piece.update(at=grow(piece["at"]), **{key: grow(value) for key, value in (("size", size), ("step", piece.get("step"))) if value})
+        for lamp in data["lamps"]:
+            lamp.update(at=grow(lamp["at"]), radius=round(lamp["radius"] * k), lumens=round(lamp["lumens"] * k * k))
+        self.surfaces = {name: corners * k for name, corners in self.surfaces.items()}
+
     def line_up(self):
         """Fait commencer la boucle là où la grille de 12 voitures tient en ligne droite, à l'écart des objets, et le plus près possible du départ dessiné."""
         points = np.array([list(p.values()) for p in self.data["route"]])
@@ -359,7 +385,7 @@ class Circuit:
         best = None
         for shift, point in enumerate(points):
             here = int(np.linalg.norm(path - point, axis=1).argmin())
-            grid = np.arange(here - 23, here + 6) % count
+            grid = np.arange(here - GRID // 20, here + 6) % count
             course = mesh.unit(ahead[grid].mean(0))
             bend = math.degrees(math.acos(min(1, (ahead[grid] @ course).min())))
             straight = np.argmax(np.append(ahead[(here + np.arange(50)) % count] @ course < 0.985, True))
@@ -390,8 +416,11 @@ class Circuit:
 
     def save(self, name):
         OUTPUT.mkdir(parents=True, exist_ok=True)
+        self.resize()
         if self.data["route"] and not self.data["arena"]:
             self.line_up()
+            if self.hills:
+                relief.build(self, **self.hills)
         for surface, corners in self.surfaces.items():
             mesh.write(f"{name}__{surface}", corners)
         text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")

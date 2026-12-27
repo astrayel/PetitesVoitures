@@ -1,12 +1,14 @@
 {
 	"name": "Dune Hopper",
 	"class": "Buggy",
+	"trait": "Équilibré : pardonne tout, partout",
 	"shell": "dune_hopper",
-	"shellHeight": -1.66,
-	"suspensionShown": 0.46,
-	"steerShown": 24,
-	"wheel": "wheel_knobby",
-	"wheelWidth": 4.18,
+	"shellHeight": -2.16,
+	"suspensionShown": 0.76,
+	"steerShown": 25,
+	"arms": true,
+	"wheel": "wheel_petal",
+	"wheelWidth": 3.52,
 	"paint": {
 		"r": 242,
 		"g": 140,
@@ -14,9 +16,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.75,
-		"halfWheelBase": 12.6,
-		"halfTrack": 9.3,
+		"wheelRadius": 4.64,
+		"halfWheelBase": 13.2,
+		"halfTrack": 10.8,
 		"suspensionTravel": 3.6,
 		"springStiffness": 340.0,
 		"springDamping": 16.0,
@@ -24,9 +26,14 @@
 		"engineForce": 2300,
 		"gripFront": 1.45,
 		"gripRear": 1.42,
-		"maxSteer": 29,
+		"maxSteer": 29.0,
 		"frontDrive": 0.4,
 		"mass": 2.0,
-		"brakeForce": 2645
+		"brakeForce": 2645,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.75,
+		"stability": 12.0
 	}
 }

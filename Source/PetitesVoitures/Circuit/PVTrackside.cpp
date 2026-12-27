@@ -36,9 +36,13 @@ namespace
 		}
 		for (FSample& Here : Out)
 		{
+			// Dans un virage relevé, la largeur se mesure le long de la chaussée : à plat, son bord haut passerait pour un mur.
+			FHitResult Road;
+			const bool bRoad = Hit(World, Here.At + FVector(0., 0., 14.), Here.At - FVector(0., 0., 30.), Road) && Road.ImpactNormal.Z > 0.9;
+			const FVector Across3D = bRoad ? FVector::VectorPlaneProject(Here.Right, Road.ImpactNormal).GetSafeNormal() : Here.Right;
 			for (const int32 Side : { 0, 1 })
 			{
-				const FVector Lateral = Here.Right * (Side ? 1. : -1.);
+				const FVector Lateral = Across3D * (Side ? 1. : -1.);
 				double Reach = Half;
 				bool bShared = false;
 				for (const FSample& Other : Out)
@@ -64,7 +68,9 @@ namespace
 				const FVector Over = Above + Lateral * Reach;
 				Here.Reach[Side] = float(Reach);
 				Here.Edge[Side] = Over;
-				if (bShared || Reach < 40. || FMath::Abs(Here.Ahead.Z) > 0.5 || !Hit(World, Over, Over - FVector(0., 0., 60.), Ground) || Ground.ImpactNormal.Z < 0.7)
+				if (bShared || Reach < 40. || FMath::Abs(Here.Ahead.Z) > 0.5 || !Hit(World, Over, Over - FVector(0., 0., 60.), Ground) || Ground.ImpactNormal.Z < 0.7
+					// Le capot d'une voiture garée, le pied d'un remblai : hors de la chaussée.
+					|| FMath::Abs(Over.Z - 14. - Ground.ImpactPoint.Z) > 25.)
 				{
 					continue;
 				}
@@ -218,8 +224,7 @@ namespace
 
 float PVTrackside::HalfWidth(const FPVCircuitData& Data)
 {
-	// Une tolérance de 120 cm signale une piste de jouet, déjà bordée.
-	return Data.Arena || Data.MaxOffset <= 150.f ? 0.f : Data.HalfWidth > 0.f ? Data.HalfWidth : FMath::Clamp(Data.MaxOffset * 0.55f, 130.f, 190.f);
+	return Data.HalfWidth;
 }
 
 TArray<FPVPiece> PVTrackside::Mark(const UWorld& World, const FPVRoute& Route, const FPVCircuitData& Data)

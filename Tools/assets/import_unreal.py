@@ -19,6 +19,7 @@ CONTENT = HERE.parents[1] / "Content"
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 graph = unreal.MaterialEditingLibrary
+meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 
 
 def import_file(file, folder, name=""):
@@ -85,7 +86,7 @@ def car_master():
     output, sampler = unreal.MaterialProperty, unreal.MaterialSamplerType
     images = {"color": ("/Engine/EngineResources/WhiteSquareTexture", sampler.SAMPLERTYPE_COLOR),
               "arm": (None, sampler.SAMPLERTYPE_MASKS),
-              "normal": ("/Engine/EngineMaterials/DefaultNormal", sampler.SAMPLERTYPE_NORMAL)}
+              "normal": ("/Engine/EngineMaterials/FlatNormal", sampler.SAMPLERTYPE_NORMAL)}
     color, arm, normal = (add(unreal.MaterialExpressionTextureSampleParameter2D, -900, 300 * i, parameter_name=role, texture=assets.load_asset(path) if path else texture(SOURCES / "textures" / "white_stucco", role), sampler_type=kind)
                           for i, (role, (path, kind)) in enumerate(images.items()))
     vectors = [add(unreal.MaterialExpressionVectorParameter, -900, -600 + 200 * i, parameter_name=name, default_value=unreal.LinearColor(1, 1, 1, 1))
@@ -105,12 +106,32 @@ def car_master():
 
     KEY = "float Rest = max(Color.r, Color.b); float Key = max(Cover, smoothstep(0.35, 0.65, (Color.g - Rest) / max(Color.g, 0.02)));\n"
     single, triple = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    # Vernis sur la peinture, sauf mate : le reflet net par-dessus la couleur d'une vraie carrosserie. Python n'expose ses entrées que par ce nœud.
+    material.set_editor_properties({"shading_model": unreal.MaterialShadingModel.MSM_CLEAR_COAT, "use_material_attributes": True})
+    sheet = add(unreal.MaterialExpressionMakeMaterialAttributes, 200, 0)
+    graph.connect_material_property(sheet, "", output.MP_MATERIAL_ATTRIBUTES)
     # Hors peinture, le reflet vert des bords est ramené au neutre.
-    graph.connect_material_property(custom(-400, triple, "float Shade = lerp(clamp(Color.g / 0.4, 0.4, 1.1), 1, Cover);\n"
-        "return lerp(float3(Color.r, min(Color.g, lerp(Color.g, Rest, saturate(Key * 4))), Color.b) * Tint.rgb, Paint.rgb * Shade, Key);"), "", output.MP_BASE_COLOR)
-    graph.connect_material_property(custom(0, single, "return lerp(lerp(Arm.g, Rough, Plain), PaintRoughness, Key);"), "", output.MP_ROUGHNESS)
-    graph.connect_material_property(custom(200, single, "return lerp(lerp(Arm.b, Metal, Plain), PaintMetallic, Key);"), "", output.MP_METALLIC)
-    graph.connect_material_property(normal, "RGB", output.MP_NORMAL)
+    link(custom(-400, triple, "float Shade = lerp(clamp(Color.g / 0.4, 0.4, 1.1), 1, Cover);\n"
+        "return lerp(float3(Color.r, min(Color.g, lerp(Color.g, Rest, saturate(Key * 4))), Color.b) * Tint.rgb, Paint.rgb * Shade, Key);"), sheet, "BaseColor")
+    link(custom(0, single, "return lerp(lerp(Arm.g, Rough, Plain), PaintRoughness, Key);"), sheet, "Roughness")
+    link(custom(200, single, "return lerp(lerp(Arm.b, Metal, Plain), PaintMetallic, Key);"), sheet, "Metallic")
+    link(custom(400, single, "return Key * saturate(1.5 - 2 * PaintRoughness);"), sheet, "ClearCoat")
+    link(custom(600, single, "return 0.04 + 0 * Key;"), sheet, "ClearCoatRoughness")
+    link(normal, sheet, "Normal", "RGB")
+    # Bras de suspension : la seconde couche d'UV donne la part suivie (u) et la roue (v) ; APVCar::PlaceWheels fournit les quatre débattements.
+    rise = add(unreal.MaterialExpressionVectorParameter, -900, 1200, parameter_name="Travel", use_custom_primitive_data=True, primitive_data_index=0, default_value=unreal.LinearColor(0, 0, 0, 0))
+    pins = [unreal.CustomInput() for _ in range(3)]
+    for pin, name in zip(pins, ("Travel", "Last", "Follow")):
+        pin.set_editor_property("input_name", name)
+    bend = add(unreal.MaterialExpressionCustom, -500, 1200, output_type=triple, inputs=pins,
+               code="float4 Rise = float4(Travel, Last); return float3(0, 0, Follow.x * Rise[clamp(int(Follow.y + 0.5), 0, 3)]);")
+    link(rise, bend, "Travel")
+    link(rise, bend, "Last", "A")
+    link(add(unreal.MaterialExpressionTextureCoordinate, -900, 1450, coordinate_index=1), bend, "Follow")
+    turn = add(unreal.MaterialExpressionTransform, -200, 1200, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+               transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    link(bend, turn, "")
+    link(turn, sheet, "WorldPositionOffset")
     return shareable(material)
 
 
@@ -265,7 +286,6 @@ def cutout(label, foliage):
 
 
 def props():
-    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     described = json.loads((HERE / "props.json").read_text(encoding="utf-8"))
     for file in sorted((SOURCES / "ready").glob("*.glb")):
         name = file.stem
@@ -302,7 +322,6 @@ def props():
 
 def pack_props():
     """Objets de packs.json qu'un circuit emploie : la copie garde les matières du pack, reçoit Nanite et les collisions qui lui manquent."""
-    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     used = {piece["mesh"] for file in (CONTENT / "Circuits").glob("*.json") for piece in json.loads(file.read_text(encoding="utf-8"))["pieces"]}
     for name, (source, _) in packs().items():
         path, origin = f"/Game/Props/{name}", f"/Game/{source}"
@@ -340,6 +359,10 @@ def cars():
         parts = import_file(file, f"/Game/Cars/Parts/{file.stem}")
         assets.rename_loaded_asset(next(part for part in parts if isinstance(part, unreal.StaticMesh)), path)
         mesh = assets.load_asset(path)
+        # Les livrées portent des lignes d'un pixel sur 2048 : les coordonnées de texture à demi-précision les font onduler.
+        build = meshes.get_lod_build_settings(mesh, 0)
+        build.set_editor_property("use_full_precision_u_vs", True)
+        meshes.set_lod_build_settings(mesh, 0, build)
         folder = SOURCES / "textures" / file.stem
         for index, slot in enumerate(mesh.get_editor_property("static_materials")):
             label = str(slot.get_editor_property("material_slot_name"))

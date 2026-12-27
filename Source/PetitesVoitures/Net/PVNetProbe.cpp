@@ -41,7 +41,7 @@ void UPVNetProbe::Tick(float DeltaTime)
 		Tracks.Add(*It, Now);
 	}
 
-	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran ; avec -PVTour, douze vues réparties sur le circuit, ou les écrans du menu.
+	// -PVShot=<secondes> : capture périodique dans Saved/Screenshots, pour contrôler le rendu sans écran ; avec -PVTour, douze vues réparties sur le circuit, ou les écrans du menu ; avec -PVPhoto, chaque voiture de près, une par capture.
 	float ShotPeriod = 0.f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("PVShot="), ShotPeriod) && (SinceShot += DeltaTime) >= ShotPeriod)
 	{
@@ -52,6 +52,14 @@ void UPVNetProbe::Tick(float DeltaTime)
 			// La vue suivante est posée dès l'image d'après, ce qui laisse toute la période à l'éclairage pour se stabiliser.
 			GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UPVNetProbe::NextView);
 		}
+		else
+		{
+			GetWorld()->GetTimerManager().SetTimerForNextTick([this] { ++View; });
+		}
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("PVPhoto")))
+	{
+		FollowCar();
 	}
 
 	Elapsed += DeltaTime;
@@ -67,20 +75,46 @@ void UPVNetProbe::Tick(float DeltaTime)
 	}
 }
 
-void UPVNetProbe::NextView()
+bool UPVNetProbe::TakeCamera(float Fov)
 {
-	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
 	APlayerController* Player = GetWorld()->GetFirstPlayerController();
-	if (!Circuit || !Player || !Circuit->GetRoute().IsValid())
+	if (Player && !Tour)
+	{
+		Tour = GetWorld()->SpawnActor<ACameraActor>();
+		Tour->GetCameraComponent()->SetFieldOfView(Fov);
+		Tour->GetCameraComponent()->bConstrainAspectRatio = false;
+	}
+	// Prendre le volant rend la vue à la voiture.
+	if (Player && Player->GetViewTarget() != Tour)
+	{
+		Player->SetViewTarget(Tour);
+	}
+	return Tour != nullptr;
+}
+
+void UPVNetProbe::FollowCar()
+{
+	TArray<APVCar*> Cars;
+	for (TActorIterator<APVCar> It(GetWorld()); It; ++It)
+	{
+		Cars.Add(*It);
+	}
+	if (Cars.IsEmpty() || !TakeCamera(40.f))
 	{
 		return;
 	}
-	if (!Tour)
+	static const FVector Sides[] = { { 52., -46., 24. }, { -56., -42., 26. }, { 58., 40., 16. } };
+	const FTransform Place(FRotator(0., Cars[View % Cars.Num()]->GetActorRotation().Yaw, 0.), Cars[View % Cars.Num()]->GetActorLocation());
+	const FVector Eye = Place.TransformPosition(Sides[View % UE_ARRAY_COUNT(Sides)]);
+	Tour->SetActorLocationAndRotation(Eye, (Place.GetLocation() - Eye).Rotation());
+}
+
+void UPVNetProbe::NextView()
+{
+	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
+	if (!Circuit || !Circuit->GetRoute().IsValid() || !TakeCamera(85.f))
 	{
-		Tour = GetWorld()->SpawnActor<ACameraActor>();
-		Tour->GetCameraComponent()->SetFieldOfView(85.f);
-		Tour->GetCameraComponent()->bConstrainAspectRatio = false;
-		Player->SetViewTarget(Tour);
+		return;
 	}
 	const float Here = View++ * Circuit->GetRoute().GetLength() / 12.f;
 	const FVector Eye = Circuit->GetRoute().At(Here) + FVector(0., 0., 75.);

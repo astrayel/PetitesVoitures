@@ -60,10 +60,11 @@ def bookcase(c, x, y, yaw=0.0, kind="books", seed=0, sides=(0, 180)):
 
 
 # --- Bibliothèque
-def library(name, seed, route, cells=(3, 2), night=False, kind="books", floors=("Parquet_Dark", "Carpet_Green"), wall="Plaster_Sage"):
+def library(name, seed, route, cells=(4, 3), night=False, kind="books", floors=("Parquet_Dark", "Carpet_Green"), wall="Plaster_Sage"):
     c = Circuit(name, max_offset=260, ambience="amb_hall", sun=(-30, 60), sun_lux=0.05 if night else 9000, night=0.3 if night else 0, exposure=-0.6 if night else 0)
     size, height = (1500, 1300), 420
     rooms(c, cells, size, route, height, [wall], floors)
+    c.relief("Concrete" if kind == "files" else "Plank_Floor", "Block_Wall" if kind == "files" else "Oak", seed=seed)
     pick = random.Random(seed)
     path = mesh.spline(route, 20.0)
     free = lambda x, y, r: np.linalg.norm(path[:, :2] - (x, y), axis=1).min() > r
@@ -98,10 +99,10 @@ def library(name, seed, route, cells=(3, 2), night=False, kind="books", floors=(
 
 
 def libraries():
-    library("La bibliothèque", 1, rounded([(500, 300, 4), (4150, 300, 4), (4150, 1000, 4), (3300, 1000, 4), (3300, 2250, 4), (2600, 2250, 4), (2600, 1650, 4), (1850, 1650, 4), (1850, 2300, 4), (350, 2300, 4), (350, 1700, 4), (950, 1700, 4), (950, 950, 4), (300, 950, 4), (300, 300, 4)], 170)).save("library_day")
-    library("Les archives", 2, rounded([(700, 200, 4), (2750, 200, 4), (2750, 1050, 4), (1850, 1050, 4), (1850, 1700, 4), (4250, 1700, 4), (4250, 2400, 4), (200, 2400, 4), (200, 1550, 4), (1200, 1550, 4), (1200, 1000, 4), (200, 1000, 4), (200, 200, 4)], 170), night=True, kind="files",
+    library("La bibliothèque", 1, rounded([(500, 300, 4), (5700, 300, 4), (5700, 1000, 4), (4000, 1000, 4), (4000, 1700, 4), (5700, 1700, 4), (5700, 3600, 4), (3700, 3600, 4), (3700, 2300, 4), (2600, 2300, 4), (2600, 3600, 4), (300, 3600, 4), (300, 2300, 4), (1700, 2300, 4), (1700, 1000, 4), (300, 1000, 4), (300, 300, 4)], 170)).save("library_day")
+    library("Les archives", 2, rounded([(700, 250, 4), (2600, 250, 4), (2600, 1000, 4), (4100, 1000, 4), (4100, 250, 4), (5700, 250, 4), (5700, 2250, 4), (4800, 2250, 4), (4800, 3600, 4), (3300, 3600, 4), (3300, 1700, 4), (2400, 1700, 4), (2400, 3600, 4), (250, 3600, 4), (250, 2900, 4), (1200, 2900, 4), (1200, 1000, 4), (250, 1000, 4), (250, 250, 4)], 170), night=True, kind="files",
             floors=("Concrete",), wall="Block_Wall").save("library_archives")
-    library("La médiathèque", 3, rounded([(3800, 2300, 4), (1800, 2300, 4), (1800, 1750, 4), (900, 1750, 4), (900, 2350, 4), (250, 2350, 4), (250, 250, 4), (1250, 250, 4), (1250, 900, 4), (2300, 900, 4), (2300, 250, 4), (5700, 250, 4), (5700, 1000, 4), (4900, 1000, 4), (4900, 2300, 4)], 170), cells=(4, 2),
+    library("La médiathèque", 3, rounded([(3800, 3600, 4), (300, 3600, 4), (300, 2900, 4), (1800, 2900, 4), (1800, 2200, 4), (300, 2200, 4), (300, 250, 4), (1200, 250, 4), (1200, 1600, 4), (2600, 1600, 4), (2600, 250, 4), (5700, 250, 4), (5700, 1000, 4), (3700, 1000, 4), (3700, 2300, 4), (5700, 2300, 4), (5700, 3600, 4)], 170),
             floors=("Carpet_Red", "Vinyl_Floor", "Plank_Floor"), wall="Plaster_White").save("library_media")
 
 
@@ -110,10 +111,11 @@ CENTERS = {"dino": [("Dinosaur", 420), ("Mammoth", 330), ("Whale_Statue", 120), 
            "ship": [("Pinnace", 260), ("Big_Ship", 330), ("Cannon", 110), ("Buoy", 200), ("Astronaut", 200)], "arms": [("Knight", 200), ("Totem", 330), ("Cannon", 110), ("Horse_Head", 100), ("Katanas", 90)]}
 
 
-def museum(name, seed, theme, route, cells=(4, 2), night=False):
+def museum(name, seed, theme, route, cells=(4, 3), night=False):
     c = Circuit(name, max_offset=260, ambience="amb_hall", sun=(-30, 60), sun_lux=0.05 if night else 6000, night=0.25 if night else 0, exposure=-0.6 if night else 0)
     size, height = (1300, 1200), 520
     rooms(c, cells, size, route, height, ["Museum_Wall", "Museum_Blue", "Plaster_White", "Plaster_Sage"], ("Marble_Floor", "Parquet_Dark", "Granite_Floor"), door=230)
+    c.relief("Terrazzo", "Sandstone", seed=seed + 10)
     pick = random.Random(seed)
     path = mesh.spline(route, 20.0)
     free = lambda x, y, r: np.linalg.norm(path[:, :2] - (x, y), axis=1).min() > r
@@ -159,10 +161,10 @@ def museum(name, seed, theme, route, cells=(4, 2), night=False):
 
 
 def museums():
-    museum("Le muséum", 1, "dino", rounded([(600, 250, 4), (3600, 250, 4), (3600, 900, 4), (4900, 900, 4), (4900, 2100, 4), (2950, 2100, 4), (2950, 1500, 4), (1700, 1500, 4), (1700, 2150, 4), (250, 2150, 4), (250, 250, 4)], 190)).save("museum_dino")
-    museum("Les antiques", 2, "antique", rounded([(4600, 2150, 4), (250, 2150, 4), (250, 1500, 4), (1000, 1500, 4), (1000, 300, 4), (2200, 300, 4), (2200, 1500, 4), (3300, 1500, 4), (3300, 300, 4), (4950, 300, 4), (4950, 2150, 4)], 190)).save("museum_antique")
-    museum("Le musée de la marine", 3, "ship", rounded([(700, 3350, 4), (3650, 3350, 4), (3650, 2600, 4), (2700, 2600, 4), (2700, 1500, 4), (3650, 1500, 4), (3650, 250, 4), (1600, 250, 4), (1600, 950, 4), (250, 950, 4), (250, 1700, 4), (1050, 1700, 4), (1050, 2700, 4), (250, 2700, 4), (250, 3350, 4)], 190), cells=(3, 3)).save("museum_ships")
-    museum("Une nuit au musée", 4, "arms", rounded([(700, 950, 4), (1700, 950, 4), (1700, 250, 4), (4950, 250, 4), (4950, 1000, 4), (3500, 1000, 4), (3500, 2150, 4), (2300, 2150, 4), (2300, 1450, 4), (1500, 1450, 4), (1500, 2150, 4), (250, 2150, 4), (250, 950, 4)], 190), night=True).save("museum_night")
+    museum("Le muséum", 1, "dino", rounded([(600, 250, 4), (4950, 250, 4), (4950, 900, 4), (3500, 900, 4), (3500, 1700, 4), (4950, 1700, 4), (4950, 3350, 4), (3300, 3350, 4), (3300, 2700, 4), (2200, 2700, 4), (2200, 3350, 4), (250, 3350, 4), (250, 2100, 4), (1700, 2100, 4), (1700, 900, 4), (250, 900, 4), (250, 250, 4)], 190)).save("museum_dino")
+    museum("Les antiques", 2, "antique", rounded([(4600, 3350, 4), (250, 3350, 4), (250, 2700, 4), (1000, 2700, 4), (1000, 1500, 4), (250, 1500, 4), (250, 250, 4), (1700, 250, 4), (1700, 2050, 4), (2950, 2050, 4), (2950, 250, 4), (4950, 250, 4), (4950, 900, 4), (3600, 900, 4), (3600, 2050, 4), (4950, 2050, 4), (4950, 3350, 4)], 190)).save("museum_antique")
+    museum("Le musée de la marine", 3, "ship", rounded([(700, 3350, 4), (4950, 3350, 4), (4950, 2050, 4), (3500, 2050, 4), (3500, 2750, 4), (2300, 2750, 4), (2300, 1500, 4), (4950, 1500, 4), (4950, 250, 4), (1700, 250, 4), (1700, 900, 4), (250, 900, 4), (250, 1700, 4), (1600, 1700, 4), (1600, 2750, 4), (250, 2750, 4), (250, 3350, 4)], 190)).save("museum_ships")
+    museum("Une nuit au musée", 4, "arms", rounded([(700, 900, 4), (1700, 900, 4), (1700, 250, 4), (4950, 250, 4), (4950, 1500, 4), (3400, 1500, 4), (3400, 900, 4), (2200, 900, 4), (2200, 2050, 4), (4950, 2050, 4), (4950, 3350, 4), (2900, 3350, 4), (2900, 2700, 4), (1700, 2700, 4), (1700, 3350, 4), (250, 3350, 4), (250, 900, 4)], 190), night=True).save("museum_night")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,13 @@
 {
 	"name": "Snowdrift",
 	"class": "Rallye",
+	"trait": "Adhérence tranquille, jamais en travers",
 	"shell": "snowdrift",
-	"shellHeight": -1.13,
-	"suspensionShown": 0,
-	"steerShown": 24,
+	"shellHeight": -1.63,
+	"suspensionShown": 1.03,
+	"steerShown": 20,
 	"wheel": "wheel_rally",
-	"wheelWidth": 2.68,
+	"wheelWidth": 3.4,
 	"paint": {
 		"r": 232,
 		"g": 237,
@@ -14,19 +15,24 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.6,
-		"halfWheelBase": 12.15,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 12.5,
 		"halfTrack": 8.1,
 		"suspensionTravel": 2.8,
 		"springStiffness": 420.0,
 		"springDamping": 17.5,
-		"topSpeed": 1746,
+		"topSpeed": 1692,
 		"engineForce": 2200,
-		"gripFront": 1.545,
-		"gripRear": 1.463,
-		"maxSteer": 30,
+		"gripFront": 1.65,
+		"gripRear": 1.586,
+		"maxSteer": 30.0,
 		"frontDrive": 0.5,
 		"mass": 2.0,
-		"brakeForce": 2530
+		"brakeForce": 2530,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.72,
+		"stability": 13.8
 	}
 }

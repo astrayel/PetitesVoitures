@@ -22,7 +22,7 @@ void APVHud::BeginPlay()
 		ShowMenu(false);
 		return;
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")))
+	if (FParse::Param(FCommandLine::Get(), TEXT("PVTour")) || FParse::Param(FCommandLine::Get(), TEXT("PVPhoto")))
 	{
 		return;
 	}

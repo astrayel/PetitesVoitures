@@ -1,12 +1,13 @@
 {
 	"name": "Sous-bois",
 	"class": "Rallye",
+	"trait": "Suspension souple, avale les bosses",
 	"shell": "moss",
 	"shellHeight": -1.13,
 	"suspensionShown": 0,
 	"steerShown": 24,
 	"wheel": "wheel_rally",
-	"wheelWidth": 3.5,
+	"wheelWidth": 3.4,
 	"paint": {
 		"r": 62,
 		"g": 107,
@@ -14,19 +15,24 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 4.57,
-		"halfWheelBase": 11.96,
-		"halfTrack": 8.01,
+		"wheelRadius": 3.7,
+		"halfWheelBase": 12.68,
+		"halfTrack": 7.26,
 		"suspensionTravel": 2.8,
-		"springStiffness": 428.4,
-		"springDamping": 17.85,
-		"topSpeed": 1728,
-		"engineForce": 2266,
-		"gripFront": 1.545,
-		"gripRear": 1.463,
-		"maxSteer": 30,
+		"springStiffness": 453.6,
+		"springDamping": 18.9,
+		"topSpeed": 1656,
+		"engineForce": 2471,
+		"gripFront": 1.62,
+		"gripRear": 1.546,
+		"maxSteer": 30.6,
 		"frontDrive": 0.5,
-		"mass": 2.04,
-		"brakeForce": 2606
+		"mass": 2.16,
+		"brakeForce": 2842,
+		"turnRate": 3.22,
+		"turnGrip": 0.912,
+		"steerRate": 8.5,
+		"slideGrip": 0.735,
+		"stability": 12.9
 	}
 }

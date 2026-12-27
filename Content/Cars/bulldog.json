@@ -1,12 +1,13 @@
 {
 	"name": "Bouledogue",
 	"class": "Monster",
+	"trait": "Bélier trapu",
 	"shell": "bulldog",
 	"shellHeight": -2.29,
 	"suspensionShown": 1.09,
 	"steerShown": 24,
 	"wheel": "wheel_monster",
-	"wheelWidth": 3.95,
+	"wheelWidth": 6.29,
 	"paint": {
 		"r": 123,
 		"g": 135,
@@ -14,19 +15,24 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 5.4,
-		"halfWheelBase": 11.93,
-		"halfTrack": 8.44,
+		"wheelRadius": 6.0,
+		"halfWheelBase": 13.32,
+		"halfTrack": 8.58,
 		"suspensionTravel": 5.0,
-		"springStiffness": 324.0,
-		"springDamping": 18.36,
-		"topSpeed": 1552,
-		"engineForce": 2781,
-		"gripFront": 1.35,
-		"gripRear": 1.32,
-		"maxSteer": 30,
+		"springStiffness": 372.0,
+		"springDamping": 21.08,
+		"topSpeed": 1504,
+		"engineForce": 3472,
+		"gripFront": 1.404,
+		"gripRear": 1.388,
+		"maxSteer": 30.0,
 		"frontDrive": 0.5,
-		"mass": 2.916,
-		"brakeForce": 3198
+		"mass": 3.348,
+		"brakeForce": 3993,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.73,
+		"stability": 13.2
 	}
 }

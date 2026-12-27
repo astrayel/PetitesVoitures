@@ -1,7 +1,7 @@
 """Décor de l'accueil : un établi de garage. La voiture est posée en (0, 0) sur le plateau, à 84 cm."""
 from kit import Circuit
 
-c = Circuit("Garage", sun=(-32, -140), sun_lux=6000)
+c = Circuit("Garage", sun=(-32, -140), sun_lux=6000, scale=1.0)
 c.floor(-400, -350, 330, 350, "Concrete", 6)
 c.ceiling(-400, -350, 330, 350, 270)
 c.wall((250, -350), (250, 350), "Plaster_Blue", height=270)

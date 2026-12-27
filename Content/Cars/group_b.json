@@ -1,12 +1,13 @@
 {
 	"name": "Bison B",
 	"class": "Rallye",
+	"trait": "Puissance brute, à doser",
 	"shell": "group_b",
-	"shellHeight": -1.13,
-	"suspensionShown": 0,
-	"steerShown": 24,
-	"wheel": "wheel_rally",
-	"wheelWidth": 3.32,
+	"shellHeight": -1.63,
+	"suspensionShown": 1.03,
+	"steerShown": 20,
+	"wheel": "wheel_toy",
+	"wheelWidth": 3.6,
 	"paint": {
 		"r": 230,
 		"g": 194,
@@ -14,19 +15,24 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.71,
-		"halfWheelBase": 11.42,
-		"halfTrack": 7.95,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 12.0,
+		"halfTrack": 8.8,
 		"suspensionTravel": 2.8,
 		"springStiffness": 420.0,
 		"springDamping": 17.5,
-		"topSpeed": 1836,
-		"engineForce": 2288,
-		"gripFront": 1.41,
-		"gripRear": 1.335,
-		"maxSteer": 30,
-		"frontDrive": 0.5,
+		"topSpeed": 1926,
+		"engineForce": 2816,
+		"gripFront": 1.29,
+		"gripRear": 1.177,
+		"maxSteer": 29.4,
+		"frontDrive": 0.35,
 		"mass": 2.0,
-		"brakeForce": 2631
+		"brakeForce": 3238,
+		"turnRate": 2.98,
+		"turnGrip": 0.888,
+		"steerRate": 7.5,
+		"slideGrip": 0.805,
+		"stability": 8.7
 	}
 }

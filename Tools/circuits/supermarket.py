@@ -26,6 +26,7 @@ def gondola(c, x0, x1, y, kind, seed=0):
 
 def store(name, night=False, **options):
     c = Circuit(name, laps=3, sun=(-30, 75), sun_lux=0.01 if night else 9000, max_offset=300, ambience="amb_shop", night=0.6 if night else 0, exposure=-1 if night else 0, **options)
+    c.relief("Play_Rubber", "Plywood", high=130, seed=len(name))
     bays = [(at, 420, 5, 330) for at in range(500, W - 300, 560)]
     c.room(0, 0, W, D, H, "Plaster_White", "Vinyl_Floor", openings={"S": bays, "E": [(700, 300, 0, 260), (2500, 300, 0, 260)]})
     c.room(W + 12, 0, W + STOCK, D, H, "Block_Wall", "Hangar_Floor", openings={"O": [(700, 300, 0, 260), (2500, 300, 0, 260)]})
@@ -116,7 +117,7 @@ loose(c, [(900, 560), (1500, 350), (1300, 850), (700, 1290), (3000, 1010), (3500
 c.save("supermarket_sale")
 
 c = store("Supermarché, la nuit", night=True)
-c.route(*rounded([(1300, 1375, 4), (270, 1375, 4), (270, 2480, 4), (2140, 2480, 4), (2140, 1825, 4), (4050, 1825, 4), (4050, 450, 4), *[(x + dx, y, 4, 60) for x in (3220, 2100, 980) for dx, y in ((240, 450), (100, 240), (-100, 240), (-240, 450))],
+c.route(*rounded([(1300, 1375, 4), (270, 1375, 4), (270, 2480, 4), (2140, 2480, 4), (2140, 1825, 4), (4050, 1825, 4), (4050, 2500, 4), (W + 800, 2500, 4), (W + 800, 700, 4), (4050, 700, 4), (4050, 450, 4), *[(x + dx, y, 4, 60) for x in (3220, 2100, 980) for dx, y in ((240, 450), (100, 240), (-100, 240), (-240, 450))],
                   (270, 450, 4), (270, 925, 4), (2140, 925, 4), (2140, 1375, 4)], 150))
 loose(c, [(1000, 2380), (1700, 2580), (3000, 1750), (3500, 1900), (4180, 1100), (700, 1000), (1500, 850), (600, 1290), (2700, 350)], 3)
 c.save("supermarket_night")

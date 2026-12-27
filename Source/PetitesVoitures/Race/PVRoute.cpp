@@ -80,8 +80,8 @@ float FPVRoute::Locate(const FVector& Location, float Hint, float Window) const
 
 float FPVRoute::Restart(float Distance) const
 {
-	// La plaque d'accélération d'un looping ou d'une rampe, 140 cm avant, doit rester devant.
-	constexpr float RunUp = 260.f;
+	// La plaque d'accélération d'un looping ou d'une rampe, 245 cm avant, doit rester devant.
+	constexpr float RunUp = 380.f;
 	float Flat = 0.f;
 	for (float Back = Distance + RunUp; Back > Distance - Length; Back -= Step)
 	{
@@ -120,10 +120,10 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 	const auto IsSteep = [&Route](float At) { return FMath::Abs(Route.Direction(At).Z) > LaunchSlope; };
 	const bool bLooping = IsSteep(Here) || IsSteep(Here - 80.f) || IsSteep(Here + 80.f);
 	const float Aimed = Here + (bLooping ? 80.f : 50.f + Speed * 0.22f);
-	// Au départ chacun garde son couloir, puis rejoint la trajectoire en 6 m : sinon les deux files se percutent dès le feu vert.
+	// Au départ chacun garde son couloir, puis rejoint la trajectoire en 10 m : sinon les deux files se percutent dès le feu vert.
 	const FVector Right = (FVector::UpVector ^ Route.Direction(Here)).GetSafeNormal();
-	const double Lane = ((Car.GetLocation() - Route.At(Here)) | Right) * FMath::GetMappedRangeValueClamped(FVector2D(100., 600.), FVector2D(1., 0.), Progress.Total);
-	const FVector Local = Car.InverseTransformPosition(Route.At(Aimed) + Right * FMath::Clamp(Lane, -30., 30.));
+	const double Lane = ((Car.GetLocation() - Route.At(Here)) | Right) * FMath::GetMappedRangeValueClamped(FVector2D(100., 1000.), FVector2D(1., 0.), Progress.Total);
+	const FVector Local = Car.InverseTransformPosition(Route.At(Aimed) + Right * FMath::Clamp(Lane, -55., 55.));
 
 	// Vitesse admissible du virage le plus serré dans la distance de freinage : v² = adhérence x rayon.
 	const float Grip = Chassis.GetCornering() * FMath::Lerp(0.36f, 0.68f, Skill);

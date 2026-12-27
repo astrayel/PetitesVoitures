@@ -1,12 +1,13 @@
 {
 	"name": "Mastodonte",
 	"class": "Monster",
+	"trait": "Écrase tout, vire large",
 	"shell": "mastodon",
 	"shellHeight": -2.29,
 	"suspensionShown": 1.09,
 	"steerShown": 24,
 	"wheel": "wheel_monster",
-	"wheelWidth": 4.69,
+	"wheelWidth": 6.5,
 	"paint": {
 		"r": 198,
 		"g": 40,
@@ -14,9 +15,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 5.46,
-		"halfWheelBase": 11.26,
-		"halfTrack": 9.06,
+		"wheelRadius": 6.2,
+		"halfWheelBase": 13.43,
+		"halfTrack": 7.56,
 		"suspensionTravel": 5.0,
 		"springStiffness": 300.0,
 		"springDamping": 17.0,
@@ -24,9 +25,14 @@
 		"engineForce": 2500,
 		"gripFront": 1.35,
 		"gripRear": 1.32,
-		"maxSteer": 30,
+		"maxSteer": 30.0,
 		"frontDrive": 0.5,
 		"mass": 2.7,
-		"brakeForce": 2875
+		"brakeForce": 2875,
+		"turnRate": 3.1,
+		"turnGrip": 0.9,
+		"steerRate": 8.0,
+		"slideGrip": 0.75,
+		"stability": 12.0
 	}
 }

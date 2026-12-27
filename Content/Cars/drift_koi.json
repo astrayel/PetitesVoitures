@@ -1,12 +1,13 @@
 {
 	"name": "Koï",
 	"class": "Piste",
+	"trait": "Faite pour le travers",
 	"shell": "drift_koi",
-	"shellHeight": -1.05,
-	"suspensionShown": 0,
-	"steerShown": 24,
-	"wheel": "wheel_slick",
-	"wheelWidth": 3.57,
+	"shellHeight": -1.55,
+	"suspensionShown": 0.95,
+	"steerShown": 20,
+	"wheel": "wheel_mesh",
+	"wheelWidth": 3.6,
 	"paint": {
 		"r": 242,
 		"g": 92,
@@ -14,20 +15,25 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.73,
-		"halfWheelBase": 11.75,
-		"halfTrack": 8.37,
+		"wheelRadius": 3.2,
+		"halfWheelBase": 12.5,
+		"halfTrack": 8.7,
 		"suspensionTravel": 2.4,
 		"springStiffness": 520.0,
 		"springDamping": 21.0,
 		"rollCompensation": 0.8,
 		"topSpeed": 1960,
-		"engineForce": 2226,
-		"gripFront": 1.517,
-		"gripRear": 1.507,
-		"maxSteer": 26,
-		"frontDrive": 0.0,
+		"engineForce": 2394,
+		"gripFront": 1.39,
+		"gripRear": 1.292,
+		"maxSteer": 27.8,
+		"frontDrive": 0,
 		"mass": 1.8,
-		"brakeForce": 2560
+		"brakeForce": 2753,
+		"turnRate": 3.53,
+		"turnGrip": 0.942,
+		"steerRate": 9.9,
+		"slideGrip": 0.85,
+		"stability": 6.0
 	}
 }

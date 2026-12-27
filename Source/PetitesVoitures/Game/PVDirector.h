@@ -5,7 +5,7 @@
 
 class APVCar;
 
-/** Réalisateur local : survol du circuit avant le départ, caméras de bord de piste, travelling autour d'une voiture. */
+/** Réalisateur local : recul sur la grille avant le départ, caméras de bord de piste, travelling autour d'une voiture. */
 UCLASS()
 class APVDirector : public ACameraActor
 {
@@ -17,6 +17,8 @@ public:
 
 	enum class EShot : uint8 { Intro, Trackside, Orbit };
 	EShot Shot = EShot::Intro;
+	/** Avancement du plan d'ouverture, de 0 à 1. */
+	float Opening = 0.f;
 	TWeakObjectPtr<APVCar> Subject;
 
 private:

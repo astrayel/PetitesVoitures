@@ -35,6 +35,8 @@ private:
 	FText Watching() const;
 	/** Conduite en cours et touches d'essai. */
 	FText Handling() const;
+	/** Course finie ou film : la touche qui ramène au menu. */
+	FText Leaving() const;
 	bool ShowResults() const;
 	TArray<const APVRacer*> Ranking() const;
 	TSharedRef<SWidget> RankingLine(int32 Index);

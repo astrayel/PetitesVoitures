@@ -20,6 +20,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Notifications/SProgressBar.h"
+#include "Widgets/Text/STextBlock.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 
@@ -211,7 +212,7 @@ void SPVMenu::PauseScreen()
 	{
 		Row(INVTEXT("Recommencer"), FSimpleDelegate::CreateLambda([this] { World->ServerTravel(TEXT("?Restart"), false); }), true);
 	}
-	Row(INVTEXT("Quitter la course"), FSimpleDelegate::CreateLambda([this] { APVMenuMode::Open(World.Get()); }), true);
+	Row(INVTEXT("Retour au menu principal"), FSimpleDelegate::CreateLambda([this] { APVMenuMode::Open(World.Get()); }), true);
 }
 
 void SPVMenu::FilmsScreen()
@@ -345,9 +346,9 @@ void SPVMenu::GarageScreen()
 		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Finish = EPVFinish(Index); }); },
 		64.f, 0, [](int32 Index) { return PVStyle::Picture(FName(StaticEnum<EPVFinish>()->GetNameStringByValue(Index))); });
 	static const TArray<FName> Wheels = { NAME_None, TEXT("wheel_knobby"), TEXT("wheel_rally"), TEXT("wheel_slick"), TEXT("wheel_monster"), TEXT("wheel_retro"), TEXT("wheel_toy"),
-		TEXT("wheel_turbine"), TEXT("wheel_mesh"), TEXT("wheel_paddle"), TEXT("wheel_wire") };
+		TEXT("wheel_turbine"), TEXT("wheel_mesh"), TEXT("wheel_paddle"), TEXT("wheel_wire"), TEXT("wheel_petal") };
 	static const TCHAR* WheelNames[] = { TEXT("D'origine"), TEXT("Crampons"), TEXT("Rallye"), TEXT("Lisses"), TEXT("Chevrons"), TEXT("Flanc blanc"), TEXT("Étoile"),
-		TEXT("Turbine"), TEXT("Treillis"), TEXT("Pelles à sable"), TEXT("Rayons") };
+		TEXT("Turbine"), TEXT("Treillis"), TEXT("Pelles à sable"), TEXT("Rayons"), TEXT("Pétales") };
 	const auto Wheel = [Loadout] { return FMath::Max(0, Wheels.IndexOfByKey(Loadout().Wheel)); };
 	Pick(TEXT("Roues"), [Wheel] { return Str(WheelNames[Wheel()]); }, Wheels.Num(), Wheel,
 		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Wheel = Wheels[Index]; }); },
@@ -365,7 +366,12 @@ void SPVMenu::GarageScreen()
 
 	const TSharedRef<SVerticalBox> Stats = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[PVStyle::Text(TAttribute<FText>::CreateLambda([Data] { return Str(Data().Name); }), PVStyle::Title(34))]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[PVStyle::Text(TAttribute<FText>::CreateLambda([Data] { return Str(Data().Class); }), PVStyle::Label(18), FSlateColor(PVStyle::Accent))];
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[PVStyle::Text(TAttribute<FText>::CreateLambda([Data]
+		{
+			const float Front = Data().Chassis.FrontDrive;
+			return Str(Data().Class + (Front < 0.1f ? TEXT(" · propulsion") : Front > 0.8f ? TEXT(" · traction") : TEXT(" · quatre roues motrices")));
+		}), PVStyle::Label(18), FSlateColor(PVStyle::Accent))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[SNew(STextBlock).Text_Lambda([Data] { return Str(Data().Trait); }).Font(PVStyle::Label(20)).AutoWrapText(true).WrapTextAt(360.f)];
 	const auto Stat = [&](const TCHAR* Label, TFunction<float(const FPVChassis&)> Read)
 	{
 		Stats->AddSlot().AutoHeight().Padding(0.f, 5.f)
@@ -382,10 +388,12 @@ void SPVMenu::GarageScreen()
 			]
 		];
 	};
-	Stat(TEXT("Vitesse"), [](const FPVChassis& C) { return (C.TopSpeed - 1300.f) / 1000.f; });
-	Stat(TEXT("Reprise"), [](const FPVChassis& C) { return (C.EngineForce / C.Mass - 680.f) / 680.f; });
-	Stat(TEXT("Adhérence"), [](const FPVChassis& C) { return (C.GripFront + C.GripRear - 2.4f) / 1.f; });
-	Stat(TEXT("Masse"), [](const FPVChassis& C) { return (C.Mass - 1.4f) / 1.8f; });
+	Stat(TEXT("Vitesse"), [](const FPVChassis& C) { return (C.TopSpeed - 1400.f) / 900.f; });
+	Stat(TEXT("Reprise"), [](const FPVChassis& C) { return (C.EngineForce / C.Mass - 700.f) / 900.f; });
+	Stat(TEXT("Adhérence"), [](const FPVChassis& C) { return (C.GripFront + C.GripRear - 2.2f) / 1.1f; });
+	Stat(TEXT("Maniabilité"), [](const FPVChassis& C) { return (C.TurnRate - 2.6f) / 1.3f; });
+	Stat(TEXT("Glisse"), [](const FPVChassis& C) { return (15.f - C.Stability) / 9.f; });
+	Stat(TEXT("Masse"), [](const FPVChassis& C) { return (C.Mass - 1.f) / 3.f; });
 	Side(Stats);
 }
 
@@ -399,10 +407,10 @@ void SPVMenu::OptionsScreen()
 	UPVSettings* Settings = UPVSettings::Get();
 	Number(TEXT("Vivacité de la direction"), [Settings] { return FMath::RoundToInt(Settings->SteeringSpeed * 10.f); },
 		[Settings](int32 Value) { Settings->SteeringSpeed = Value / 10.f; }, 4, 20, &Percent);
-	Choice(TEXT("Conduite"), [Settings] { return Str(FPVHandling::All()[Wrap(Settings->Handling, FPVHandling::All().Num())].Name); }, [this, Settings](int32 Way)
+	Choice(TEXT("Conduite"), [Settings] { return Str(FPVHandling::All()[Wrap(Settings->Feel, FPVHandling::All().Num())].Name); }, [this, Settings](int32 Way)
 	{
-		Settings->Handling = Wrap(Settings->Handling + Way, FPVHandling::All().Num());
-		if (APVRace* Race = World->GetGameState<APVRace>(); Race && Race->HasAuthority()) { Race->SetHandling(Settings->Handling); }
+		Settings->Feel = Wrap(Settings->Feel + Way, FPVHandling::All().Num());
+		if (APVRace* Race = World->GetGameState<APVRace>(); Race && Race->HasAuthority()) { Race->SetHandling(Settings->Feel); }
 	});
 	Rows.Box->AddSlot().AutoHeight().Padding(0.f, 22.f, 0.f, 6.f)[PVStyle::Text(INVTEXT("Nom du pilote"), PVStyle::Label(18), FSlateColor(PVStyle::Muted))];
 	Rows.Box->AddSlot().AutoHeight()

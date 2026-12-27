@@ -55,7 +55,7 @@ void APVGameMode::InitGameState()
 	APVRace* Race = GetGameState<APVRace>();
 	Race->Mode = EPVMode(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Mode"), 0), 0, int32(EPVMode::Count) - 1));
 	Rules = UPVRules::Create(*this, Race->Mode);
-	int32 Handling = UGameplayStatics::GetIntOption(OptionsString, TEXT("Handling"), GetNetMode() == NM_DedicatedServer ? 0 : UPVSettings::Get()->Handling);
+	int32 Handling = UGameplayStatics::GetIntOption(OptionsString, TEXT("Handling"), GetNetMode() == NM_DedicatedServer ? 0 : UPVSettings::Get()->Feel);
 	FParse::Value(FCommandLine::Get(), TEXT("PVHandling="), Handling);
 	Race->SetHandling(Handling);
 	Race->Laps = uint8(FMath::Clamp(UGameplayStatics::GetIntOption(OptionsString, TEXT("Laps"), Circuit->GetData().Laps), 1, 99));
@@ -114,6 +114,9 @@ APawn* APVGameMode::SpawnDefaultPawnAtTransform_Implementation(AController* NewP
 void APVGameMode::AddBots()
 {
 	const TArray<FName> Cars = PVData::List(TEXT("Cars"));
+	// ?Field=a,b : voitures imposées aux premiers bots, dans leur livrée d'origine, pour les captures.
+	TArray<FString> Field;
+	UGameplayStatics::ParseOption(OptionsString, TEXT("Field")).ParseIntoArray(Field, TEXT(","));
 	for (int32 i = 0; i < Bots; ++i)
 	{
 		APVBot* Bot = GetWorld()->SpawnActor<APVBot>();
@@ -124,6 +127,11 @@ void APVGameMode::AddBots()
 		FPVLoadout& Loadout = Bot->GetPlayerState<APVRacer>()->Loadout;
 		Loadout.Car = Cars[Random.RandRange(0, Cars.Num() - 1)];
 		Loadout.Paint = FLinearColor::MakeFromHSV8(uint8(Random.RandRange(0, 255)), 215, 230).ToFColor(true);
+		if (Field.IsValidIndex(i) && Cars.Contains(*Field[i]))
+		{
+			Loadout = FPVLoadout();
+			Loadout.Car = *Field[i];
+		}
 		RestartPlayer(Bot);
 	}
 }
