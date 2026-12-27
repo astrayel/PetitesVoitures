@@ -15,8 +15,8 @@
 	},
 	"chassis": {
 		"wheelRadius": 3.51,
-		"halfWheelBase": 12.46,
-		"halfTrack": 7.17,
+		"halfWheelBase": 12.47,
+		"halfTrack": 7.14,
 		"suspensionTravel": 2.4,
 		"springStiffness": 520.0,
 		"springDamping": 21.0,

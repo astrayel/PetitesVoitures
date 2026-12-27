@@ -6,7 +6,7 @@
 	"suspensionShown": 0.92,
 	"steerShown": 18,
 	"wheel": "wheel_retro",
-	"wheelWidth": 2.41,
+	"wheelWidth": 2.42,
 	"paint": {
 		"r": 108,
 		"g": 63,
@@ -15,7 +15,7 @@
 	},
 	"chassis": {
 		"wheelRadius": 2.9,
-		"halfWheelBase": 12.21,
+		"halfWheelBase": 12.24,
 		"halfTrack": 6.37,
 		"suspensionTravel": 2.8,
 		"springStiffness": 395.2,

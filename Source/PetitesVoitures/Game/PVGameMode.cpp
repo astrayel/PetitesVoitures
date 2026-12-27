@@ -114,7 +114,7 @@ APawn* APVGameMode::SpawnDefaultPawnAtTransform_Implementation(AController* NewP
 void APVGameMode::AddBots()
 {
 	const TArray<FName> Cars = PVData::List(TEXT("Cars"));
-	// ?Field=a,b : voitures imposées aux premiers bots, pour les captures.
+	// ?Field=a,b : voitures imposées aux premiers bots, dans leur livrée d'origine, pour les captures.
 	TArray<FString> Field;
 	UGameplayStatics::ParseOption(OptionsString, TEXT("Field")).ParseIntoArray(Field, TEXT(","));
 	for (int32 i = 0; i < Bots; ++i)
@@ -126,11 +126,12 @@ void APVGameMode::AddBots()
 		const FRandomStream Random(i * 7919 + 17);
 		FPVLoadout& Loadout = Bot->GetPlayerState<APVRacer>()->Loadout;
 		Loadout.Car = Cars[Random.RandRange(0, Cars.Num() - 1)];
+		Loadout.Paint = FLinearColor::MakeFromHSV8(uint8(Random.RandRange(0, 255)), 215, 230).ToFColor(true);
 		if (Field.IsValidIndex(i) && Cars.Contains(*Field[i]))
 		{
+			Loadout = FPVLoadout();
 			Loadout.Car = *Field[i];
 		}
-		Loadout.Paint = FLinearColor::MakeFromHSV8(uint8(Random.RandRange(0, 255)), 215, 230).ToFColor(true);
 		RestartPlayer(Bot);
 	}
 }

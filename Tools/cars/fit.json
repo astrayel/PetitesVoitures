@@ -13,8 +13,8 @@
 	"apex": {
 		"length": 45.6,
 		"wheelRadius": 3.51,
-		"halfWheelBase": 12.46,
-		"halfTrack": 7.17,
+		"halfWheelBase": 12.47,
+		"halfTrack": 7.14,
 		"wheelWidth": 4.04,
 		"ride": 0.15,
 		"bump": 0.5,
@@ -160,10 +160,10 @@
 	},
 	"estafette": {
 		"length": 44.7,
-		"wheelRadius": 2.63,
-		"halfWheelBase": 12.98,
-		"halfTrack": 6.67,
-		"wheelWidth": 2.19,
+		"wheelRadius": 2.62,
+		"halfWheelBase": 12.97,
+		"halfTrack": 6.66,
+		"wheelWidth": 2.18,
 		"ride": 0.15,
 		"bump": 0.5,
 		"lock": 18
@@ -191,11 +191,11 @@
 		"wheelWidth": 3.89
 	},
 	"gravel_king": {
-		"length": 42.3,
-		"wheelRadius": 3.03,
-		"halfWheelBase": 13.08,
-		"halfTrack": 6.65,
-		"wheelWidth": 2.78,
+		"length": 42.4,
+		"wheelRadius": 3.02,
+		"halfWheelBase": 13.1,
+		"halfTrack": 6.66,
+		"wheelWidth": 2.77,
 		"ride": 0.15,
 		"bump": 0.5,
 		"lock": 18
@@ -245,18 +245,18 @@
 		"wheelWidth": 4.41
 	},
 	"icebreaker": {
-		"length": 42.9,
+		"length": 43.0,
 		"wheelRadius": 6.0,
-		"halfWheelBase": 13.33,
-		"halfTrack": 7.69,
+		"halfWheelBase": 13.37,
+		"halfTrack": 7.68,
 		"wheelWidth": 6.29
 	},
 	"lowrider": {
 		"length": 44.4,
 		"wheelRadius": 2.9,
-		"halfWheelBase": 12.21,
+		"halfWheelBase": 12.24,
 		"halfTrack": 6.37,
-		"wheelWidth": 2.41,
+		"wheelWidth": 2.42,
 		"ride": 0.15,
 		"bump": 0.5,
 		"lock": 18
@@ -264,7 +264,7 @@
 	"mastodon": {
 		"length": 43.5,
 		"wheelRadius": 6.2,
-		"halfWheelBase": 13.42,
+		"halfWheelBase": 13.43,
 		"halfTrack": 7.56,
 		"wheelWidth": 6.5
 	},
@@ -272,7 +272,7 @@
 		"length": 43.2,
 		"wheelRadius": 3.7,
 		"halfWheelBase": 12.68,
-		"halfTrack": 7.25,
+		"halfTrack": 7.26,
 		"wheelWidth": 3.4
 	},
 	"mudlark": {

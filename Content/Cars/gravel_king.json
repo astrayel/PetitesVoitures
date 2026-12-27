@@ -6,7 +6,7 @@
 	"suspensionShown": 0.98,
 	"steerShown": 18,
 	"wheel": "wheel_rally",
-	"wheelWidth": 2.78,
+	"wheelWidth": 2.77,
 	"paint": {
 		"r": 29,
 		"g": 95,
@@ -14,9 +14,9 @@
 		"a": 255
 	},
 	"chassis": {
-		"wheelRadius": 3.03,
-		"halfWheelBase": 13.08,
-		"halfTrack": 6.65,
+		"wheelRadius": 3.02,
+		"halfWheelBase": 13.1,
+		"halfTrack": 6.66,
 		"suspensionTravel": 2.8,
 		"springStiffness": 436.8,
 		"springDamping": 18.2,
