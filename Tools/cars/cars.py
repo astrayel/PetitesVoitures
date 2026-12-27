@@ -120,6 +120,11 @@ def drawn(radius, base, track, width, wheel=None, arches=True):
     return dict(drawn=dict(wheelRadius=radius, halfWheelBase=base, halfTrack=track, wheelWidth=width, arches=arches), **({"wheel": wheel} if wheel else {}))
 
 
+def monster(springs):
+    """Monster truck : carrosserie de roads.py sur le châssis démontable, grandes roues."""
+    return dict(kit=BUGGY, scale=0.72, wheel="wheel_monster", wheelRadius=6.2, wheelWidth=5.6, halfTrack=11.6, swap={"mint": springs, "navy": "black"})
+
+
 # Origine de chaque modèle (bases.py) : packs Fab de Renaud, son châssis démontable, ou dessin de roads.py. radius : roue plus grande que l'origine, cm.
 BASES = {
     "dune_hopper": dict(kit=BUGGY, scale=0.8),
@@ -158,7 +163,12 @@ BASES = {
     "bubble": drawn(2.8, 9.4, 7.4, 2.4),
     "deux_pattes": drawn(3.6, 12.6, 8.4, 2.4, arches=False),
     "roadster": drawn(3.8, 13.0, 8.2, 2.6, "wheel_wire", arches=False),
-    "hearse": dict(kit=BUGGY, scale=0.72, wheel="wheel_monster", wheelRadius=6.2, wheelWidth=5.6, halfTrack=11.6, swap={"mint": "purple", "navy": "black"}),
+    "touring_s": drawn(3.2, 12.6, 8.2, 3.5, "wheel_mesh"),
+    "pinecone": drawn(3.4, 12.0, 7.9, 3.2, "wheel_toy"),
+    "schoolbus": monster("black"),
+    "van_go": monster("white"),
+    "firehouse": monster("red"),
+    "hearse": monster("purple"),
     "apex": city(6, "Car"),
     "gravel_king": city(7, "Car"),
     "lowrider": city(3, "Car"),
@@ -166,11 +176,6 @@ BASES = {
     "mastodon": city(4, "Truck", radius=6.2),
     "icebreaker": city(5, "Car", radius=6.0),
     "estafette": city(9, "Van"),
-    "touring_s": city(12, "Car"),
-    "pinecone": city(13, "Car", radius=3.7),
-    "schoolbus": city(10, "Bus", radius=6.0),
-    "van_go": city(1, "Van", radius=6.0),
-    "firehouse": city(11, "Truck", radius=6.0),
     "night_owl": variety("SportsCar", skin="SportsCar_Body", hue=0.0),
     "rally_hatch": variety("Hatchback", skin="Hatchback_BODY", hue=0.53),
     "mudlark": variety("Pickup", skin="Pickup_Body", hue=0.12, radius=4.4),

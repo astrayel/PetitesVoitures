@@ -126,7 +126,10 @@ class Body:
             rows, columns = high - low, SIZE
             # Point de l'espace sous chaque pixel ; le tour de la coque est en largeur, sa longueur en hauteur.
             closed = np.concatenate([grid, grid[:, :1]], 1)
-            v, u = np.clip((np.arange(rows) + 0.5 - 4) / (rows - 8), 0, 1) * (len(closed) - 1), (np.arange(columns) + 0.5) / columns * (closed.shape[1] - 1)
+            # Hauteur de chaque anneau selon la distance parcourue : les deux bouts, courts mais hauts, gardent leur netteté.
+            reach = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(grid, axis=0), axis=2).max(1) + 1e-4)])
+            reach /= reach[-1]
+            v, u = np.interp(np.clip((np.arange(rows) + 0.5 - 4) / (rows - 8), 0, 1), reach, np.arange(len(grid))), (np.arange(columns) + 0.5) / columns * (closed.shape[1] - 1)
             i, j = np.minimum(v.astype(int), len(closed) - 2), np.minimum(u.astype(int), closed.shape[1] - 2)
             a, b = (v - i)[:, None, None], (u - j)[None, :, None]
             place = (closed[i][:, j] * (1 - b) + closed[i][:, j + 1] * b) * (1 - a) + (closed[i + 1][:, j] * (1 - b) + closed[i + 1][:, j + 1] * b) * a
@@ -134,7 +137,7 @@ class Body:
             colour[pixels], rough[pixels], metal[pixels] = c, r, m
             for axis, sign in ((1, -1), (0, 1)):
                 span = np.linalg.norm(np.gradient(place, axis=axis), axis=2)
-                relief[pixels, :, 0 if axis else 1] = sign * np.gradient(height, axis=axis) / np.maximum(span, 0.012)
+                relief[pixels, :, 0 if axis else 1] = sign * np.gradient(height, axis=axis) / np.maximum(span, 0.012) * (span > 0.012)
             base = sum(map(len, points))
             across = grid.shape[1]
             points.append(grid.reshape(-1, 3))
@@ -142,7 +145,7 @@ class Body:
             n, k = n.ravel(), k.ravel()
             faces.append(base + np.stack([n * across + k, n * across + (k + 1) % across, (n + 1) * across + (k + 1) % across, (n + 1) * across + k], 1))
             lids += [(range(base, base + across), (low + 5) / SIZE), (range(base + len(grid) * across - across, base + len(grid) * across), (low + rows - 5) / SIZE)]
-            along = lambda n: (low + 4 + n / (len(grid) - 1) * (rows - 8)) / SIZE
+            along = lambda n: (low + 4 + reach[n] * (rows - 8)) / SIZE
             uvs.append(np.stack([np.stack([k / across, along(n)], 1), np.stack([(k + 1) / across, along(n)], 1), np.stack([(k + 1) / across, along(n + 1)], 1), np.stack([k / across, along(n + 1)], 1)], 1))
             low = high
         mesh = bpy.data.meshes.new(self.name)

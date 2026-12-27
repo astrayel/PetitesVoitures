@@ -157,15 +157,14 @@
 		"lock": 18
 	},
 	"firehouse": {
-		"votes": [
-			405,
-			644
-		],
-		"length": 36.7,
-		"wheelRadius": 6.03,
-		"halfWheelBase": 11.48,
-		"halfTrack": 9.78,
-		"wheelWidth": 5.14
+		"length": 42.0,
+		"wheelRadius": 6.2,
+		"halfWheelBase": 11.88,
+		"halfTrack": 11.6,
+		"wheelWidth": 5.6,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"gecko": {
 		"length": 33.7,
@@ -306,15 +305,14 @@
 		"lock": 25
 	},
 	"pinecone": {
-		"votes": [
-			769,
-			642
-		],
-		"length": 42.0,
-		"wheelRadius": 3.62,
-		"halfWheelBase": 11.99,
-		"halfTrack": 7.65,
-		"wheelWidth": 2.89
+		"length": 45.7,
+		"wheelRadius": 3.4,
+		"halfWheelBase": 12.0,
+		"halfTrack": 7.9,
+		"wheelWidth": 3.2,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"rally_hatch": {
 		"length": 42.7,
@@ -377,15 +375,14 @@
 		"lock": 25
 	},
 	"schoolbus": {
-		"votes": [
-			349,
-			361
-		],
-		"length": 39.7,
-		"wheelRadius": 5.34,
-		"halfWheelBase": 11.45,
-		"halfTrack": 8.39,
-		"wheelWidth": 4.3
+		"length": 41.8,
+		"wheelRadius": 6.2,
+		"halfWheelBase": 11.88,
+		"halfTrack": 11.6,
+		"wheelWidth": 5.6,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"scorpio": {
 		"length": 37.6,
@@ -478,25 +475,23 @@
 		"lock": 25
 	},
 	"touring_s": {
-		"votes": [
-			422,
-			294
-		],
-		"length": 44.0,
-		"wheelRadius": 3.39,
-		"halfWheelBase": 12.33,
-		"halfTrack": 7.95,
-		"wheelWidth": 3.33
+		"length": 46.0,
+		"wheelRadius": 3.2,
+		"halfWheelBase": 12.6,
+		"halfTrack": 8.2,
+		"wheelWidth": 3.5,
+		"ride": 0,
+		"bump": 0.6,
+		"lock": 20
 	},
 	"van_go": {
-		"votes": [
-			381,
-			505
-		],
-		"length": 38.8,
-		"wheelRadius": 5.48,
-		"halfWheelBase": 11.86,
-		"halfTrack": 8.87,
-		"wheelWidth": 4.72
+		"length": 37.8,
+		"wheelRadius": 6.2,
+		"halfWheelBase": 11.88,
+		"halfTrack": 11.6,
+		"wheelWidth": 5.6,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	}
 }

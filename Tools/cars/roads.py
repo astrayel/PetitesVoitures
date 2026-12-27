@@ -579,6 +579,164 @@ def hearse(car):
     return look
 
 
+def schoolbus(car):
+    """Car de ramassage court : capot, toit rond, bandes noires, panneau d'arrêt."""
+    look = Livery()
+    hull(car, 10.6, [(27.4, 0.74, 12.2, 15.8, 16.8, 0.86), (25, 0.84, 11.0, 17.4, 18.6, 0.86), (15.4, 0.92, 12.6, 18.4, 19.8, 0.86), (12.2, 1.0, 10.0, 19.0, 20.4, 0.9), (-24, 1.0, 10.0, 19.0, 20.4, 0.9), (-26.4, 0.98, 11.0, 18.6, 20.0, 0.9)], BOXY, (0.6, 0.3))
+    cabin(car, look, (12.6, 10.8, -24.8, -26.6), 19.6, 29.6, (10.0, 9.0), (6.4, 0.2, -6.0, -12.2, -18.4), (0.1, 0.12, 0.42, 0.44), 0.4)
+    for z in (13.0, 15.4, 17.8):
+        look.fill("side", [(30 if z < 17 else 12, z), (30 if z < 17 else 12, z + 0.55), (-30, z + 0.55), (-30, z)], "black", lambda x, y, z: abs(y) > 6, [LOW])
+    face(look, 1, "chrome", box(0, 12.8, 4.2, 16.6), x=24)
+    for k in range(5):
+        face(look, 1, "black", box(0, 13.2 + k * 0.7, 3.9, 13.5 + k * 0.7), x=24)
+    car.lamp((26.6, 6.2, 14.8), (1, 0, 0), 1.35)
+    for x, way in ((9.6, 1), (-26.2, -1)):
+        for y, trim in ((5.0, "tail"), (7.0, "yellow")):
+            car.turned([(0.95, -0.6), (1.0, 0.2), (0.75, 0.5), (0.1, 0.7)], (x + way * 0.6, y, 28.2), (way, 0, 0.1), trim, True, 24)
+    bumper(car, 28.6, 9.0, 11.2, "black", 0.7)
+    bumper(car, -27.4, 10.0, 11.4, "black", 0.7)
+    car.plate([(8.2 + 1.7 * math.cos(math.radians(22.5 + 45 * k)), 17.2 + 1.7 * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)], 10.7, 11.0, "red")
+    car.tube([(20, 8.4, 19.0), (20.6, 10.2, 20.2), (20.4, 10.8, 21.2)], 0.2, "black", mirror=True)
+    car.turned([(0.05, -0.4), (0.9, 0), (0.1, 0.35)], (20.4, 10.8, 22.0), (1, 0, 0), "chrome", True, 24)
+    face(look, -1, "tail", box(7.4, 13.6, 9.0, 15.2), x=24)
+    look.line("face", [(0, 10.6), (0, 27.4)], lambda x, y, z: x < -24.6, width=0.18)
+    look.line("face", [(4.4, 11.6), (4.4, 28)], lambda x, y, z: x < -24.6, width=0.18)
+    lids(look, (26.0, 13.4), None, 7.8)
+    look.line("side", [(12.0, 10), (12.0, 22)], skins=[LOW])
+    return look
+
+
+def van_go(car):
+    """Fourgon des années 70 : nez plat, hublots, vagues peintes, galerie."""
+    look = Livery()
+    hull(car, 10.4, [(23.4, 0.86, 11.6, 17.4, 19.0, 0.9), (21.6, 0.96, 10.2, 18.0, 19.8, 0.9), (16, 1.0, 11.6, 18.4, 20.2, 0.9), (-22, 1.0, 11.0, 18.4, 20.2, 0.9), (-24, 0.95, 12.0, 18.0, 19.8, 0.9)], (0.2, 0.3, 0.25, 0.2), (1.0, 0.5))
+    cabin(car, look, (22.2, 16.6, -21.4, -23.6), 19.2, 29.2, (9.8, 8.4), (9.4, -40), (0.1, 0.12, 0.4, 0.4), 0.5)
+    # Flancs pleins derrière la porte, avec deux hublots ronds.
+    look.fill("side", [(9.0, 19.2), (9.0, 29.4), (-26, 29.4), (-26, 19.2)], "paint", lambda x, y, z: abs(y) > 7.4, [CABIN])
+    for x in (0.4, -13.6):
+        bodies.porthole(car, CABIN, x, 24.2, 2.3)
+    for k, finish in enumerate(("white", "orange", "purple")):
+        wave = [(x, 14.4 + k * 1.5 + 1.7 * math.sin(x / 6.2) + (0.055 * max(0, 6 - x)) ** 2 * 3) for x in np.linspace(26, -26, 40)]
+        look.fill("side", [*wave, *[(x, z + 1.1) for x, z in wave[::-1]]], finish, lambda x, y, z: abs(y) > 6)
+    face(look, 1, "white", box(0, 13.0, 12, 15.8), x=20)
+    car.lamp((23.6, 6.6, 15.2), (1, 0.05, 0), 1.6)
+    car.turned([(2.0, -0.3), (2.0, 0.25), (1.6, 0.35), (1.6, 0.1), (0.05, 0.1)], (24.2, 0, 16.6), (1, 0, 0), "chrome", sides=40)
+    bumper(car, 25.2, 9.4, 11.2, "chrome", 0.65)
+    bumper(car, -25.4, 9.4, 11.4, "chrome", 0.65)
+    mirrors(car, 19.0, 10.2, 21.4, "chrome")
+    for x in (10, 0, -10, -18):
+        car.tube([(x, 7.0, 28.6), (x, 7.0, 30.4), (x, -7.0, 30.4), (x, -7.0, 28.6)], 0.24, "chrome", smooth=False)
+    car.tube([(12, 7.0, 30.6), (-19, 7.0, 30.6)], 0.28, "chrome", mirror=True)
+    # Planche de surf sur la galerie.
+    car.loft([(15.4, 0.3, 31.6, 0.6, 31.8, 0.6, 32.0, 0.3, 32.2), (9, 1.8, 30.9, 2.3, 31.2, 2.3, 31.6, 1.8, 31.8), (-4, 2.2, 30.8, 2.8, 31.1, 2.8, 31.5, 2.2, 31.7), (-16, 1.4, 30.9, 1.9, 31.1, 1.9, 31.5, 1.4, 31.7), (-20, 0.4, 31.0, 0.7, 31.2, 0.7, 31.5, 0.4, 31.6)], EGG, (0.2, 0.2), 80, (0, 0, 0.1))
+    look.fill("side", [(40, 0), (40, 50), (-40, 50), (-40, 0)], "cream", skins=[2])
+    look.fill("top", [(40, 0), (40, 0.5), (-40, 0.5), (-40, 0)], "red", skins=[2])
+    look.fill("top", [(5, 0.9), (5, 3.4), (2, 3.4), (2, 0.9)], "blue", skins=[2])
+    face(look, -1, "tail", box(7.6, 13.4, 9.2, 16.4), x=20)
+    look.line("face", [(0, 11), (0, 28)], lambda x, y, z: x < -20, width=0.18)
+    doors(look, (15.6, 9.2, 1.6), 12.4, 19.4)
+    return look
+
+
+def firehouse(car):
+    """Camion de pompiers : cabine avancée, coffres à rideaux, échelle, gyrophares."""
+    look = Livery()
+    hull(car, 10.4, [(26.6, 0.92, 11.4, 18.0, 19.4, 0.92), (25, 0.98, 10.2, 18.4, 20.0, 0.92), (10.4, 1.0, 11.0, 18.4, 20.0, 0.92), (9.4, 1.0, 11.0, 23.0, 24.4, 0.92), (-25, 1.0, 11.0, 23.0, 24.4, 0.92), (-26.4, 0.97, 11.6, 22.6, 24.0, 0.92)], BOXY, (0.7, 0.3))
+    cabin(car, look, (25.8, 23.0, 11.0, 9.6), 19.4, 27.4, (9.8, 9.0), (17.4,), (0.1, 0.12, 0.25, 0.25), 0.3, rear=False)
+    # Bandes, rideaux d'aluminium des coffres.
+    look.fill("side", [(40, 12.6), (40, 14.0), (-40, 14.0), (-40, 12.6)], "white", skins=[LOW])
+    look.fill("side", [(40, 14.3), (40, 14.7), (-40, 14.7), (-40, 14.3)], "yellow", skins=[LOW])
+    for x0, x1 in ((7.6, 0.6), (-0.4, -7.4), (-8.4, -15.4), (-16.4, -23.4)):
+        look.fill("side", [(x0, 15.6), (x0, 22.4), (x1, 22.4), (x1, 15.6)], "chrome", lambda x, y, z: abs(y) > 6, [LOW])
+        for k in range(8):
+            look.line("side", [(x0, 16.4 + k * 0.75), (x1, 16.4 + k * 0.75)], lambda x, y, z: abs(y) > 6, [LOW], width=0.1)
+        car.tube([((x0 + x1) / 2 - 1, 10.35, 16.0), ((x0 + x1) / 2 + 1, 10.35, 16.0)], 0.16, "black", mirror=True)
+    face(look, 1, "white", box(0, 13.4, 12, 17.8), x=22)
+    face(look, 1, "black", box(0, 13.8, 4.0, 17.2), x=22)
+    for k in range(5):
+        car.tube([(27.3, -3.8, 14.2 + k * 0.65), (27.4, 0, 14.2 + k * 0.65), (27.3, 3.8, 14.2 + k * 0.65)], 0.16, "chrome")
+    car.lamp((26.8, 6.6, 15.4), (1, 0, 0), 1.35)
+    bumper(car, 28.6, 9.8, 11.6, "chrome", 0.9)
+    bumper(car, -27.6, 9.8, 11.8, "chrome", 0.7)
+    # Échelle à deux plans sur son berceau.
+    for y, z, x0, x1 in ((2.6, 28.4, 24.0, -26.0), (1.9, 29.6, 19.0, -24.0)):
+        for rise in (0, 1.5):
+            car.tube([(x0, y, z + rise), (x1, y, z + rise)], 0.24, "alloy", mirror=True)
+        for k in range(int((x0 - x1) / 2.2)):
+            x = x0 - 1 - k * 2.2
+            car.tube([(x, -y, z), (x, y, z)], 0.17, "alloy")
+            car.tube([(x, y, z), (x - 1.1, y, z + 1.5), (x - 2.2, y, z)], 0.1, "alloy", mirror=True, smooth=False)
+    car.turned([(3.6, 0), (3.6, 1.0), (2.6, 1.4), (2.4, 3.6)], (-16, 0, 24.0), (0, 0, 1), "black")
+    car.plate([(20.4, 27.4), (18.8, 27.4), (18.8, 28.4), (20.4, 28.4)], -8.2, 8.2, "black", bevel=0.2)
+    for y in (4.4, 7.0):
+        car.turned([(1.15, 0), (1.15, 1.0), (0.9, 1.5), (0.1, 1.7)], (19.6, y, 28.2), (0, 0, 1), "blue", True, 28)
+    for y in (6.4,):
+        # Tuyau enroulé à l'arrière.
+        car.turned([(1.2, 0), (2.2, 0.05), (2.35, 0.45), (2.2, 0.9), (1.2, 0.95), (1.1, 0.5), (0.1, 0.5)], (-26.8, y, 18.0), (-1, 0, 0), "ivory", True)
+    face(look, -1, "tail", box(7.8, 13.0, 9.4, 14.8), x=22)
+    mirrors(car, 23.6, 10.4, 21.6, "black")
+    number(look, "9", 13.8, 16.6, 1.3)
+    doors(look, (23.4, 17.4, 10.6), 12.0, 19.4)
+    return look
+
+
+def touring_s(car):
+    """Berline de tourisme : caisse basse, lame large, aileron de malle."""
+    look = Livery()
+    hull(car, 10.0, [(21, 0.82, 1.5, 5.0, 5.9), (19, 0.94, 1.3, 6.0, 7.0), (12.6, 1.0, 1.2, 7.2, 8.0, 0.84), (6, 0.94, 1.3, 7.3, 8.6), (-6, 0.94, 1.3, 7.7, 9.0), (-12.6, 1.0, 1.3, 8.0, 9.2, 0.84), (-19, 0.95, 1.8, 7.9, 9.0), (-21, 0.88, 2.6, 7.4, 8.6)])
+    cabin(car, look, (8.8, 2.6, -7.6, -14.0), 8.4, 13.2, (8.3, 6.3), (-1.8, -9.0))
+    car.wing(-17.4, 13.6, 17.6, 4.2, "black", "black", tilt=8, plate=(-1.2, 1.0))
+    car.plate([(-16.0, 8.8), (-17.8, 8.8), (-19.8, 13.6), (-18.0, 13.8)], 4.6, 5.0, "black", mirror=True)
+    car.plate([(22.6, 9.0), (23.0, 0), (22.6, -9.0), (17.4, -10.0), (17.4, 10.0)], 0.85, 1.2, "black", "z")
+    car.plate([(6.8, 8.0), (6.8, 9.7), (-6.8, 9.7), (-6.8, 8.0)], 1.0, 1.3, "black", "z", True)
+    mirrors(car, 5.8, 9.0, 9.4)
+    look.fill("face", [(4.4, 5.1), (8.2, 5.5), (8.4, 6.7), (4.8, 6.3)], "lamp", lambda x, y, z: x > 15, [LOW])
+    face(look, 1, "black", box(0, 5.2, 3.8, 6.1), [(0, 1.8), (7.4, 1.8), (6.6, 4.2), (0, 4.2)])
+    face(look, -1, "tail", [(4.6, 6.4), (8.8, 6.4), (8.8, 7.8), (5.2, 7.8)])
+    face(look, -1, "black", box(0, 2.0, 7.6, 3.8))
+    look.fill("side", [(24, 0), (24, 3.0), (10, 3.6), (-2, 7.0), (-10, 14), (-24, 14), (-24, 0)], "navy", lambda x, y, z: (abs(y) > 5) & (x > -20.6), [LOW])
+    look.fill("side", [(24, 3.0), (24, 3.7), (10.4, 4.3), (-1.2, 7.7), (-8, 14), (-10, 14), (-2, 7.0), (10, 3.6)], "yellow", lambda x, y, z: abs(y) > 5, [LOW])
+    look.fill("top", [(24, 1.0), (24, 2.2), (8.8, 3.2), (8.8, 1.6)], "yellow", lambda x, y, z: z > 6, [LOW])
+    number(look, "24", 1.2, 5.6)
+    doors(look, (5.6, -2.0, -8.8), 2.0, 8.8)
+    lids(look, (19.0, 9.0), (-14.4, -20.4), 7.4)
+    return look
+
+
+def pinecone(car):
+    """Berline de rallye à trois volumes : lignes droites, phares ronds, roue de secours sur le toit."""
+    look = Livery()
+    hull(car, 9.4, [(20.6, 0.94, 2.8, 7.0, 7.8, 0.88), (19.4, 0.97, 2.2, 7.4, 8.2, 0.88), (12, 1.0, 2.0, 7.8, 8.6, 0.88), (6, 0.98, 2.0, 8.0, 8.9, 0.88), (-7, 0.98, 2.0, 8.2, 9.1, 0.88), (-12, 1.0, 2.0, 8.2, 9.1, 0.88), (-19, 0.97, 2.4, 8.0, 8.9, 0.88), (-20.6, 0.94, 3.0, 7.6, 8.6, 0.88)], BOXY, (0.3, 0.3))
+    cabin(car, look, (8.0, 4.8, -8.0, -12.4), 8.7, 14.0, (8.1, 7.0), (-1.6,), (0.1, 0.12, 0.2, 0.2))
+    for y, r in ((7.0, 1.15), (4.5, 1.0)):
+        car.lamp((20.8, y, 6.0), (1, 0, 0), r)
+    for y in (1.7, 4.6):
+        car.lamp((22.4, y, 7.8), (1, 0, 0), 1.35, "yellow")
+    car.tube([(22.0, 6.0, 5.0), (22.0, 6.0, 6.4), (22.0, -6.0, 6.4), (22.0, -6.0, 5.0)], 0.28, "black", smooth=False)
+    bumper(car, 21.8, 9.0, 4.0, "chrome", 0.55, 2.0)
+    bumper(car, -21.8, 9.0, 4.2, "chrome", 0.55, 2.0)
+    car.plate([(-18.6, 8.8), (-21.0, 9.8), (-21.2, 9.4), (-20.0, 8.4)], -8.0, 8.0, "paint", bevel=0.12)
+    for x in (2.4, -5.8):
+        car.tube([(x, 6.4, 13.6), (x, 6.4, 15.0), (x, -6.4, 15.0), (x, -6.4, 13.6)], 0.22, "black", smooth=False)
+    car.tube([(3.0, 6.4, 15.0), (-7.0, 6.4, 15.0)], 0.24, "black", mirror=True)
+    place, axis = (-2.0, 0, 15.2), (0, 0, 1)
+    car.turned([(2.2, 0), (3.2, 0), (3.5, 0.5), (3.5, 1.9), (3.2, 2.4), (2.2, 2.4)], place, axis, "rubber")
+    car.turned([(2.25, 0.6), (2.25, 2.0), (1.8, 1.8), (0.6, 1.9), (0.5, 2.3), (0.1, 2.3)], place, axis, "rim")
+    mirrors(car, 6.0, 8.6, 9.8, "chrome")
+    for x in (7.6, -16.6):
+        car.plate([(x, 3.4), (x - 0.25, 3.4), (x - 0.9, 0.5), (x - 0.6, 0.5)], 6.4, 9.6, "red", mirror=True, bevel=0.05)
+    face(look, 1, "black", box(0, 4.8, 8.6, 7.1), x=18)
+    face(look, -1, "tail", box(5.4, 5.8, 8.4, 7.4), x=18)
+    face(look, -1, "black", box(0, 5.4, 3.0, 7.0), x=18)
+    for k, finish in enumerate(("cream", "red", "cream")):
+        look.fill("side", [(24, 3.2 + k * 0.8), (24, 3.95 + k * 0.8), (-24, 3.95 + k * 0.8), (-24, 3.2 + k * 0.8)], finish, lambda x, y, z: abs(y) > 5, [LOW])
+    look.fill("top", [(24, 0), (24, 6.6), (8.2, 6.6), (8.2, 0)], "black", lambda x, y, z: z > 7.6, [LOW])
+    number(look, "14", 1.8, 5.6)
+    doors(look, (5.0, -1.8, -8.2), 2.6, 9.0)
+    lids(look, None, (-13.0, -20.0), 7.4)
+    return look
+
+
 def maker(ident):
     return globals().get(ident) or getattr(bodies, ident, None)
 
