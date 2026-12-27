@@ -10,7 +10,7 @@ function Edit([string]$Script, [string]$Log) {
 # -Extract : reprend d'abord dans les packs Fab les modèles des voitures de cars.BASES.
 if ($Extract) { Edit 'cars\extract.py' "$root\Saved\extract.log" }
 & $Python "$root\Tools\circuits\build.py" | Select-String 'gêne|Error' | ForEach-Object { $_.Line }
-foreach ($script in 'assets\prepare.py', 'cars\wheels.py', 'cars\bases.py', 'cars\shells.py', 'cars\thumbs.py') {
+foreach ($script in 'assets\prepare.py', 'cars\wheels.py', 'cars\bases.py', 'cars\thumbs.py') {
 	& $Blender -b -P "$root\Tools\$script" 2>&1 | Select-String 'PRET|SANS|Error' | ForEach-Object { $_.Line }
 }
 Edit 'assets\import_unreal.py' "$root\Saved\import.log"

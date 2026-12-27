@@ -202,7 +202,7 @@ def convert(ident, base):
     keep = [i for i, key in enumerate(order) if key in ("paint", "skin")]
     shells.open_arches(item, fit, lambda loop, _: loop.face.material_index in keep)
     if skins:
-        shells.textures(ident, skins[0], {role: SOURCE / name(skins[0]) / f"{role}.png" for role in ("color", "arm", "normal")}, base["hue"])
+        shells.textures(ident, {role: SOURCE / name(skins[0]) / f"{role}.png" for role in ("color", "arm", "normal")}, base["hue"])
         # L'image accompagne le maillage, pour les vignettes.
         look = item.data.materials[order.index("skin")]
         look.use_nodes = True
