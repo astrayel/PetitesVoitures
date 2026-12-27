@@ -563,6 +563,8 @@ void APVCar::Recover()
 	}
 	StuckSince = OnTrackAt = Now;
 	StuckTotal = Here;
+	// Le recul dépasse la fenêtre de recherche : sans cela la progression reste accrochée au tronçon quitté.
+	ResetProgress(Here);
 	SetActorLocationAndRotation(Route.At(Here) + FVector(0., 0., 12.), Route.Direction(Here).Rotation(), false, nullptr, ETeleportType::ResetPhysics);
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
