@@ -145,7 +145,7 @@ TOYS = [("Toy_Castle", 60, 0), ("Teddy_Bear", 45, 0.7), ("Toy_Robot", 34, 0.6), 
 
 def bedroom():
     c = Circuit("Loopings au salon de jeux", laps=3, sun=(-30, 70), sun_lux=9000, max_offset=120)
-    low, high = build(c, [("s", None), ("o", 85, 98), ("s", 240), ("t", 90, 210), ("s", None), ("t", 90, 200), ("s", 260, 45), ("t", -90, 170, 20), ("t", 90, 170, -20), ("s", 380, -45), ("t", 90, 230), ("s", 200), *finger(620), ("s", 200), *finger(620), ("s", 200), ("t", 90, 210)],
+    low, high = build(c, [("s", None), ("o", 60, 98), ("s", 240), ("t", 90, 210), ("s", None), ("t", 90, 200), ("s", 260, 45), ("t", -90, 170, 20), ("t", 90, 170, -20), ("s", 380, -45), ("t", 90, 230), ("s", 200), *finger(620), ("s", 200), *finger(620), ("s", 200), ("t", 90, 210)],
                       colors=("Plastic_Orange",), posts="Plastic_Blue")
     x0, y0, x1, y1 = low[0] - 260, low[1] - 260, high[0] + 260, high[1] + 260
     bays = [(at, 200, 80, 225) for at in np.arange(300, x1 - x0 - 150, 420)]
@@ -166,7 +166,7 @@ def bedroom():
 
 def attic():
     c = Circuit("Le grenier", laps=3, sun=(-22, 80), sun_lux=9000, max_offset=120, fog=0.03)
-    low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 420, -40), ("t", -180, 170, -20), ("s", 420, -20), ("o", 80, -98), ("s", 260), ("t", 90, 220), ("s", None),
+    low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 420, -40), ("t", -180, 170, -20), ("s", 420, -20), ("o", 58, -98), ("s", 260), ("t", 90, 220), ("s", None),
                           ("t", 90, 220), ("s", 860), ("t", 90, 220), ("s", 200), *finger(900), ("s", 200), *finger(600), ("s", 200), ("t", 90, 220)], colors=("Plastic_Red",), rim="Plastic_Yellow", posts="Planks")
     x0, y0, x1, y1 = low[0] - 240, low[1] - 240, high[0] + 240, high[1] + 240
     c.floor(x0, y0, x1, y1, "Planks", 6)
@@ -218,7 +218,7 @@ def workshop():
 
 def garden():
     c = Circuit("Pique-nique", laps=3, sun=(-42, 40), sun_lux=70000, max_offset=120, ambience="amb_play")
-    low, high = build(c, [("s", None), ("o", 90, 100), ("s", 300), ("t", 90, 260), ("s", 1400, 80), ("t", 90, 230, 20), ("s", 260), ("j", 130, 26), ("s", 260, -34), ("t", -90, 200), ("t", 180, 200, -20), ("s", 300, -10),
+    low, high = build(c, [("s", None), ("o", 62, 100), ("s", 300), ("t", 90, 260), ("s", 1400, 80), ("t", 90, 230, 20), ("s", 260), ("j", 130, 26), ("s", 260, -34), ("t", -90, 200), ("t", 180, 200, -20), ("s", 300, -10),
                           ("t", -90, 200), ("s", 260), ("t", 90, 230), ("s", 200), *finger(700, 200), ("s", None), ("t", 90, 230)], colors=("Plastic_Green",), rim="Plastic_Yellow", posts="Plastic_Red")
     x0, y0, x1, y1 = low[0] - 420, low[1] - 420, high[0] + 420, high[1] + 420
     c.box(x0 - 3000, y0 - 3000, x1 + 3000, y1 + 3000, -20, 0, "Grass")
@@ -235,7 +235,7 @@ def garden():
 
 def neon():
     c = Circuit("Nuit fluo", laps=3, sun=(-30, 70), sun_lux=0.01, max_offset=120, night=0.25, exposure=-1.2)
-    low, high = build(c, [("s", 700), ("o", 85, 98), ("s", None), ("t", 90, 230), ("s", 1500, 70), ("t", 90, 210, 40), ("s", 620, 30), ("o", 85, 98), ("s", 420), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
+    low, high = build(c, [("s", 700), ("o", 60, 98), ("s", None), ("t", 90, 230), ("s", 1500, 70), ("t", 90, 210, 40), ("s", 620, 30), ("o", 60, 98), ("s", 420), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
                           ("t", 90, 200), ("s", 200), *finger(700), ("s", None), ("t", 90, 230)], colors=("Plastic_Black",), rim="Neon_Cyan", posts="Neon_Pink")
     x0, y0, x1, y1 = low[0] - 260, low[1] - 260, high[0] + 260, high[1] + 260
     c.room(x0, y0, x1, y1, 420, "Museum_Blue", "Plastic_Black", ceiling="Plastic_Black", skirting="Neon_Pink")
@@ -254,8 +254,8 @@ def neon():
 
 def gym():
     c = Circuit("Le gymnase", laps=3, sun=(-32, 70), sun_lux=9000, max_offset=120, ambience="amb_hall")
-    low, high = build(c, [("s", 1000), ("o", 95, 100), ("s", None), ("t", 90, 320), ("s", 1900, 160), ("t", 90, 300, 40), ("s", 420), ("j", 150, 40), ("s", 800, -60),
-                          ("t", -90, 340, -40), ("t", 180, 240, -40), ("s", 460), ("o", 95, 100), ("s", 300), ("t", -90, 260), ("s", 300), ("t", 90, 300), ("s", 200), *finger(700, 200), ("s", None), ("t", 90, 300)], colors=("Plastic_Yellow", "Plastic_Orange"), rim="Plastic_Purple", posts="Plastic_White")
+    low, high = build(c, [("s", 1000), ("o", 66, 100), ("s", None), ("t", 90, 320), ("s", 1900, 160), ("t", 90, 300, 40), ("s", 420), ("j", 150, 40), ("s", 800, -60),
+                          ("t", -90, 340, -40), ("t", 180, 240, -40), ("s", 460), ("o", 66, 100), ("s", 300), ("t", -90, 260), ("s", 300), ("t", 90, 300), ("s", 200), *finger(700, 200), ("s", None), ("t", 90, 300)], colors=("Plastic_Yellow", "Plastic_Orange"), rim="Plastic_Purple", posts="Plastic_White")
     x0, y0, x1, y1 = low[0] - 420, low[1] - 420, high[0] + 420, high[1] + 420
     c.room(x0, y0, x1, y1, 900, "Block_Wall", "Oak_Floor", ceiling="Corrugated", openings={"S": [(at, 340, 380, 720) for at in np.arange(300, x1 - x0 - 200, 460)]})
     for x in (x0 + 90, x1 - 90):
