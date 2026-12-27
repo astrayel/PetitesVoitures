@@ -93,6 +93,7 @@ def mall(name, seed, night=False, shut=False):
     c = Circuit(name, max_offset=300, ambience="amb_hall", sun=(-48, 25), sun_lux=0.03 if night else 14000, night=0.5 if night else 0, exposure=-0.8 if night else 0)
     pick = random.Random(seed)
     c.floor(0, 0, W, D, "Marble_Floor", 12)
+    c.relief("Granite_Floor", "Marble", seed=seed + 20)
     for x in (-6, W + 6):
         c.wall((x, -DEEP - 12), (x, D + DEEP + 12), "Plaster_White", height=1080)
     # Verrière au centre, plafond plein sur les côtés.

@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 import mesh
+import relief
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools" / "assets"))
@@ -81,7 +82,7 @@ class Circuit:
         half = half if half is not None else 0 if arena or max_offset <= 150 else min(190, max(130, max_offset * 0.55))
         self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "halfWidth": half, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
                      "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": [], "boosts": []}
-        self.surfaces = {}
+        self.surfaces, self.hills = {}, None
 
     def route(self, *points):
         self.data["route"] = [xyz(*point) for point in points]
@@ -195,6 +196,10 @@ class Circuit:
         self.surfaces[name] = corners
         low, high = corners.min((0, 1)), corners.max((0, 1))
         self.add(f"@__{name}", ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]), 0, material, solid=solid)
+
+    def relief(self, top, side, **options):
+        """Remblaie à l'écriture les tronçons plats de la piste ; cotes en cm après agrandissement, voir relief.build."""
+        self.hills = {"top": top, "side_material": side, **options}
 
     def ribbon(self, name, path, width, material, thickness=4.0, rim=0.0, rim_width=2.0, bank=None, ups=None, rim_material=None):
         """Piste d'épaisseur donnée le long d'un chemin, avec rebords éventuels."""
@@ -414,6 +419,8 @@ class Circuit:
         self.resize()
         if self.data["route"] and not self.data["arena"]:
             self.line_up()
+            if self.hills:
+                relief.build(self, **self.hills)
         for surface, corners in self.surfaces.items():
             mesh.write(f"{name}__{surface}", corners)
         text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")

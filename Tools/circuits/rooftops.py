@@ -26,6 +26,7 @@ def roofs(name, ident, city, plots, route, seed, night=False, bridge="Planks", *
     """plots : (x0, y0, x1, y1, hauteur). Le tracé donne x, y ; sa hauteur vient du toit, et chaque vide reçoit une passerelle."""
     style = CITIES[city]
     c, pick = Circuit(name, max_offset=260, ambience="amb_city", sun=options.pop("sun", (-32, 60)), sun_lux=0.06 if night else options.pop("lux", 65000), night=0.7 if night else 0, exposure=-0.8 if night else 0, **options), random.Random(seed)
+    c.relief(style["roofs"][-1], style["ledge"], high=95, width=200, seed=seed + 60, floors=True)
     path = mesh.spline(rounded([(x, y, 0, *r) for x, y, *r in route], 200), 20.0)
     top = lambda x, y, m=0: next((h for x0, y0, x1, y1, h in plots if x0 + m <= x <= x1 - m and y0 + m <= y <= y1 - m), None)
     levels = [top(x, y, 25) for x, y, _ in path]

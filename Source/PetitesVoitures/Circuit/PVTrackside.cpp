@@ -36,9 +36,13 @@ namespace
 		}
 		for (FSample& Here : Out)
 		{
+			// Dans un virage relevé, la largeur se mesure le long de la chaussée : à plat, son bord haut passerait pour un mur.
+			FHitResult Road;
+			const bool bRoad = Hit(World, Here.At + FVector(0., 0., 14.), Here.At - FVector(0., 0., 30.), Road) && Road.ImpactNormal.Z > 0.9;
+			const FVector Across3D = bRoad ? FVector::VectorPlaneProject(Here.Right, Road.ImpactNormal).GetSafeNormal() : Here.Right;
 			for (const int32 Side : { 0, 1 })
 			{
-				const FVector Lateral = Here.Right * (Side ? 1. : -1.);
+				const FVector Lateral = Across3D * (Side ? 1. : -1.);
 				double Reach = Half;
 				bool bShared = false;
 				for (const FSample& Other : Out)

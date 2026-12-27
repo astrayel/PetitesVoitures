@@ -17,6 +17,8 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
     c.box(-9000, -8000, 15000, 12000, -30, -4, ground)
     ring = np.array(rounded([(0, 0, 0), (6000, 0, 0), (6000, 4000, 0), (0, 4000, 0)], 700))
     c.street("ring", mesh.spline(ring, 120))
+    c.data["halfWidth"] = 150
+    c.relief("Asphalt_Worn", ground, high=200, seed=seed + 50)
     for i in range(5):
         for row, (y, yaw) in enumerate(((1130, -90), (2870, 90))):
             facade, wall, roof = FACADES[(i * 2 + row * 3 + seed) % len(FACADES)]

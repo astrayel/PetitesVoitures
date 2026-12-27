@@ -20,10 +20,14 @@ def small_street(c, name, path, sidewalk=26, **looks):
         c.add("Box", (*here[:2], here[2] + 4.4), (45, 4, 0.8), "Road_Line", yaw=heading, pitch=slope, solid=False)
 
 
-def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road="Asphalt", grass="Grass", **options):
+def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road="Asphalt", grass="Grass", relief=230, water=None, **options):
     """Terrain, route posée dessus, voie ferrée en boucle, maisons le long de la route."""
     c, pick = Circuit(name, max_offset=260, ambience="amb_play", **options), random.Random(seed)
     ground = terrain(size, hills, step=50, noise=0.6, seed=seed)
+    # Ondulation d'ensemble : la route monte et descend partout, sauf au bord de la maquette et de l'eau.
+    x, y = ground[..., 0], ground[..., 1]
+    shore = np.min([x, size[0] - x, y, size[1] - y, *([np.hypot(np.maximum(water[0] - x, 0), np.maximum(water[1] - y, 0))] if water else [])], axis=0)
+    ground[..., 2] += relief * np.clip(shore / 700, 0, 1) * (1 + np.sin(x / 330 + seed) * np.cos(y / 370 + seed * 2)) / 2
     # Le relief s'aplanit sous la route : la chaussée épouse un profil lissé.
     path = mesh.spline(rounded([(x, y, 0, *r) for x, y, *r in corners], radius), 40.0)
     z = np.array([height(ground, x, y) for x, y, _ in path[:-1]])
@@ -50,7 +54,7 @@ def town(name, seed, size, hills, corners, radius=220, ground_look="Grass", road
         if not (60 < x < size[0] - 60 and 60 < y < size[1] - 60) or np.linalg.norm(path[:, :2] - spot, axis=1).min() < room + 100 or any(np.linalg.norm(spot - o) < room + r for o, r in placed):
             return False
         placed.append((spot, room))
-        c.add(prop, (x, y, height(ground, x, y) - 3), tall, yaw=yaw, mass=mass)
+        c.add(prop, (x, y, height(ground, x, y) - (0 if mass else 8)), tall, yaw=yaw, mass=mass)
         return True
 
     for here, turn, _ in stroll(path, 60, 150, 0):
@@ -103,7 +107,7 @@ def village():
 def harbour():
     size = (5800, 4000)
     corners = [(2500, 350), (500, 350), (350, 1300), (1300, 1500), (1300, 2100), (400, 2200), (400, 3600), (1350, 3600), (1400, 2850), (2400, 2850), (2450, 3600), (3700, 3600), (3700, 2350), (2350, 2050), (2400, 1200), (3900, 1150), (4100, 1950), (5350, 1950), (5350, 350)]
-    c, *rest = town("Le petit port", 2, size, [(850, 2900, 250, 30), (4650, 1150, 360, 60), (1900, 900, 300, 45), (3050, 2950, 300, 50)], corners, road="Cobbles", ground_look="Sand", sun=(-22, 140), sun_lux=45000)
+    c, *rest = town("Le petit port", 2, size, [(850, 2900, 250, 30), (4650, 1150, 360, 60), (1900, 900, 300, 45), (3050, 2950, 300, 50)], corners, road="Cobbles", ground_look="Sand", water=(4000, 2300), sun=(-22, 140), sun_lux=45000)
     put, ground = rest[2], rest[1]
     c.box(4000, 2300, size[0] + 5000, size[1] + 5000, -30, 8, "Water")
     for i, (prop, x, y, tall) in enumerate((("Pinnace", 4450, 2850, 150), ("Buoy", 4200, 2500, 60), ("Big_Ship", 5000, 3000, 210), ("Buoy", 4750, 3500, 60))):
