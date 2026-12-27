@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import Circuit, rounded
 from suburb import scatter
 
@@ -147,6 +148,7 @@ def roofs(name, ident, city, plots, route, seed, night=False, bridge="Planks", *
                 c.add("Cylinder", (x, y, base + z0), (wide, wide, z1 - z0), "Night_Office" if night else "Facade_Glass")
             c.add("Cylinder", (x, y, base + 9600), (60, 60, 1400), "Chrome")
         c.box(middle[0] - 400, middle[1] - 9600, middle[0] + 400, middle[1] - 9400, base + 4300, base + 4550, "Steel")
+    c.dress(themes.ROOF, len(ident) + seed)
     c.save(ident)
 
 

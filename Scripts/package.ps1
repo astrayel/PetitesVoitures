@@ -19,6 +19,8 @@ try {
 	Remove-Item $rules -ErrorAction SilentlyContinue
 }
 
+Copy-Item "$PSScriptRoot\Serveur.cmd" (Get-ChildItem $target -Directory -Filter Windows*).FullName
+
 # La règle d'exclusion est relue sur le résultat, et non supposée.
 $containers = Get-ChildItem $target -Recurse -Include *.pak, *.utoc
 $leaks = foreach ($file in $containers) { & "$Engine\Engine\Binaries\Win64\UnrealPak.exe" $file.FullName -List 2>&1 | Select-String 'private_' }

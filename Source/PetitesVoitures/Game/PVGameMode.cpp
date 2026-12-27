@@ -9,6 +9,7 @@
 #include "Misc/CommandLine.h"
 #include "Net/PVLanSubsystem.h"
 #include "PVData.h"
+#include "PetitesVoitures.h"
 #include "Race/PVBot.h"
 #include "Race/PVItems.h"
 #include "Race/PVRace.h"
@@ -26,6 +27,30 @@ namespace
 	constexpr double BotPatience = 4.;
 	/** Arrêté dans un looping, on n'en repart pas, et on le bouche. */
 	constexpr double LoopPatience = 1.;
+	/** Podium et replay, avant que le serveur ouvre le circuit suivant. */
+	constexpr double PodiumTime = 30.;
+
+	/** Pilote venu du réseau : ni bot, ni spectateur, ni l'hôte invisible d'un serveur. */
+	bool IsGuest(const AController* Controller)
+	{
+		const APlayerController* Player = Cast<APlayerController>(Controller);
+		return Player && !Player->IsLocalController() && !Player->PlayerState->IsOnlyASpectator();
+	}
+
+	/** Tous les circuits du genre voulu, séparés par des virgules ; ceux en « _ » sont des décors de menu. */
+	FString ListCircuits(bool bArena)
+	{
+		TArray<FString> Ids;
+		for (const FName Id : PVData::List(TEXT("Circuits")))
+		{
+			FPVCircuitData Data;
+			if (!Id.ToString().StartsWith(TEXT("_")) && PVData::Load(TEXT("Circuits"), Id, Data) && Data.Arena == bArena)
+			{
+				Ids.Add(Id.ToString());
+			}
+		}
+		return FString::Join(Ids, TEXT(","));
+	}
 }
 
 APVGameMode::APVGameMode()
@@ -42,10 +67,18 @@ void APVGameMode::InitGame(const FString& MapName, const FString& Options, FStri
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
 	FString Id = UGameplayStatics::ParseOption(Options, TEXT("Circuit"));
-	if (Id.IsEmpty() && !FParse::Value(FCommandLine::Get(), TEXT("PVCircuit="), Id))
+	if (Id.IsEmpty() && UPVLanSubsystem::IsServer())
+	{
+		Id = ListCircuits(IsArenaMode(EPVMode(UGameplayStatics::GetIntOption(Options, TEXT("Mode"), 0))));
+	}
+	else if (Id.IsEmpty() && !FParse::Value(FCommandLine::Get(), TEXT("PVCircuit="), Id))
 	{
 		Id = TEXT("arena");
 	}
+	TArray<FString> Ids;
+	Id.ParseIntoArray(Ids, TEXT(","));
+	Leg = UGameplayStatics::GetIntOption(Options, TEXT("Leg"), 0);
+	Id = Ids[Leg % Ids.Num()];
 	Bots = FMath::Clamp(UGameplayStatics::GetIntOption(Options, TEXT("Bots"), 0), 0, GridSize);
 	Circuit = GetWorld()->SpawnActor<APVCircuit>();
 	Circuit->Open(*Id);
@@ -72,7 +105,7 @@ bool APVGameMode::PlayerCanRestart_Implementation(APlayerController* Player)
 {
 	// On n'entre pas en cours de partie dans un mode à élimination : on regarde.
 	const APVRace* Race = GetGameState<APVRace>();
-	return !(Race->IsKnockout() && Race->IsRunning()) && Super::PlayerCanRestart_Implementation(Player);
+	return !(UPVLanSubsystem::IsServer() && Player->IsLocalController()) && !(Race->IsKnockout() && Race->IsRunning()) && Super::PlayerCanRestart_Implementation(Player);
 }
 
 void APVGameMode::StartPlay()
@@ -154,15 +187,58 @@ void APVGameMode::RestartPlayer(AController* NewPlayer)
 	}
 
 	APVRace* Race = GetGameState<APVRace>();
-	if (Race->StartTime <= 0.)
+	if (Race->StartTime <= 0. && (!UPVLanSubsystem::IsServer() || IsGuest(NewPlayer)))
 	{
 		Race->StartTime = Race->GetServerWorldTimeSeconds() + StartDelay;
 	}
 }
 
+void APVGameMode::KeepServing()
+{
+	const APVRace* Race = GetGameState<APVRace>();
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (bLeaving || Race->StartTime <= 0.)
+	{
+		return;
+	}
+	bool bGuests = false;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		bGuests |= IsGuest(It->Get());
+	}
+	FinishedAt = Race->Phase == EPVPhase::Finished && FinishedAt <= 0. ? Now : FinishedAt;
+	if (!bGuests)
+	{
+		Continue(0);
+	}
+	else if (FinishedAt > 0. && Now - FinishedAt > PodiumTime)
+	{
+		Continue(1);
+	}
+}
+
+void APVGameMode::Continue(int32 Step)
+{
+	bLeaving = true;
+	FURL Url = GetWorld()->URL;
+	Url.RemoveOption(TEXT("Leg="));
+	Url.AddOption(*FString::Printf(TEXT("Leg=%d"), Leg + Step));
+	FString Target = Url.Map;
+	for (const FString& Option : Url.Op)
+	{
+		Target += TEXT("?") + Option;
+	}
+	UE_LOG(LogPV, Display, TEXT("PVSERVEUR suite %s"), *Target);
+	GetWorld()->ServerTravel(Target);
+}
+
 void APVGameMode::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (UPVLanSubsystem::IsServer())
+	{
+		KeepServing();
+	}
 	APVRace* Race = GetGameState<APVRace>();
 	const FPVRoute& Route = Circuit->GetRoute();
 	if (!Route.IsValid() || !Race->IsRunning())

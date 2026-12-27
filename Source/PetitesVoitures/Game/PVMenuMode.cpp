@@ -3,6 +3,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Circuit/PVCircuit.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/PVLanSubsystem.h"
@@ -31,13 +32,18 @@ void APVMenuMode::Open(const UObject* World)
 void APVMenuMode::StartPlay()
 {
 	Super::StartPlay();
-	// -PVCircuit=<nom>[?Bots=5...] : droit en course au lancement ; le menu revient ensuite.
+	// -PVCircuit=<nom>[,<nom>...][?Bots=5...] : droit en course au lancement ; le menu revient ensuite. Un serveur n'a pas de menu.
 	static bool bLaunched = false;
 	FString Id;
-	if (!bLaunched && FParse::Value(FCommandLine::Get(), TEXT("PVCircuit="), Id))
+	const bool bServer = UPVLanSubsystem::IsServer();
+	if ((!bLaunched && FParse::Value(FCommandLine::Get(), TEXT("PVCircuit="), Id, false)) || bServer)
 	{
 		bLaunched = true;
-		UGameplayStatics::OpenLevel(this, TEXT("/Engine/Maps/Entry"), true, TEXT("Circuit=") + Id);
+		if (bServer)
+		{
+			GEngine->SetMaxFPS(60.f);
+		}
+		UGameplayStatics::OpenLevel(this, TEXT("/Engine/Maps/Entry"), true, (bServer ? TEXT("listen?Circuit=") : TEXT("Circuit=")) + Id);
 		return;
 	}
 	GetWorld()->SpawnActor<APVCircuit>()->Open(TEXT("_garage"));

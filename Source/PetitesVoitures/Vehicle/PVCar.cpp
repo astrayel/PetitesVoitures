@@ -54,6 +54,8 @@ APVCar::APVCar()
 	Body = CreateDefaultSubobject<UBoxComponent>(TEXT("Body"));
 	Body->SetBoxExtent(Chassis.HalfExtent);
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
+	// Une voiture qui suit, comme un carton qui vole, ne doit pas plaquer la caméra sur le pilote.
+	Body->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	Body->SetSimulatePhysics(true);
 	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
 	Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));

@@ -11,6 +11,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import MATERIALS, ROOT, Circuit, rounded
 
 PRIVATE = ROOT / "Private"
@@ -377,6 +378,8 @@ class District:
                 put(k, offset * (width / 2 + sidewalk), "Planter_Long", 0.6, lift=kerb)
 
     def save(self):
+        if self.scale == 1:
+            self.circuit.dress(themes.STREET, 121)
         self.circuit.save(self.name)
 
 

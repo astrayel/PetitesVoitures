@@ -7,7 +7,7 @@ class APVCar;
 class APVCircuit;
 class UPVRules;
 
-/** Partie sur un circuit ; les règles propres au mode sont dans UPVRules. Options d'URL : Circuit=<id>, Mode=<EPVMode>, Bots=<n>, Laps=<n>. */
+/** Partie sur un circuit ; les règles propres au mode sont dans UPVRules. Options d'URL : Circuit=<id>[,<id>...], Leg=<rang dans la liste>, Mode=<EPVMode>, Bots=<n>, Laps=<n>. */
 UCLASS()
 class APVGameMode : public AGameModeBase
 {
@@ -32,10 +32,17 @@ public:
 
 private:
 	void AddBots();
+	/** Serveur : enchaîne les circuits de la liste, et revient à l'attente quand le dernier pilote est parti. */
+	void KeepServing();
+	/** Rouvre la partie `Step` circuits plus loin. */
+	void Continue(int32 Step);
 	void UpdateRanks();
 
 	UPROPERTY() TObjectPtr<APVCircuit> Circuit;
 	UPROPERTY() TObjectPtr<UPVRules> Rules;
 	int32 NextGridSlot = 0;
 	int32 Bots = 0;
+	int32 Leg = 0;
+	double FinishedAt = 0.;
+	bool bLeaving = false;
 };

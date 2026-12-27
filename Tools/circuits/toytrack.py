@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import SIZES, Circuit
 
 WIDTH = 84.0
@@ -161,6 +162,7 @@ def bedroom():
         c.shelf("Home_Library03", x0 + 400 + i * 160, y1 - 20, yaw=-90, goods=["Craft_Duck_Toy", "Craft_Doll_01", "Craft_Plane_Toy_01", "Home_Toy19", *(f"Home_BookGroup0{k}" for k in range(2, 9))], seed=i, spare=0.2)
     toys(c, low, high, 5, TOYS, 34)
     c.lights(x0, y0, x1, y1, 270, 3, 2, lumens=5000, kelvin=3000, tube=(50, 50), radius=900)
+    c.dress(themes.TOYROOM, 71)
     c.save("toy_bedroom")
 
 
@@ -188,6 +190,7 @@ def attic():
     for x in np.linspace(x0 + 250, x1 - 250, 3):
         c.add("Hanging_Lamp", (x, (y0 + y1) / 2, 330), 60, solid=False)
         c.lamp(x, (y0 + y1) / 2, 320, 4500, 2600, 1000)
+    c.dress(themes.LUMBER, 72)
     c.save("toy_attic")
 
 
@@ -213,6 +216,7 @@ def workshop():
              ("Gas_Tank", 45, 0), ("Craft_Drill", 0, 0), ("Craft_Ladder", 0, 4), ("Skateboard", 13, 1.2), ("Welding_Cart", 110, 0), ("Wheel_Rim", 20, 2)]
     toys(c, low, high, 13, parts, 28)
     c.lights(x0, y0, x1, y1, 330, 3, 2, lumens=8000, kelvin=5000, tube=(130, 16), radius=1100)
+    c.dress(themes.WORKSHOP, 73)
     c.save("toy_garage")
 
 
@@ -230,6 +234,7 @@ def garden():
               ("Pizza_Box", 5, 0.2), ("Rubber_Boots", 32, 0.5), ("Skittle", 26, 0.4), ("Popcorn", 22, 0.1)]
     toys(c, low, high, 21, things, 34, margin=280)
     c.forest(x0 - 250, y0 - 250, x1 + 250, y1 + 250, 18, 3)
+    c.dress(themes.PICNIC, 74)
     c.save("toy_garden")
 
 
@@ -249,6 +254,7 @@ def neon():
         c.add("Arcade", (x, y, 0), 170, yaw=45 + 90 * (0, 1, 3, 2)[i])
         c.panel(x0 + 8 if i % 2 else x1 - 8, y0 + (y1 - y0) * (i + 1) / 5, 100, 160, 160, "Fair_Lights", yaw=0 if i % 2 else 180)
     toys(c, low, high, 34, [("Play_ArcadeGame01", 180, 0), ("Play_Jukebox01", 140, 0), ("Play_AirHockey01", 74, 0), ("Gumball", 110, 0), ("Bowling_Ball", 22, 3), ("Play_PoolTable02", 80, 0), ("Skittle", 38, 0.7), ("Popcorn", 24, 0.1), ("Kiddie_Ride", 130, 0), ("Beach_Ball", 40, 0.2), ("Game_Dice", 22, 0.2)], 24)
+    c.dress(themes.FLUO, 75)
     c.save("toy_neon")
 
 
@@ -271,6 +277,7 @@ def gym():
     toys(c, low, high, 55, [("Football", 22, 0.4), ("Skittle", 38, 0.8), ("Beach_Ball", 60, 0.3), ("Traffic_Cone", 45, 0.7), ("Gym_WoodenBench01", 44, 0), ("Gym_PlyoBox01", 60, 0), ("Gym_ExerciseBall01", 64, 0.8), ("Gym_Trampoline01", 105, 0), ("Gym_DumbbellRack01", 82, 0), ("Gym_MedicineBall01", 30, 3), ("Gym_PunchingBag01", 233, 0), ("Gym_FitnessballStorage01", 195, 0),
                               ("Gym_Treadmill01", 162, 0), ("Gym_KettleBell01", 28, 6), ("Gym_SportsBagMen01", 34, 2), ("Gym_FoamBox01", 62, 0), ("Baseball_Bat", 7, 0.8), ("Toy_Ball", 24, 0.3)], 42, margin=300)
     c.lights(x0, y0, x1, y1, 900, 4, 3, lumens=30000, kelvin=5000, tube=(120, 120), radius=1900, every=2)
+    c.dress(themes.SPORT, 76)
     c.save("toy_gym")
 
 

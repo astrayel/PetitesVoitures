@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import Circuit, rounded
 from suburb import GARDEN, scatter
 
@@ -150,6 +151,7 @@ def playground():
     c.ramp(1500, 3150, 130, 110, 18, "Plywood", yaw=180)
     scatter(c, random.Random(9), (150, 450, 5050, 3450), [("School_Bag", 40, 1.2), ("Football", 22, 0.4), ("Scooter", 80, 3), ("Bench", 80, 0), ("Skittle", 28, 0.4), ("Play_KidsGame24", 0, 3), ("Play_Toy26", 0, 3), ("Play_KidsGame29", 0, 4), ("Play_Toy28", 0, 3), ("Play_KidsGame09Table", 0, 0), ("Bicycle_Kid", 62, 4), ("Toy_Ball", 22, 0.2), ("Traffic_Cone", 45, 0.7), ("Metal_Bin", 70, 2)], 44, 90)
     c.forest(-300, -1400, 5500, 3900, 16, 4)
+    c.dress(themes.SCHOOL, 81)
     c.save("school_yard")
 
 

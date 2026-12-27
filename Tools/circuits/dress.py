@@ -9,6 +9,7 @@ import mesh
 STEP = 20.0
 # Hauteur libre sous un passage couvert, et écart gardé avec la chaussée, cm.
 HEAD, EDGE = 330.0, 18.0
+LOOSE = 160
 
 
 class Ground:
@@ -86,7 +87,7 @@ class Dresser:
         self.left = np.stack([-self.ahead[:, 1], self.ahead[:, 0]], 1)
         self.wide = c.data["halfWidth"] or theme.get("wide", 60)
         self.ground = Ground(c, self.path)
-        self.count = {"scènes": 0, "repères": 0, "passages": 0, "obstacles": 0}
+        self.count = {"scènes": 0, "repères": 0, "passages": 0, "obstacles": 0, "détails": 0}
 
     def scene(self, entry):
         """Une scène ramenée à (objets, longueur, profondeur, hauteur). Objet : (nom, u, v, z, hauteur, lacet, masse), u le long de la piste, v vers l'extérieur."""
@@ -137,7 +138,10 @@ class Dresser:
     def row(self, entries, label, first, last, gap, low=None):
         """Garnit les deux côtés du tour d'une rangée de scènes, sans répéter une scène avant d'avoir passé les autres. low : hauteur au plus à la corde d'un virage."""
         turn = np.einsum("ij,ij->i", np.roll(self.ahead, -20, 0) - np.roll(self.ahead, 20, 0), self.left)
+        # Objets mobiles : assez pour en croiser partout, pas plus que la physique et le réseau n'en suivent sans peine.
+        rate = min(0.002, LOOSE / 2 / (len(self.path) * STEP))
         for side in (1, -1):
+            loose = 0
             bag, at = [], self.pick.uniform(0, gap[1])
             while at < len(self.path) * STEP - 100:
                 i = int(at / STEP)
@@ -146,8 +150,12 @@ class Dresser:
                 for n, entry in enumerate(bag[:5]):
                     if low and turn[i] * side > 0.35 and self.scene(entry)[3] > low:
                         continue
+                    light = sum(bool(p[6]) for p in self.scene(entry)[0])
+                    if light and loose + light > rate * at + 6:
+                        continue
                     long = self.try_scene(entry, i, side, first + self.pick.uniform(0, 40), last)
                     if long:
+                        loose += light
                         bag.pop(n)
                         self.count[label] += 1
                         at += long + self.pick.uniform(*gap)
@@ -216,7 +224,7 @@ class Dresser:
             i = next_or_none(course, done)
         self.count["passages"] = n
 
-    def hurdles(self, entries, apart=2600.0):
+    def hurdles(self, entries, apart=1700.0):
         """Tas légers posés sur la chaussée, d'un côté puis de l'autre : à contourner, ou à renverser."""
         side, course, n = 1, self.straights(500, apart, 2400), 0
         i = next(course, None)
@@ -226,6 +234,19 @@ class Dresser:
             n, side = n + done, -side if done else side
             i = next_or_none(course, done)
         self.count["obstacles"] = n
+
+
+    def litter(self, names, every=450.0):
+        """Papiers, plaques et herbes à plat, sans collision, là où le sol est de niveau."""
+        for at in np.arange(0, len(self.path) * STEP, every):
+            i, name = int(at / STEP), self.pick.choice(names)
+            long, deep, _ = (v * self.scale for v in self.c.sizes(name))
+            x = self.path[i, :2] + self.left[i] * self.pick.uniform(-1.4, 1.4) * self.wide
+            self.ground.look(self.path[i])
+            floor = self.ground.level(spread(x, self.ahead[i], self.left[i], long, deep, most=3), self.path[i, 2])
+            if np.ptp(floor) < 1.5:
+                self.c.add(name, (*x, float(floor.max()) + 0.3), size_z(self.c, name) * self.scale, yaw=self.pick.randrange(360), solid=False)
+                self.count["détails"] += 1
 
 
 def next_or_none(course, answer):
@@ -245,4 +266,5 @@ def build(c, theme, seed=1):
     d.hurdles(theme["hurdles"]) if theme.get("hurdles") else None
     d.row(theme["marks"], "repères", d.wide + 260, d.wide + theme.get("depth", 1100), (250, 900), low=260)
     d.row(theme["scenes"], "scènes", d.wide + EDGE + 6, d.wide + 620, theme.get("gap", (30, 260)), low=190)
+    d.litter(theme["litter"].split()) if theme.get("litter") else None
     print("   décor : " + ", ".join(f"{n} {what}" for what, n in d.count.items()))
