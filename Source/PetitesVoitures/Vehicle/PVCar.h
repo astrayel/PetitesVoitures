@@ -111,6 +111,7 @@ private:
 	float Suspension[4] = {};
 	float SuspensionShown = 0.f;
 	float SteerShown = 0.f;
+	bool bArms = false;
 	int32 GroundedWheels = 0;
 	int32 ResimulatedSteps = 0;
 	int32 AppliedInputs = 0;

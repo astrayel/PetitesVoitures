@@ -1,4 +1,4 @@
-"""Voitures tirées des packs Fab (cars.BASES) -> Saved/Assets/ready_cars : blender -b -P Tools/cars/bases.py [-- id ...], après extract.py.
+"""Voitures tirées des packs Fab et de modèles démontables (cars.BASES) -> Saved/Assets/ready_cars : blender -b -P Tools/cars/bases.py [-- id ...], après extract.py.
 
 La caisse garde ses panneaux, vitres, chromes et feux, ramenés aux matières de trim.json ; habitacle, moteur et roues d'origine partent :
 comme sur une vraie carrosserie RC, les vitres sont opaques et les roues sont les nôtres.
@@ -52,7 +52,78 @@ def rounds(mesh):
     return corners
 
 
+def relabel(item, kinds):
+    """Une matière par genre, dans l'ordre où elles apparaissent ; rend cet ordre."""
+    order = list(dict.fromkeys(k for k in kinds if k))
+    places = np.empty(len(item.data.polygons), np.int32)
+    item.data.polygons.foreach_get("material_index", places)
+    item.data.materials.clear()
+    for key in order:
+        item.data.materials.append(bpy.data.materials.get(key) or bpy.data.materials.new(key))
+    item.data.polygons.foreach_set("material_index", [order.index(kinds[place]) for place in places])
+    return order
+
+
+# Matières de l'artefact « Buggy de course 4x4 » de Renaud -> trim.json.
+FINISH = {"Alu": "alloy", "Alu_Dark": "gunmetal", "Alu_Gold": "gold", "Battery": "navy", "Carbon": "carbon", "Decal": "cream", "Glass": "glass", "Paint_Coral": "paint", "Paint_Mint": "mint",
+          "Paint_Navy": "navy", "Plastic": "black", "Rim": "rim", "Rubber": "rubber", "Spring": "mint", "Steel": "alloy"}
+
+
+def piece(kit, part):
+    """Pièce d'un modèle démontable, au niveau de détail le plus fin, à ses matières."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=str(prepare.SOURCES / kit / f"{part}.fbx"))
+    fresh = [item for item in bpy.data.objects if item not in before]
+    item = next(item for item in fresh if item.type == "MESH" and item.name.split(".")[0].endswith("_LOD0") and not item.name.startswith("UCX"))
+    groups = {group.index: group.name for group in item.vertex_groups}
+    bones = [max(((g.weight, groups[g.group]) for g in v.groups), default=(0, "root"))[1] for v in item.data.vertices]
+    item.modifiers.clear()
+    prepare.fuse([item])
+    relabel(item, [FINISH[m.name.split(".")[0].removeprefix("M_Buggy_")] for m in item.data.materials])
+    for other in fresh:
+        if other != item:
+            bpy.data.objects.remove(other)
+    return item, bones
+
+
+def assemble(ident, base):
+    """Modèle démontable : châssis, amortisseurs, coque et aileron réunis. Une seconde couche d'UV dit de combien chaque point suit sa roue (u) et laquelle (v) : M_Car y plie les bras."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    kit, scale = base["kit"], base["scale"]
+    items = []
+    for part, place in kit["parts"].items():
+        item, bones = piece(kit["folder"], part)
+        item.data.transform(Matrix.Translation([value / 100 for value in place]))
+        follow = item.data.uv_layers.new(name="Suivi")
+        for loop in item.data.loops:
+            x, y, z = item.data.vertices[loop.vertex_index].co * 100
+            bone = bones[loop.vertex_index]
+            reach = min(1, max(0, (abs(y) - kit["inner"]) / (kit["outer"] - kit["inner"])))
+            if bone.startswith("shock"):
+                reach = kit["shockReach"] * min(1, max(0, (kit["shockTop"] - z) / (kit["shockTop"] - kit["shockLow"])))
+            elif bone.startswith(("carrier", "hub")):
+                reach = 1
+            elif not bone.startswith(("arm", "drive", "tie")):
+                reach = 0
+            follow.uv[loop.index].vector = reach, 1 - ((x < 0) * 2 + (y < 0))
+        item.data.uv_layers.active_index = 0
+        items.append(item)
+    body = prepare.fuse(items)
+    kinds = [m.name.split(".")[0] for m in body.data.materials]
+    order = relabel(body, kinds)
+    body.data.transform(Matrix.Scale(scale, 4) @ Matrix.Translation((0, 0, -kit["wheelRadius"] / 100)))
+    prepare.export(body, ident, "ready_cars", keep=order)
+    wheel, _ = piece(kit["folder"], kit["wheel"])
+    prepare.export(wheel, kit["wheelName"], "ready_cars", keep=[m.name for m in wheel.data.materials])
+    xs = [v.co.x for v in body.data.vertices]
+    fit = {"length": round((max(xs) - min(xs)) * 100, 1), **{key: round(kit[key] * scale, 2) for key in ("wheelRadius", "halfWheelBase", "halfTrack", "wheelWidth")}, **kit["clearance"]}
+    print("PRET", ident, fit, flush=True)
+    return fit
+
+
 def convert(ident, base):
+    if "kit" in base:
+        return assemble(ident, base)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     slots, skin = json.loads((SOURCE / "slots.json").read_text()), base.get("skin")
     item = load(base["meshes"])
@@ -84,15 +155,9 @@ def convert(ident, base):
         return
     bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if kinds[f.material_index] is None], context="FACES")
 
-    # Une matière par genre, dans l'ordre où elles apparaissent.
-    order = list(dict.fromkeys(k for k in kinds if k))
-    places = [order.index(kinds[face.material_index]) for face in mesh.faces]
     mesh.to_mesh(item.data)
     mesh.free()
-    item.data.materials.clear()
-    for key in order:
-        item.data.materials.append(bpy.data.materials.new(key))
-    item.data.polygons.foreach_set("material_index", places)
+    order = relabel(item, kinds)
 
     points = np.array([v.co for v in item.data.vertices])
     low, high = points.min(0), points.max(0)

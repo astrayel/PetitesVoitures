@@ -139,6 +139,8 @@ void APVCar::Dress()
 	Stock = Loadout.Tune(Data.Chassis);
 	SuspensionShown = Data.SuspensionShown;
 	SteerShown = Data.SteerShown;
+	bArms = Data.Arms;
+	Shell->SetCustomPrimitiveDataVector4(0, FVector4(0., 0., 0., 0.));
 	UpdateChassis();
 	Body->SetMassOverrideInKg(NAME_None, Chassis.Mass);
 
@@ -378,6 +380,7 @@ void APVCar::PullSimulation(float DeltaTime)
 
 void APVCar::PlaceWheels(float DeltaTime)
 {
+	FVector4 Travel;
 	for (int32 i = 0; i < Wheels.Num(); ++i)
 	{
 		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(WheelSpeed[i] / Chassis.WheelRadius) * DeltaTime, 360.f);
@@ -386,6 +389,11 @@ void APVCar::PlaceWheels(float DeltaTime)
 		// Cylindre de secours : axe Z couché. Roue modélisée : axe Y, demi-tour à droite et donc rotation inversée.
 		const bool bTurned = bModelledWheels && (i & 1);
 		Wheels[i]->SetRelativeLocationAndRotation(Location, FRotator(bTurned ? WheelAngle[i] : -WheelAngle[i], Yaw + (bTurned ? 180.f : 0.f), bModelledWheels ? 0.f : 90.f));
+		Travel[i] = Location.Z - Shell->GetRelativeLocation().Z;
+	}
+	if (bArms)
+	{
+		Shell->SetCustomPrimitiveDataVector4(0, Travel);
 	}
 }
 

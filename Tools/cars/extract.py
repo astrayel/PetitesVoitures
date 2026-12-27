@@ -30,7 +30,7 @@ options.set_editor_properties({"collision": False, "level_of_detail": False})
 slots = {}
 registry = unreal.AssetRegistryHelpers.get_asset_registry()
 for base in cars.BASES.values():
-    for path in base["meshes"] + base.get("wheels", []):
+    for path in base.get("meshes", []) + base.get("wheels", []):
         mesh = unreal.EditorAssetLibrary.load_asset(f"/Game/{path}")
         if not isinstance(mesh, unreal.StaticMesh):
             unreal.log_error(f"PV sans maillage : {path}")

@@ -7,5 +7,12 @@
 	"lamp": {"tint": [0.85, 0.85, 0.8], "rough": 0.06, "metal": 0.3, "cover": 0},
 	"tail": {"tint": [0.45, 0.008, 0.006], "rough": 0.08, "metal": 0, "cover": 0},
 	"amber": {"tint": [0.75, 0.2, 0.008], "rough": 0.08, "metal": 0, "cover": 0},
+	"alloy": {"tint": [0.6, 0.62, 0.66], "rough": 0.3, "metal": 1, "cover": 0},
+	"gunmetal": {"tint": [0.06, 0.07, 0.085], "rough": 0.35, "metal": 1, "cover": 0},
+	"gold": {"tint": [0.58, 0.28, 0.027], "rough": 0.28, "metal": 1, "cover": 0},
+	"carbon": {"tint": [0.024, 0.028, 0.037], "rough": 0.3, "metal": 0, "cover": 0},
+	"mint": {"tint": [0.036, 0.745, 0.51], "rough": 0.25, "metal": 0, "cover": 0},
+	"navy": {"tint": [0.009, 0.02, 0.09], "rough": 0.25, "metal": 0, "cover": 0},
+	"cream": {"tint": [0.89, 0.86, 0.81], "rough": 0.4, "metal": 0, "cover": 0},
 	"black": {"tint": [0.02, 0.02, 0.022], "rough": 0.5, "metal": 0, "cover": 0}
 }

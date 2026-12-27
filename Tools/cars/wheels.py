@@ -23,6 +23,8 @@ WHEELS = {
     "wheel_mesh": (3.6, 3.6, 2.6, "ribs", "mesh"),
     "wheel_paddle": (4.6, 5.0, 2.5, "paddles", "holes"),
     "wheel_wire": (3.7, 2.8, 2.75, "ribs", "wire"),
+    # Tirée d'un modèle démontable par bases.py.
+    "wheel_petal": (5.8, 4.4, 0, None, None),
 }
 # Partagé avec import_unreal.py ; "cover" : part peinte par le joueur.
 MATERIALS = json.loads((Path(__file__).with_name("trim.json")).read_text())
@@ -191,6 +193,8 @@ for key, trim in MATERIALS.items():
     for pin, value in (("Base Color", (*trim["tint"], 1)), ("Roughness", trim["rough"]), ("Metallic", trim["metal"])):
         shader.inputs[pin].default_value = value
 for ident, (radius, width, inner, tread, style) in WHEELS.items():
+    if not style:
+        continue
     wheel = Wheel()
     tyre(wheel, radius, width, inner, tread)
     rim(wheel, inner, width, style)

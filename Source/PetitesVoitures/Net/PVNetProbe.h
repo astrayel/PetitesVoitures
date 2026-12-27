@@ -32,6 +32,9 @@ private:
 	static FString Percentiles(TArray<float>& Values);
 	/** Caméra des captures : point suivant du circuit. */
 	void NextView();
+	/** Caméra des captures : suit de près la voiture du moment. */
+	void FollowCar();
+	bool TakeCamera(float Fov);
 
 	TMap<TWeakObjectPtr<APVCar>, FTrack> Tracks;
 	TArray<float> OwnJumps;

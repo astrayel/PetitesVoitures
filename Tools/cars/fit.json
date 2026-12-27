@@ -138,15 +138,14 @@
 		"wheelWidth": 2.98
 	},
 	"dune_hopper": {
-		"votes": [
-			1459,
-			1556
-		],
-		"length": 37.0,
-		"wheelRadius": 4.75,
-		"halfWheelBase": 12.6,
-		"halfTrack": 9.3,
-		"wheelWidth": 4.18
+		"length": 40.1,
+		"wheelRadius": 4.64,
+		"halfWheelBase": 13.2,
+		"halfTrack": 10.8,
+		"wheelWidth": 3.52,
+		"ride": 0,
+		"bump": 1.4,
+		"lock": 25
 	},
 	"ember": {
 		"votes": [

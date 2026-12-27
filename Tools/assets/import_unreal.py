@@ -117,6 +117,20 @@ def car_master():
     link(custom(400, single, "return Key * saturate(1.5 - 2 * PaintRoughness);"), sheet, "ClearCoat")
     link(custom(600, single, "return 0.04 + 0 * Key;"), sheet, "ClearCoatRoughness")
     link(normal, sheet, "Normal", "RGB")
+    # Bras de suspension : la seconde couche d'UV donne la part suivie (u) et la roue (v) ; APVCar::PlaceWheels fournit les quatre débattements.
+    rise = add(unreal.MaterialExpressionVectorParameter, -900, 1200, parameter_name="Travel", use_custom_primitive_data=True, primitive_data_index=0, default_value=unreal.LinearColor(0, 0, 0, 0))
+    pins = [unreal.CustomInput() for _ in range(3)]
+    for pin, name in zip(pins, ("Travel", "Last", "Follow")):
+        pin.set_editor_property("input_name", name)
+    bend = add(unreal.MaterialExpressionCustom, -500, 1200, output_type=triple, inputs=pins,
+               code="float4 Rise = float4(Travel, Last); return float3(0, 0, Follow.x * Rise[clamp(int(Follow.y + 0.5), 0, 3)]);")
+    link(rise, bend, "Travel")
+    link(rise, bend, "Last", "A")
+    link(add(unreal.MaterialExpressionTextureCoordinate, -900, 1450, coordinate_index=1), bend, "Follow")
+    turn = add(unreal.MaterialExpressionTransform, -200, 1200, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+               transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    link(bend, turn, "")
+    link(turn, sheet, "WorldPositionOffset")
     return shareable(material)
 
 

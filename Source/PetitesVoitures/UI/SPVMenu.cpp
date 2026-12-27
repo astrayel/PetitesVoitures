@@ -345,9 +345,9 @@ void SPVMenu::GarageScreen()
 		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Finish = EPVFinish(Index); }); },
 		64.f, 0, [](int32 Index) { return PVStyle::Picture(FName(StaticEnum<EPVFinish>()->GetNameStringByValue(Index))); });
 	static const TArray<FName> Wheels = { NAME_None, TEXT("wheel_knobby"), TEXT("wheel_rally"), TEXT("wheel_slick"), TEXT("wheel_monster"), TEXT("wheel_retro"), TEXT("wheel_toy"),
-		TEXT("wheel_turbine"), TEXT("wheel_mesh"), TEXT("wheel_paddle"), TEXT("wheel_wire") };
+		TEXT("wheel_turbine"), TEXT("wheel_mesh"), TEXT("wheel_paddle"), TEXT("wheel_wire"), TEXT("wheel_petal") };
 	static const TCHAR* WheelNames[] = { TEXT("D'origine"), TEXT("Crampons"), TEXT("Rallye"), TEXT("Lisses"), TEXT("Chevrons"), TEXT("Flanc blanc"), TEXT("Étoile"),
-		TEXT("Turbine"), TEXT("Treillis"), TEXT("Pelles à sable"), TEXT("Rayons") };
+		TEXT("Turbine"), TEXT("Treillis"), TEXT("Pelles à sable"), TEXT("Rayons"), TEXT("Pétales") };
 	const auto Wheel = [Loadout] { return FMath::Max(0, Wheels.IndexOfByKey(Loadout().Wheel)); };
 	Pick(TEXT("Roues"), [Wheel] { return Str(WheelNames[Wheel()]); }, Wheels.Num(), Wheel,
 		[this](int32 Index) { EditLoadout([Index](FPVLoadout& Value) { Value.Wheel = Wheels[Index]; }); },

@@ -125,8 +125,15 @@ def variety(name, **options):
     return dict(meshes=[f"VehicleVarietyPack/Meshes/SM_{name}"], **options)
 
 
+# Modèle démontable tiré de l'artefact « Buggy de course 4x4 » de Renaud : pièces et leur place, cm ; bras articulés de inner à outer.
+BUGGY = dict(folder="buggy", parts={"SK_Buggy_Chassis": (0, 0, 0), "SK_Buggy_Shocks_Front": (0, 0, 0), "SK_Buggy_Shocks_Rear": (0, 0, 0), "SM_Buggy_Body": (0, 0, 2.6), "SM_Buggy_Wing": (-19, 0, 9.8)},
+             wheel="SM_Buggy_Wheel", wheelName="wheel_petal", inner=3.0, outer=10.6, shockTop=12.8, shockLow=4.54, shockReach=0.77,
+             wheelRadius=5.8, halfWheelBase=16.5, halfTrack=13.5, wheelWidth=4.4, clearance=dict(ride=0, bump=1.4, lock=25))
+
+
 # Voitures bâties sur un modèle des packs Fab de Renaud (bases.py) ; les autres sont générées (shells.py). radius : roue plus grande que l'origine, cm.
 BASES = {
+    "dune_hopper": dict(kit=BUGGY, scale=0.8),
     "apex": city(6, "Car"),
     "gravel_king": city(7, "Car"),
     "lowrider": city(3, "Car"),
@@ -159,7 +166,10 @@ def write():
         ride, bump, lock = clearance(fit)
         sag = base["mass"] * 980 / (4 * base["springStiffness"])
         rgb = {key: int(paint[i:i + 2], 16) for key, i in (("r", 1), ("g", 3), ("b", 5))}
-        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + ride, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - ride - bump), 2), "steerShown": lock,
+        kit = BASES.get(ident, {}).get("kit")
+        if kit:
+            wheel = kit["wheelName"]
+        data = {"name": name, "class": kind, "shell": ident, "shellHeight": round(sag - base["suspensionTravel"] + ride, 2), "suspensionShown": round(max(0, base["suspensionTravel"] - sag - ride - bump), 2), "steerShown": lock, **({"arms": True} if kit else {}),
                 "wheel": wheel, "wheelWidth": fit.get("wheelWidth", width), "paint": {**rgb, "a": 255}, "chassis": base}
         (folder / f"{ident}.json").write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         sources[ident] = {"prompt": VIEW.get(ident, "") + BODY.format(what=what, detail=detail, glass=glass), "faces": 16000, "seed": SEEDS.get(ident, 42)}

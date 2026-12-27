@@ -31,6 +31,8 @@ struct FPVCarData
 	/** Bornes d'affichage des roues : longueur minimale de suspension et braquage, au-delà elles toucheraient la caisse. */
 	UPROPERTY() float SuspensionShown = 0.f;
 	UPROPERTY() float SteerShown = 24.f;
+	/** Bras de suspension modélisés, que le matériau plie avec les roues. */
+	UPROPERTY() bool Arms = false;
 	/** Roue d'origine /Game/Cars/<Wheel>. */
 	UPROPERTY() FName Wheel;
 	UPROPERTY() float WheelWidth = 4.f;
