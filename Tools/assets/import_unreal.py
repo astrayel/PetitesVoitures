@@ -367,7 +367,7 @@ def cars():
     parent = None
     for file in sorted((SOURCES / "ready_cars").glob("*.glb")):
         path = f"/Game/Cars/{file.stem}"
-        mark = hashlib.sha1(SURFACE_RECIPE + file.read_bytes()).hexdigest()
+        mark = hashlib.sha1(recipe + file.read_bytes()).hexdigest()
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(assets.load_asset(path), "PVSource") == mark:
                 continue
