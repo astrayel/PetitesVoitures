@@ -30,11 +30,12 @@ Jeu de voitures radiocommandées pour le LAN. Unreal Engine 5.8, C++.
 
 ```powershell
 .\Scripts\play.ps1             # le menu ; -Circuit apartment héberge aussitôt, -Join rejoint depuis un autre PC
-.\Scripts\broadcast.ps1        # donne l'adresse web où regarder la course
+.\Scripts\broadcast.ps1        # donne l'adresse web où regarder la course (-Game : avec l'exécutable du paquet)
 .\Scripts\package.ps1          # jeu autonome, sans les circuits privés (-Private pour les garder)
 ```
 
-- **Serveur dédié sans build source** : `UnrealEditor-Cmd.exe PetitesVoitures.uproject /Engine/Maps/Entry -server`.
+- **Serveur du paquet** : `Serveur.cmd [circuits][?Bots=5?Laps=3]`, sans image ni joueur local ; attend un pilote, enchaîne les circuits (tous par défaut).
+- **Serveur dédié de l'éditeur** : `UnrealEditor-Cmd.exe PetitesVoitures.uproject /Engine/Maps/Entry -server`.
 - **Serveur dédié autonome** (`package.ps1 -Server`) : exige un moteur compilé depuis les sources, celui du launcher ne le permet pas.
 - **Options de partie** : `?Circuit=apartment?Mode=0?Laps=3?Bots=5` (`Mode` : rang dans `EPVMode`).
 - **Rejoindre à la main** : `pv.Lan.Find` puis `pv.Lan.Join 0`, ou `open <ip>` dans la console.

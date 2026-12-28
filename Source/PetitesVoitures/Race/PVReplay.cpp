@@ -8,6 +8,7 @@
 #include "Misc/Compression.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Net/PVLanSubsystem.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 #include "Vehicle/PVCar.h"
@@ -137,7 +138,7 @@ void UPVReplay::Tick(float DeltaTime)
 	{
 		Show(DeltaTime);
 	}
-	else if (const APVRace* Race = GetWorld()->GetGameState<APVRace>(); Race && GetWorld()->GetNetMode() != NM_DedicatedServer)
+	else if (const APVRace* Race = GetWorld()->GetGameState<APVRace>(); Race && GetWorld()->GetNetMode() != NM_DedicatedServer && !UPVLanSubsystem::IsServer())
 	{
 		Record(*Race);
 	}

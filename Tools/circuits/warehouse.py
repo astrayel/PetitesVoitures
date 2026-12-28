@@ -1,6 +1,7 @@
 """Entrepôt de 50 x 34 m : rayonnages à palettes, quais, passerelle."""
 import random
 
+import themes
 from kit import Circuit, rounded
 
 W, D, H = 5000, 3400, 900
@@ -55,4 +56,5 @@ c.ramp(3400, 1200, 110, 90, 18, "Plywood", yaw=180)
 c.lights(0, 0, W, D, H, 5, 4, lumens=30000, kelvin=5000, tube=(160, 40), radius=2000, every=2)
 c.route(*rounded([(1200, 480, 4), (4600, 480, 4), (4600, 1200, 4), (2600, 1200, 4), (2600, 1800, 4), (4600, 1800, 4), (4600, 3130, 4), (4300, 3130, 4, 40), (3600, 3130, 122, 60),
                   (1550, 3130, 122, 60), (850, 3130, 4, 40), (330, 3130, 4), (330, 2400, 4), (2380, 2400, 4), (2380, 1200, 4), (330, 1200, 4), (330, 480, 4)], 200))
+c.dress(themes.DEPOT, 95)
 c.save("warehouse")

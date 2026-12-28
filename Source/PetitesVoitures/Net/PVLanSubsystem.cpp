@@ -40,6 +40,11 @@ bool UPVLanSubsystem::IsBroadcast()
 	return FParse::Param(FCommandLine::Get(), TEXT("PVBroadcast"));
 }
 
+bool UPVLanSubsystem::IsServer()
+{
+	return FParse::Param(FCommandLine::Get(), TEXT("PVServer"));
+}
+
 void UPVLanSubsystem::Deinitialize()
 {
 	if (const IOnlineSessionPtr Sessions = GetSessions())
@@ -76,7 +81,7 @@ void UPVLanSubsystem::AdvertiseOrFind()
 	}
 	FOnlineSessionSettings Settings;
 	Settings.bIsLANMatch = true;
-	Settings.bIsDedicated = Mode == NM_DedicatedServer;
+	Settings.bIsDedicated = Mode == NM_DedicatedServer || IsServer();
 	Settings.bShouldAdvertise = true;
 	Settings.bAllowJoinInProgress = true;
 	Settings.NumPublicConnections = MaxPlayers;

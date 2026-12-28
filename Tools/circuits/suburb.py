@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import SIZES, Circuit, rounded
 
 FACADES = [("House_Front", "Render_Cream", "Roof_Tiles"), ("House_Brick", "Brick_Red", "Roof_Slate"), ("House_Front", "Render_Green", "Roof_Slate"), ("House_Front", "Render_Ochre", "Roof_Tiles"), ("House_Brick", "Brick_Brown", "Roof_Tiles")]
@@ -56,9 +57,9 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
 
 
 def finish(c, name):
-    """Retire les voitures garées qui mordent sur la chaussée balisée, puis écrit le circuit."""
+    """Retire les voitures garées et les souches qui mordent sur la chaussée balisée, puis écrit le circuit."""
     path = mesh.spline([tuple(p.values()) for p in c.data["route"]], 40.0)[:, :2]
-    parked, blocking = {kind for kind, _ in CARS}, set()
+    parked, blocking = {"Stump", *(kind for kind, _ in CARS)}, set()
     for (x, y), hx, hy, yaw, *_, mesh_name, _ in c.boxes():
         if mesh_name in parked:
             along, across = np.array([math.cos(yaw), math.sin(yaw)]), np.array([-math.sin(yaw), math.cos(yaw)])
@@ -68,6 +69,7 @@ def finish(c, name):
                 blocking.add((mesh_name, x, y))
     c.data["pieces"] = [p for p in c.data["pieces"] if (p["mesh"], p["at"]["x"], p["at"]["y"]) not in blocking]
     print(f"   {len(blocking)} voitures garées retirées de la chaussée")
+    c.dress(themes.STREET, len(name))
     c.save(name)
 
 
@@ -137,7 +139,7 @@ def gardens():
 
 def yard_sale():
     c, pick = district("Le vide-grenier", 3, sun=(-50, 60), sun_lux=75000)
-    stock = [("Suitcase", 40, 2), ("Old_Tv", 45, 5), ("Vase", 40, 1), ("Boombox", 28, 1), ("Teddy_Bear", 40, 0.6), ("Globe", 40, 1), ("Cassette", 14, 0.4), ("Camera", 14, 0.4), ("Lantern", 34, 0.8), ("Tin_Bus", 16, 0.4), ("Bird_Cage", 50, 0.8), ("Book_Set", 24, 1)]
+    stock = [("Suitcase", 40, 2), ("Old_Tv", 45, 5), ("Vase", 40, 1), ("Boombox", 28, 1), ("Plastic_Dino", 40, 0.6), ("Globe", 40, 1), ("Cassette", 14, 0.4), ("Camera", 14, 0.4), ("Lantern", 34, 0.8), ("Tin_Bus", 16, 0.4), ("Bird_Cage", 50, 0.8), ("Book_Set", 24, 1)]
     for i in range(14):
         for y, side in ((-170, 1), (170, -1)):
             x = 500 + i * 390

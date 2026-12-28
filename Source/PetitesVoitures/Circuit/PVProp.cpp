@@ -18,6 +18,7 @@ APVProp::APVProp()
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetCollisionProfileName(UCollisionProfile::PhysicsActor_ProfileName);
+	Mesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	RootComponent = Mesh;
 }
 

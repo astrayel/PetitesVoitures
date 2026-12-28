@@ -17,6 +17,8 @@ public:
 	void AdvertiseOrFind();
 	/** -PVBroadcast : spectateur sans pilote dont l'image est diffusée à une adresse web (Scripts/broadcast.ps1). */
 	static bool IsBroadcast();
+	/** -PVServer : l'exécutable du jeu, sans image ni joueur local, enchaîne les courses pour le LAN (Serveur.cmd du paquet). */
+	static bool IsServer();
 	/** Done est appelé à la fin de la recherche, réussie ou non. */
 	void Find(TFunction<void()> Done = nullptr);
 	bool Join(int32 Index);

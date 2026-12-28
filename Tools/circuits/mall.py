@@ -1,6 +1,7 @@
 """Centre commercial de 70 x 36 m sur deux niveaux : escaliers mécaniques, galeries, passerelles."""
 import random
 
+import themes
 from kit import Circuit, rounded
 from suburb import scatter
 
@@ -49,7 +50,7 @@ def toys(put, shelf, pick):
         shelf("Store_WoodenShelvings2", u, DEEP - 45, TOYS)
     put("Craft_Horse", -150, 90, 20)
     put("Craft_DollHouse", 140, 90, -15)
-    put("Teddy_Bear", 40, 110, 10, 60)
+    put("Plastic_Dino", 40, 110, 10, 60)
     put("Craft_ChildsDrawer", 190, 190)
 
 
@@ -174,6 +175,7 @@ def day():
     c, pick = mall("Le centre commercial", 1)
     c.route(*rounded(BOTH, 260))
     scatter(c, pick, (300, 120, 6700, 3480), LOOSE, 40, 110)
+    c.dress(themes.MALL, 63)
     c.save("mall_day")
 
 
@@ -187,7 +189,8 @@ def christmas():
     for x in range(400, W, 420):
         for y in (703, D - 703):
             c.add("Sphere", (x, y, UP - 70), 0 or (34, 34, 34), ("Plastic_Red", "Brass", "Plastic_Green")[x // 420 % 3], solid=False)
-    scatter(c, pick, (300, 120, 6700, 3480), [("Gift_Box", 32, 0.4), ("Gift_Box", 44, 0.7), ("Teddy_Bear", 48, 0.7), ("Fir", 160, 0), ("Toy_Robot", 40, 0.6), ("Wet_Floor", 62, 0.8)], 46, 110)
+    scatter(c, pick, (300, 120, 6700, 3480), [("Gift_Box", 32, 0.4), ("Gift_Box", 44, 0.7), ("Plastic_Dino", 48, 0.7), ("Fir", 160, 0), ("Toy_Robot", 40, 0.6), ("Wet_Floor", 62, 0.8)], 46, 110)
+    c.dress(themes.MALL, 69)
     c.save("mall_christmas")
 
 
@@ -200,6 +203,7 @@ def galleries():
         c.pile("Box", 2300 + i * 480, 150 + 380 * (i % 2), (24, 14, 24), 6, 0.3, "Product_Box_B")
     c.pile("Popcorn", 3800, 1960, 24, 10, 0.1)
     scatter(c, pick, (300, 900, 6700, 2700), LOOSE, 24, 120)
+    c.dress(themes.MALL, 69)
     c.save("mall_galleries")
 
 
@@ -207,6 +211,7 @@ def closing():
     c, pick = mall("Après la fermeture", 4, night=True, shut=True)
     c.route(*rounded([(3000, 3270, 4), (420, 3270, 4, 300), (420, 330, 4, 300), (2300, 330, 4, 250), (2300, 950, 4, 250), (3000, 950, 4, 250), (3000, 330, 4, 250), (6600, 330, 4, 300), (6600, 1180, 4, 280), (6010, 1180, 4, 280), (6010, 2420, 4, 280), (6600, 2420, 4, 280), (6600, 3270, 4, 280)], 260))
     scatter(c, pick, (300, 120, 6700, 3480), LOOSE, 40, 110)
+    c.dress(themes.MALL, 65)
     c.save("mall_night")
 
 

@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import Circuit, rounded
 from suburb import scatter
 
@@ -95,6 +96,7 @@ def library(name, seed, route, cells=(4, 3), night=False, kind="books", floors=(
         at = path[(k * 53 + seed * 7) % len(path)]
         side = pick.choice((-1, 1)) * pick.randrange(50, 90)
         c.add(("Home_Book01", "Home_Book04", "Craft_Book_06", "Office_Book2")[k % 4], (at[0] + side, at[1] + side * 0.4, 0), yaw=pick.randrange(180), mass=0.6)
+    c.dress(themes.READING, seed + 100)
     return c
 
 
@@ -115,7 +117,7 @@ def museum(name, seed, theme, route, cells=(4, 3), night=False):
     c = Circuit(name, max_offset=260, ambience="amb_hall", sun=(-30, 60), sun_lux=0.05 if night else 6000, night=0.25 if night else 0, exposure=-0.6 if night else 0)
     size, height = (1300, 1200), 520
     rooms(c, cells, size, route, height, ["Museum_Wall", "Museum_Blue", "Plaster_White", "Plaster_Sage"], ("Marble_Floor", "Parquet_Dark", "Granite_Floor"), door=230)
-    c.relief("Terrazzo", "Sandstone", seed=seed + 10)
+    c.relief("Carpet_Red", "Sandstone", seed=seed + 10)
     pick = random.Random(seed)
     path = mesh.spline(route, 20.0)
     free = lambda x, y, r: np.linalg.norm(path[:, :2] - (x, y), axis=1).min() > r
@@ -157,6 +159,7 @@ def museum(name, seed, theme, route, cells=(4, 3), night=False):
             c.lamp(cx, cy, height - 60, 1200 if night else 8000, 3400, 1100)
             c.add("Box", (cx, cy, height - 8), (300, 300, 6), "Glow_White" if not night else "Glass_Dark", solid=False)
     scatter(c, pick, (60, 60, cells[0] * size[0] - 60, cells[1] * size[1] - 60), [("Museum_Stand02_withRope02", 0, 6), ("Extinguisher", 60, 3), ("Museum_BlackBox02", 0, 0), ("Stool", 46, 2), ("Moon_Rock", 40, 0), ("Treasure", 50, 0), ("Megaphone", 24, 0.5)], 16, 80)
+    c.dress(themes.MUSEUM, seed + 110)
     return c
 
 

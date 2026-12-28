@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 import mesh
+import themes
 from kit import SIZES, Circuit
 
 WIDTH = 84.0
@@ -41,19 +42,23 @@ def layout(*moves):
             angle, radius, rise = args[0], args[1], args[2] if len(args) > 2 else 0
             side = np.cross(mesh.UP, ahead) * math.copysign(1, angle)
             start, steps = here.copy(), max(3, round(abs(angle) / 3))
-            tilt = min(32.0, 3200 / radius) * math.copysign(1, angle)
+            tilt = min(24.0, 2400 / radius) * math.copysign(1, angle)
             for i in range(1, steps + 1):
                 t = i / steps
                 a = math.radians(abs(angle)) * t
-                ease = min(1.0, 4 * t, 4 * (1 - t))
+                # Dévers étalé sur tout le virage : pris trop vite, le bord extérieur devient un mur.
+                ease = math.sin(math.pi * t)
                 put(start + ahead * radius * math.sin(a) + side * radius * (1 - math.cos(a)) + mesh.UP * (rise * t + abs(math.sin(math.radians(tilt * ease))) * WIDTH / 2), tilt=tilt * ease)
             here, heading = points[-1].copy(), heading + angle
         elif kind == "o":
             radius, shift = args
             side = np.cross(mesh.UP, ahead)
-            start = here.copy()
-            for a in np.linspace(0, math.tau, 49)[1:]:
-                put(start + ahead * radius * math.sin(a) + mesh.UP * radius * (1 - math.cos(a)) + side * shift * (a - math.sin(a)) / math.tau, mesh.UP * math.cos(a) - ahead * math.sin(a))
+            # En goutte : rayon double en bas, où l'on arrive vite. Un cercle y écrase la suspension et arrête la voiture.
+            turns = np.linspace(0, math.tau, 97)
+            middle = (turns[1:] + turns[:-1]) / 2
+            arcs = radius * (1.2 + 1.2 * np.cos(middle / 2) ** 6) * math.tau / 96
+            for a, x, z in zip(turns[1:], np.cumsum(arcs * np.cos(middle)), np.cumsum(arcs * np.sin(middle))):
+                put(here + ahead * x + mesh.UP * z + side * shift * (a - math.sin(a)) / math.tau, mesh.UP * math.cos(a) - ahead * math.sin(a))
             here = points[-1].copy()
         elif kind == "j":
             length, drop = args
@@ -137,7 +142,7 @@ def toys(c, low, high, seed, kinds, count=26, margin=170, outside=False):
             c.add(prop, (*at, 0), height, yaw=pick.randrange(360), mass=mass)
 
 
-TOYS = [("Toy_Castle", 60, 0), ("Teddy_Bear", 45, 0.7), ("Toy_Robot", 34, 0.6), ("Wooden_Block", 14, 0.2), ("Beach_Ball", 40, 0.2), ("Plastic_Dino", 26, 0.4), ("Toy_Crane", 70, 0),
+TOYS = [("Toy_Castle", 60, 0), ("Plastic_Dino", 45, 0.7), ("Toy_Robot", 34, 0.6), ("Wooden_Block", 14, 0.2), ("Beach_Ball", 40, 0.2), ("Plastic_Dino", 26, 0.4), ("Toy_Crane", 70, 0),
         ("Rubber_Duck", 16, 0.1), ("Skittle", 26, 0.4), ("Game_Dice", 15, 0.2), ("Toy_Ball", 22, 0.15), ("Tin_Bus", 18, 0.5),
         ("Craft_Horse", 0, 0), ("Craft_Train_01", 0, 0.4), ("Craft_DollHouse", 0, 2), ("Craft_Plane_Toy_02", 0, 0.2), ("Craft_SmallShip", 0, 0.3), ("Craft_Duck_Toy", 0, 0.3), ("Play_KidsGame21", 0, 0), ("Play_Toy11", 0, 0.8), ("Play_Toy27", 0, 4), ("Play_KidsGame22Cube", 0, 0),
         ("Play_Toy09", 0, 0.5), ("Play_Toy06", 0, 0), ("Play_Toy19", 0, 0.3), ("Play_Toy22", 0, 0.4), ("Play_KidsGame23", 0, 0)]
@@ -161,6 +166,7 @@ def bedroom():
         c.shelf("Home_Library03", x0 + 400 + i * 160, y1 - 20, yaw=-90, goods=["Craft_Duck_Toy", "Craft_Doll_01", "Craft_Plane_Toy_01", "Home_Toy19", *(f"Home_BookGroup0{k}" for k in range(2, 9))], seed=i, spare=0.2)
     toys(c, low, high, 5, TOYS, 34)
     c.lights(x0, y0, x1, y1, 270, 3, 2, lumens=5000, kelvin=3000, tube=(50, 50), radius=900)
+    c.dress(themes.TOYROOM, 71)
     c.save("toy_bedroom")
 
 
@@ -182,12 +188,13 @@ def attic():
             c.add("Box", (x, y + side * slope / 2, 40 + rise / 2 - 24), (14, long, 16), "Oak", roll=-side * angle)
     for x in np.arange(x0 + 180, x1, 480):
         c.box(x - 8, y0 + 60, x + 8, y1 - 60, 300, 318, "Oak")
-    old = [("Suitcase", 38, 3), ("Trunk", 45, 0), ("Cardboard_Box", 42, 1), ("Old_Tv", 48, 6), ("Rocking_Chair", 100, 0), ("Lantern", 34, 0.8), ("Teddy_Bear", 40, 0.6), ("Globe", 42, 1), ("Spinning_Wheel", 100, 0),
+    old = [("Suitcase", 38, 3), ("Trunk", 45, 0), ("Cardboard_Box", 42, 1), ("Old_Tv", 48, 6), ("Rocking_Chair", 100, 0), ("Lantern", 34, 0.8), ("Plastic_Dino", 40, 0.6), ("Globe", 42, 1), ("Spinning_Wheel", 100, 0),
            ("Cardboard_Box", 34, 0.8), ("Mannequin", 170, 0), ("Doll_House", 90, 0), ("Cassette", 14, 0.5), ("Treasure", 50, 0)]
     toys(c, low, high, 8, old, 30, margin=150)
     for x in np.linspace(x0 + 250, x1 - 250, 3):
         c.add("Hanging_Lamp", (x, (y0 + y1) / 2, 330), 60, solid=False)
         c.lamp(x, (y0 + y1) / 2, 320, 4500, 2600, 1000)
+    c.dress(themes.LUMBER, 72)
     c.save("toy_attic")
 
 
@@ -213,6 +220,7 @@ def workshop():
              ("Gas_Tank", 45, 0), ("Craft_Drill", 0, 0), ("Craft_Ladder", 0, 4), ("Skateboard", 13, 1.2), ("Welding_Cart", 110, 0), ("Wheel_Rim", 20, 2)]
     toys(c, low, high, 13, parts, 28)
     c.lights(x0, y0, x1, y1, 330, 3, 2, lumens=8000, kelvin=5000, tube=(130, 16), radius=1100)
+    c.dress(themes.WORKSHOP, 73)
     c.save("toy_garage")
 
 
@@ -230,12 +238,13 @@ def garden():
               ("Pizza_Box", 5, 0.2), ("Rubber_Boots", 32, 0.5), ("Skittle", 26, 0.4), ("Popcorn", 22, 0.1)]
     toys(c, low, high, 21, things, 34, margin=280)
     c.forest(x0 - 250, y0 - 250, x1 + 250, y1 + 250, 18, 3)
+    c.dress(themes.PICNIC, 74)
     c.save("toy_garden")
 
 
 def neon():
     c = Circuit("Nuit fluo", laps=3, sun=(-30, 70), sun_lux=0.01, max_offset=120, night=0.25, exposure=-1.2)
-    low, high = build(c, [("s", 900), ("s", None), ("t", 90, 230), ("s", 1500, 90), ("t", 90, 210, 40), ("s", 900, -20), ("o", 58, 98), ("s", 420), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
+    low, high = build(c, [("s", 900), ("s", None), ("t", 90, 230), ("s", 1560, 90), ("t", 90, 210, 40), ("s", 900, -20), ("o", 58, 98), ("s", 320), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
                           ("t", 90, 200), ("s", 200), *finger(700), ("s", None), ("t", 90, 230)], colors=("Plastic_Black",), rim="Neon_Cyan", posts="Neon_Pink")
     x0, y0, x1, y1 = low[0] - 260, low[1] - 260, high[0] + 260, high[1] + 260
     c.room(x0, y0, x1, y1, 420, "Museum_Blue", "Plastic_Black", ceiling="Plastic_Black", skirting="Neon_Pink")
@@ -249,6 +258,7 @@ def neon():
         c.add("Arcade", (x, y, 0), 170, yaw=45 + 90 * (0, 1, 3, 2)[i])
         c.panel(x0 + 8 if i % 2 else x1 - 8, y0 + (y1 - y0) * (i + 1) / 5, 100, 160, 160, "Fair_Lights", yaw=0 if i % 2 else 180)
     toys(c, low, high, 34, [("Play_ArcadeGame01", 180, 0), ("Play_Jukebox01", 140, 0), ("Play_AirHockey01", 74, 0), ("Gumball", 110, 0), ("Bowling_Ball", 22, 3), ("Play_PoolTable02", 80, 0), ("Skittle", 38, 0.7), ("Popcorn", 24, 0.1), ("Kiddie_Ride", 130, 0), ("Beach_Ball", 40, 0.2), ("Game_Dice", 22, 0.2)], 24)
+    c.dress(themes.FLUO, 75)
     c.save("toy_neon")
 
 
@@ -271,6 +281,7 @@ def gym():
     toys(c, low, high, 55, [("Football", 22, 0.4), ("Skittle", 38, 0.8), ("Beach_Ball", 60, 0.3), ("Traffic_Cone", 45, 0.7), ("Gym_WoodenBench01", 44, 0), ("Gym_PlyoBox01", 60, 0), ("Gym_ExerciseBall01", 64, 0.8), ("Gym_Trampoline01", 105, 0), ("Gym_DumbbellRack01", 82, 0), ("Gym_MedicineBall01", 30, 3), ("Gym_PunchingBag01", 233, 0), ("Gym_FitnessballStorage01", 195, 0),
                               ("Gym_Treadmill01", 162, 0), ("Gym_KettleBell01", 28, 6), ("Gym_SportsBagMen01", 34, 2), ("Gym_FoamBox01", 62, 0), ("Baseball_Bat", 7, 0.8), ("Toy_Ball", 24, 0.3)], 42, margin=300)
     c.lights(x0, y0, x1, y1, 900, 4, 3, lumens=30000, kelvin=5000, tube=(120, 120), radius=1900, every=2)
+    c.dress(themes.SPORT, 76)
     c.save("toy_gym")
 
 

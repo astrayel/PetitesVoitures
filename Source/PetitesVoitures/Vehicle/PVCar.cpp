@@ -54,6 +54,8 @@ APVCar::APVCar()
 	Body = CreateDefaultSubobject<UBoxComponent>(TEXT("Body"));
 	Body->SetBoxExtent(Chassis.HalfExtent);
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
+	// Une voiture qui suit, comme un carton qui vole, ne doit pas plaquer la caméra sur le pilote.
+	Body->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	Body->SetSimulatePhysics(true);
 	// Le dessous et les flancs glissent : seuls les pneus accrochent, y compris au fond d'un looping ou contre un rebord.
 	Slippery = CreateDefaultSubobject<UPhysicalMaterial>(TEXT("Slippery"));
@@ -470,6 +472,13 @@ FPVControls APVCar::Smooth(float DeltaTime)
 	{
 		return Wanted;
 	}
+	// Sur le toit ou le flanc, la voiture se redresse d'elle-même, sans attendre la touche.
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (GroundedWheels > 0 || GetActorUpVector().Z > 0.3)
+	{
+		UprightAt = Now;
+	}
+	Wanted.bRight |= Now - UprightAt > 0.6;
 	if (AutoDevice == TEXT("clavier"))
 	{
 		// Un joueur relâche la touche dès que le braquage atteint à peu près ce qu'il veut.
@@ -523,15 +532,16 @@ bool APVCar::IsLost()
 {
 	const APVCircuit* Circuit = APVCircuit::Get(GetWorld());
 	const double Now = GetWorld()->GetTimeSeconds();
-	const float Limit = Circuit->GetTrackLimit();
-	if (Progress.Offset <= Limit)
+	// Une piste à rebords n'a pas d'abords : à côté ou dessous, on n'y remonte pas, inutile d'attendre.
+	const bool bRimmed = Circuit->GetData().HalfWidth <= 0.f;
+	const float Limit = bRimmed ? FMath::Min(Circuit->GetTrackLimit(), 130.f) : Circuit->GetTrackLimit();
+	const double Below = Circuit->GetRoute().At(float(Progress.Total)).Z - GetActorLocation().Z;
+	if (Progress.Offset <= Limit && !(bRimmed && Below > 45.))
 	{
 		OnTrackAt = Now;
 		return false;
 	}
-	const bool bFallen = GetActorLocation().Z < Circuit->GetRoute().At(float(Progress.Total)).Z - 120.;
-	// Sorti d'une piste à rebords, on n'y remonte pas : inutile d'attendre.
-	return bFallen || Progress.Offset > FMath::Max(3.f * Limit, 700.f) || Now - OnTrackAt > (Limit <= 150.f ? 0.5 : 4.);
+	return Below > 120. || Progress.Offset > FMath::Max(3.f * Limit, 700.f) || Now - OnTrackAt > (bRimmed ? 0.5 : 4.);
 }
 
 void APVCar::Recover()

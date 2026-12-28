@@ -7,8 +7,10 @@ from pathlib import Path
 
 import numpy as np
 
+import dress
 import mesh
 import relief
+import ride
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools" / "assets"))
@@ -82,7 +84,7 @@ class Circuit:
         half = half if half is not None else 0 if arena or max_offset <= 150 else min(190, max(130, max_offset * 0.55))
         self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "halfWidth": half, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
                      "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": [], "boosts": []}
-        self.surfaces, self.hills = {}, None
+        self.surfaces, self.hills, self.decor = {}, None, None
 
     def route(self, *points):
         self.data["route"] = [xyz(*point) for point in points]
@@ -200,6 +202,20 @@ class Circuit:
     def relief(self, top, side, **options):
         """Remblaie à l'écriture les tronçons plats de la piste ; cotes en cm après agrandissement, voir relief.build."""
         self.hills = {"top": top, "side_material": side, **options}
+
+    def dress(self, theme, seed=1):
+        """Garnit à l'écriture les abords de la piste ; voir dress.py et themes.py."""
+        self.decor = theme, seed
+
+    @staticmethod
+    def sizes(name, height=0.0):
+        """Encombrement d'un objet ramené à `height` (0 : taille réelle)."""
+        real = SIZES[name]
+        return [v * height / real[2] if height else v for v in real]
+
+    @staticmethod
+    def turn(name):
+        return TURN.get(name, 0)
 
     def ribbon(self, name, path, width, material, thickness=4.0, rim=0.0, rim_width=2.0, bank=None, ups=None, rim_material=None):
         """Piste d'épaisseur donnée le long d'un chemin, avec rebords éventuels."""
@@ -421,6 +437,8 @@ class Circuit:
             self.line_up()
             if self.hills:
                 relief.build(self, **self.hills)
+        if self.decor:
+            dress.build(self, *self.decor)
         for surface, corners in self.surfaces.items():
             mesh.write(f"{name}__{surface}", corners)
         text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")
@@ -431,6 +449,11 @@ class Circuit:
         print(f"{name} : {self.data['name']}, {length / 100:.0f} m, {len(self.data['pieces'])} pièces, {len(self.surfaces)} surfaces, {len(self.data['lamps'])} lampes")
         for what, where in found.items():
             print(f"   gêne {what} vers {where}")
+        rough = [] if self.data["arena"] else ride.check(self)
+        for what in ("piste", "retour"):
+            places = [f"{m} m ({x}, {y})" for m, kind, x, y in rough if kind == what]
+            if places:
+                print(f"   cassures {what} : {len(places)}, " + ", ".join(places[:8]))
 
 
 # Formes unitaires (1 m) communes à tous les circuits, étirées par la taille de l'élément.
