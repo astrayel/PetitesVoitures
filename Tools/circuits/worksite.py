@@ -48,13 +48,15 @@ def frame(c, x0, y0, bays, levels, bay=520, level=300, holes=()):
 def yard(name, hills, seed, **options):
     c = Circuit(name, max_offset=350, ambience="amb_site", **options)
     size = (6600, 4500)
+    c.relief(seed=seed)
     ground = terrain(size, hills, seed=seed)
     c.surface("ground", ground, "Dirt")
     c.box(-6000, -6000, 12600, 10500, -60, -14, "Gravel")
-    for x0, y0, x1, y1 in ((0, 0, size[0], 0), (0, size[1], size[0], size[1])):
-        c.box(x0, y0 - 5, x1, y1 + 5, -10, 210, "Site_Fence")
-    for x in (0, size[0]):
-        c.box(x - 5, 0, x + 5, size[1], -10, 210, "Site_Fence")
+    # Palissade par panneaux de 2,50 m : sur un terrain en pente, elle monte en escalier.
+    for along, across, turned in ((size[0], size[1], False), (size[1], size[0], True)):
+        for x in np.arange(125, along, 250):
+            for y in (0, across):
+                c.add("Box", (y, x, -10) if turned else (x, y, -10), (10, 250, 220) if turned else (250, 10, 220), "Site_Fence")
     for i in range(7):
         c.block(-600 + i * 1200, -1700, 400 + i * 1200, -700, 900 + 250 * (i * 7 % 4), ("Facade_Reconstruction", "Facade_Glass", "Facade_NY_Office")[i % 3])
         c.block(-600 + i * 1200, 5200, 400 + i * 1200, 6200, 900 + 250 * (i * 5 % 4), ("Facade_Glass", "Facade_Reconstruction", "Facade_NY_Office")[i % 3])
@@ -101,7 +103,6 @@ def building(name, ident, night):
     route = [(700, 760, 5), (980, 760, 5, 60), (2030, 760, 303, 60), (2200, 760, 303, 130), (2200, 1180, 303, 150), (1240, 1180, 303, 200), (1240, 2200, 303, 200), (3900, 2200, 303, 200), (3900, 1780, 303, 150), (4150, 1780, 303, 60), (5170, 1780, 5, 60),
              (5700, 1780, 5, 220), (5700, 3500, 5, 300), (4120, 3500, 5, 300), (3900, 2840, 5, 200), (1800, 2840, 5, 200), (700, 2840, 5, 250)]
     c.route(*rounded(route, 200))
-    c.relief("Gravel", "Dirt", high=180, seed=81)
     for x in (4300, 4700):
         pipe(c, x + 240, 3500, 380, 150, 0, -8)
     c.add("Site_ExcavatorWheels", (5900, 900, 40), yaw=160)
@@ -128,6 +129,8 @@ def building(name, ident, night):
 
 def pipes():
     c, ground, pick = yard("La station de pompage", [(1300, 3000, 700, 130), (3300, 3100, 500, 100), (5200, 1100, 600, 130), (2250, 2000, 380, 90), (5700, 3150, 420, 110), (650, 1900, 420, 90), (3900, 3400, 380, 80)], 11, sun=(-24, 130), sun_lux=50000, fog=0.02)
+    # Graine propre : avec la 11, le virage de sortie penchait de 32 % vers l'extérieur.
+    c.relief(seed=13)
     points = on_ground(ground, rounded([(1600, 800, 0), (3400, 800, 0, 200), (5300, 1100, 0), (5700, 2400, 0, 150), (5700, 3800, 0), (4400, 3800, 0), (4200, 3000, 0), (3300, 3000, 0), (3100, 3800, 0), (1900, 3800, 0), (2200, 2600, 0), (2300, 1500, 0), (1500, 1500, 0), (1400, 3000, 0), (550, 3000, 0), (600, 900, 0)], 400))
     c.route(*points)
     pipe(c, 2500, 800, 1000, 170, 0, -10)

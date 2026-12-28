@@ -3,6 +3,8 @@ import json
 import math
 import random
 import sys
+from contextlib import contextmanager
+from functools import wraps
 from pathlib import Path
 
 import numpy as np
@@ -84,7 +86,7 @@ class Circuit:
         half = half if half is not None else 0 if arena or max_offset <= 150 else min(190, max(130, max_offset * 0.55))
         self.data = {"ambience": ambience, "name": name, "laps": laps, "arena": arena, "maxOffset": max_offset, "halfWidth": half, "sun": {"x": sun[0], "y": sun[1]}, "sunLux": sun_lux,
                      "nightGlow": night, "fog": fog, "exposure": exposure, "route": [], "pieces": [], "lamps": [], "boosts": []}
-        self.surfaces, self.hills, self.decor = {}, None, None
+        self.surfaces, self.hills, self.decor, self.roof, self.family = {}, None, None, None, None
 
     def route(self, *points):
         self.data["route"] = [xyz(*point) for point in points]
@@ -99,10 +101,37 @@ class Circuit:
         piece.update({key: value for key, value in (("material", material), ("mass", mass), ("break", breaks)) if value})
         if not solid or mesh in FOLIAGE:
             piece["solid"] = False
+        if self.family:
+            piece["group"] = self.family
         if count:
             piece.update(count=dict(zip("xyz", map(int, (*count, 1, 1)))), step=xyz(*(*step, 0, 0)[:3]))
         self.data["pieces"].append(piece)
 
+    @contextmanager
+    def whole(self, **marks):
+        """Tout ce qui s'ajoute ici forme un seul objet, que le relief déplacera d'un bloc ; marks : propres à chaque pièce."""
+        first = len(self.data["pieces"])
+        outer, self.family = self.family, self.family or len(self.data["pieces"]) + 1
+        yield
+        self.family = outer
+        for piece in self.data["pieces"][first:]:
+            piece.update(marks)
+
+    @staticmethod
+    def together(build):
+        """Méthode dont les pièces forment un seul objet."""
+        @wraps(build)
+        def run(self, *args, **options):
+            with self.whole():
+                return build(self, *args, **options)
+        return run
+
+    @staticmethod
+    def panelled(piece):
+        """Image étirée sur la pièce, et non matière à l'échelle du monde."""
+        return MATERIALS.get(piece.get("material"), {}).get("panel", False)
+
+    @together
     def shelf(self, name, x, y, z=0.0, yaw=0.0, goods=(), seed=0, levels=slice(None), spare=0.0):
         """Meuble tourné vers yaw, garni de rangées alignées de `goods` ; spare : part laissée vide."""
         self.add(name, (x, y, z), yaw=yaw)
@@ -144,6 +173,7 @@ class Circuit:
         self.box(x0 - edge, y0 - edge, x1 + edge, y1 + edge, -60, 0, material)
 
     def ceiling(self, x0, y0, x1, y1, height, material="Ceiling"):
+        self.roof = height
         self.box(x0, y0, x1, y1, height, height + 80, material)
 
     def wall(self, start, end, material, openings=(), height=260.0, thickness=12.0, skirting="Painted_White"):
@@ -175,6 +205,7 @@ class Circuit:
         part(cursor, length, 0, height, thickness, material)
         part(cursor, length, 0, 8, thickness + 2.5, skirting, False)
 
+    @together
     def table(self, x, y, width, depth, height, material, yaw=0.0, legs=5.0):
         """Table dont on passe entre les pieds."""
         turn = math.radians(yaw)
@@ -195,13 +226,18 @@ class Circuit:
 
     def shape(self, name, corners, material, solid=True):
         """Maillage quelconque propre au circuit, triangles en cm."""
+        self.add(f"@__{name}", (0, 0, 0), 0, material, solid=solid)
+        self.reshape(name, corners)
+
+    def reshape(self, name, corners):
+        """Remplace les triangles d'une surface ; sa pièce se pose au milieu de leur base."""
         self.surfaces[name] = corners
         low, high = corners.min((0, 1)), corners.max((0, 1))
-        self.add(f"@__{name}", ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]), 0, material, solid=solid)
+        next(p for p in reversed(self.data["pieces"]) if p["mesh"] == f"@__{name}")["at"] = xyz((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2])
 
-    def relief(self, top, side, **options):
-        """Remblaie à l'écriture les tronçons plats de la piste ; cotes en cm après agrandissement, voir relief.build."""
-        self.hills = {"top": top, "side_material": side, **options}
+    def relief(self, **options):
+        """Donne à l'écriture un relief à tout le circuit, décor compris ; voir relief.build."""
+        self.hills = options
 
     def dress(self, theme, seed=1):
         """Garnit à l'écriture les abords de la piste ; voir dress.py et themes.py."""
@@ -254,6 +290,7 @@ class Circuit:
                 if (i + j) % every == 0:
                     self.lamp(x, y, z - 30, lumens, kelvin, radius)
 
+    @together
     def block(self, x0, y0, x1, y1, height, facade, roof="Roof_Felt", z=0.0, parapet=30.0):
         """Immeuble : une façade étalée sur chaque côté, un toit débordant."""
         self.box(x0, y0, x1, y1, z, z + height, facade)
@@ -293,6 +330,7 @@ class Circuit:
         for side, start, end in (("S", (x0, y0), (x1, y0)), ("N", (x0, y1), (x1, y1)), ("O", (x0, y0), (x0, y1)), ("E", (x1, y0), (x1, y1))):
             self.wall(start, end, wall, openings.get(side, ()), height=height, **options)
 
+    @together
     def house(self, x, y, width, depth, yaw=0.0, facade="House_Front", wall="Render_Cream", roof="Roof_Tiles", height=560.0, pitch=0.55, z=0.0, chimney=True):
         """Maison à deux pans, façade tournée vers yaw ; (x, y) est son centre."""
         turn = math.radians(yaw)
@@ -313,7 +351,7 @@ class Circuit:
         if sidewalk:
             for side in (-1, 1):
                 # Bordures biseautées : une roue de 4 cm ne monte pas une marche.
-                profile = [(half * side, -4), (half * side, 0), ((half + 14) * side, kerb), (edge * side, kerb), ((edge + 24) * side, -6)][::side]
+                profile = [(half * side, -4), (half * side, 0), ((half + 30) * side, kerb), (edge * side, kerb), ((edge + 60) * side, -6)][::side]
                 self.surface(f"{name}_walk{'LR'[side > 0]}", mesh.sweep(path, profile), walk)
         if closed_line:
             for here, heading, _ in stroll(path, 150, 420, 150):
@@ -350,6 +388,7 @@ class Circuit:
                     (x0 - pick.uniform(0, 500), y0 + t * (y1 - y0)), (x1 + pick.uniform(0, 500), y0 + t * (y1 - y0)))[side]
             self.tree(kinds[i % len(kinds)], x, y, pick.uniform(450, 800), pick.randrange(360))
 
+    @together
     def pile(self, prop, x, y, size, count=6, mass=0.2, material=None):
         """Pyramide d'objets légers à renverser."""
         width = size[0] if isinstance(size, tuple) else size
@@ -435,17 +474,24 @@ class Circuit:
         self.resize()
         if self.data["route"] and not self.data["arena"]:
             self.line_up()
-            if self.hills:
-                relief.build(self, **self.hills)
         if self.decor:
             dress.build(self, *self.decor)
+        length, found = self.check() if self.data["route"] else (0, {})
+        # En dernier : tout se pose et se contrôle sur le plan, que le terrain déplace ensuite d'un bloc.
+        if self.hills is not None:
+            relief.build(self, **self.hills)
+        for piece in self.data["pieces"]:
+            piece.pop("group", None)
+            piece.pop("track", None)
         for surface, corners in self.surfaces.items():
             mesh.write(f"{name}__{surface}", corners)
+        for old in mesh.OUTPUT.glob(f"{name}__*.glb"):
+            if old.stem.split("__", 1)[1] not in self.surfaces:
+                old.unlink()
         text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":")).replace("@__", f"{name}__")
         (OUTPUT / f"{name}.json").write_text(text + "\n", encoding="utf-8")
         if not self.data["route"]:
             return
-        length, found = self.check()
         print(f"{name} : {self.data['name']}, {length / 100:.0f} m, {len(self.data['pieces'])} pièces, {len(self.surfaces)} surfaces, {len(self.data['lamps'])} lampes")
         for what, where in found.items():
             print(f"   gêne {what} vers {where}")

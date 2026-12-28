@@ -27,7 +27,7 @@ def gondola(c, x0, x1, y, kind, seed=0):
 
 def store(name, night=False, **options):
     c = Circuit(name, laps=3, sun=(-30, 75), sun_lux=0.01 if night else 9000, max_offset=300, ambience="amb_shop", night=0.6 if night else 0, exposure=-1 if night else 0, **options)
-    c.relief("Play_Rubber", "Plywood", high=130, seed=len(name))
+    c.relief(slope=0.13, high=190, wave=3000, seed=len(name))
     bays = [(at, 420, 5, 330) for at in range(500, W - 300, 560)]
     c.room(0, 0, W, D, H, "Plaster_White", "Vinyl_Floor", openings={"S": bays, "E": [(700, 300, 0, 260), (2500, 300, 0, 260)]})
     c.room(W + 12, 0, W + STOCK, D, H, "Block_Wall", "Hangar_Floor", openings={"O": [(700, 300, 0, 260), (2500, 300, 0, 260)]})

@@ -107,10 +107,10 @@ def build(c, moves, origin=(0, 0, 3), yaw=0.0, colors=("Plastic_Orange",), rim="
         walked = 0.0
         for a, b, up, tilt in zip(points, points[1:], ups, bank):
             walked += np.linalg.norm(b - a)
-            if walked > every and up[2] > 0.95 and a[2] - floor > 12:
+            if walked > every and up[2] > 0.95:
                 walked = 0.0
                 drop = abs(math.sin(math.radians(tilt))) * WIDTH / 2
-                c.add("Cylinder", (a[0], a[1], floor), (6, 6, a[2] - floor - 2 - drop), posts)
+                c.add("Cylinder", (a[0], a[1], floor), (6, 6, max(0.5, a[2] - floor - 2 - drop)), posts)
                 c.add("Cylinder", (a[0], a[1], floor), (26, 26, 1.5), posts)
     if np.linalg.norm(np.array(path[0]) - path[-1]) < 45:
         path.pop()
@@ -118,6 +118,10 @@ def build(c, moves, origin=(0, 0, 3), yaw=0.0, colors=("Plastic_Orange",), rim="
     lead = next(i for i, p in enumerate(path) if np.linalg.norm(np.array(p) - path[0]) > moves[0][1] * 0.45)
     path = path[lead:] + path[:lead]
     c.route(*path)
+    # Le ruban prend le relief sur ses piliers ; la pièce, meublée ensuite, reste plane.
+    c.relief(slope=0.14, high=170, wave=2400, seed=len(path), only_track=True)
+    for piece in c.data["pieces"]:
+        piece["track"] = True
     path = np.array(path)
     return path[:, :2].min(0), path[:, :2].max(0)
 
@@ -175,25 +179,26 @@ def attic():
     low, high = build(c, [("s", None), ("t", 90, 220), ("s", 220, 60), ("t", 90, 200, 30), ("s", 800, -40), ("t", -180, 170, -20), ("s", 800, -20), ("o", 58, -98), ("s", 260), ("t", 90, 220), ("s", None),
                           ("t", 90, 220), ("s", 860), ("t", 90, 220), ("s", 200), *finger(900), ("s", 200), *finger(600), ("s", 200), ("t", 90, 220)], colors=("Plastic_Red",), rim="Plastic_Yellow", posts="Planks")
     x0, y0, x1, y1 = low[0] - 240, low[1] - 240, high[0] + 240, high[1] + 240
+    eave = 130  # la piste monte jusqu'à l'aplomb des rampants
     c.floor(x0, y0, x1, y1, "Planks", 6)
     for x in (x0, x1):
-        c.wall((x, y0), (x, y1), "Brick_Red", [((y1 - y0) / 2, 170, 90, 230)], height=520, skirting="Planks")
+        c.wall((x, y0), (x, y1), "Brick_Red", [((y1 - y0) / 2, 170, 90, 230)], height=eave + 480, skirting="Planks")
     slope, rise = (y1 - y0) / 2, 480
     angle = math.degrees(math.atan2(rise, slope))
     long = math.hypot(rise, slope) + 60
     for side, y in ((1, y0), (-1, y1)):
-        c.box(x0, min(y, y + side * 8), x1, max(y, y + side * 8), 0, 40, "Planks")
-        c.add("Box", ((x0 + x1) / 2, y + side * slope / 2, 40 + rise / 2 - 6), (x1 - x0 + 40, long, 10), "Planks", roll=-side * angle)
+        c.box(x0, min(y, y + side * 8), x1, max(y, y + side * 8), 0, eave, "Planks")
+        c.add("Box", ((x0 + x1) / 2, y + side * slope / 2, eave + rise / 2 - 6), (x1 - x0 + 40, long, 10), "Planks", roll=-side * angle)
         for x in np.arange(x0 + 60, x1, 240):
-            c.add("Box", (x, y + side * slope / 2, 40 + rise / 2 - 24), (14, long, 16), "Oak", roll=-side * angle)
+            c.add("Box", (x, y + side * slope / 2, eave + rise / 2 - 24), (14, long, 16), "Oak", roll=-side * angle)
     for x in np.arange(x0 + 180, x1, 480):
-        c.box(x - 8, y0 + 60, x + 8, y1 - 60, 300, 318, "Oak")
+        c.box(x - 8, y0 + 60, x + 8, y1 - 60, eave + 260, eave + 278, "Oak")
     old = [("Suitcase", 38, 3), ("Trunk", 45, 0), ("Cardboard_Box", 42, 1), ("Old_Tv", 48, 6), ("Rocking_Chair", 100, 0), ("Lantern", 34, 0.8), ("Plastic_Dino", 40, 0.6), ("Globe", 42, 1), ("Spinning_Wheel", 100, 0),
            ("Cardboard_Box", 34, 0.8), ("Mannequin", 170, 0), ("Doll_House", 90, 0), ("Cassette", 14, 0.5), ("Treasure", 50, 0)]
     toys(c, low, high, 8, old, 30, margin=150)
     for x in np.linspace(x0 + 250, x1 - 250, 3):
-        c.add("Hanging_Lamp", (x, (y0 + y1) / 2, 330), 60, solid=False)
-        c.lamp(x, (y0 + y1) / 2, 320, 4500, 2600, 1000)
+        c.add("Hanging_Lamp", (x, (y0 + y1) / 2, eave + 290), 60, solid=False)
+        c.lamp(x, (y0 + y1) / 2, eave + 280, 4500, 2600, 1000)
     c.dress(themes.LUMBER, 72)
     c.save("toy_attic")
 

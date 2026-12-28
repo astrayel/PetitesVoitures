@@ -61,7 +61,7 @@ class Ground:
             x, y = points[:, 0] - a[..., 0], points[:, 1] - a[..., 1]
             u, v = (x * d[..., 1] - y * d[..., 0]) / area, (b[..., 0] * y - b[..., 1] * x) / area
             heights = a[..., 2] + u * b[..., 2] + v * d[..., 2]
-            held = np.isfinite(area) & (u >= 0) & (v >= 0) & (u + v <= 1) & (heights < z + 25) & (heights > z - drop)
+            held = np.isfinite(area) & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6) & (heights < z + 25) & (heights > z - drop)
             tops = np.maximum(tops, np.where(held, heights, -np.inf).max(0))
         return np.where(np.isfinite(tops), tops, np.nan)
 
@@ -221,7 +221,8 @@ class Dresser:
         course, n = self.straights(900, 3600, 1700), 0
         i = next(course, None)
         while i is not None:
-            done = self.cover(i, kinds[n % len(kinds)])
+            with self.c.whole(track=True):
+                done = self.cover(i, kinds[n % len(kinds)])
             n += done
             i = next_or_none(course, done)
         self.count["passages"] = n

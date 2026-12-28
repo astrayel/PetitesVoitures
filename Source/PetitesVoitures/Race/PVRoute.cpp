@@ -141,7 +141,9 @@ FPVControls FPVAutopilot::Drive(const FPVRoute& Route, const FPVProgress& Progre
 		if (bLaunch) { break; }
 		const double Turn = FMath::Asin(FMath::Min(1., FMath::Abs((Route.Direction(Here + Ahead) ^ Route.Direction(Here + Ahead + 60.f)).Z)));
 		const float Corner = FMath::Sqrt(Grip * 60.f / FMath::Max(float(Turn), 0.02f));
-		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * Braking * Ahead));
+		// En descente, la pesanteur se retranche du freinage.
+		const float Slowing = FMath::Max(Braking + 980.f * FMath::Min(float(Route.Direction(Here + Ahead * 0.5f).Z), 0.f), 0.f);
+		Allowed = FMath::Min(Allowed, FMath::Sqrt(Corner * Corner + 2.f * Slowing * Ahead));
 	}
 	if (!bLaunch)
 	{
