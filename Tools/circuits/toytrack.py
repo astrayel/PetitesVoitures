@@ -53,9 +53,12 @@ def layout(*moves):
         elif kind == "o":
             radius, shift = args
             side = np.cross(mesh.UP, ahead)
-            start = here.copy()
-            for a in np.linspace(0, math.tau, 49)[1:]:
-                put(start + ahead * radius * math.sin(a) + mesh.UP * radius * (1 - math.cos(a)) + side * shift * (a - math.sin(a)) / math.tau, mesh.UP * math.cos(a) - ahead * math.sin(a))
+            # En goutte : rayon double en bas, où l'on arrive vite. Un cercle y écrase la suspension et arrête la voiture.
+            turns = np.linspace(0, math.tau, 97)
+            middle = (turns[1:] + turns[:-1]) / 2
+            arcs = radius * (1.2 + 1.2 * np.cos(middle / 2) ** 6) * math.tau / 96
+            for a, x, z in zip(turns[1:], np.cumsum(arcs * np.cos(middle)), np.cumsum(arcs * np.sin(middle))):
+                put(here + ahead * x + mesh.UP * z + side * shift * (a - math.sin(a)) / math.tau, mesh.UP * math.cos(a) - ahead * math.sin(a))
             here = points[-1].copy()
         elif kind == "j":
             length, drop = args
@@ -241,7 +244,7 @@ def garden():
 
 def neon():
     c = Circuit("Nuit fluo", laps=3, sun=(-30, 70), sun_lux=0.01, max_offset=120, night=0.25, exposure=-1.2)
-    low, high = build(c, [("s", 900), ("s", None), ("t", 90, 230), ("s", 1500, 90), ("t", 90, 210, 40), ("s", 900, -20), ("o", 58, 98), ("s", 420), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
+    low, high = build(c, [("s", 900), ("s", None), ("t", 90, 230), ("s", 1500, 90), ("t", 90, 210, 40), ("s", 900, -20), ("o", 58, 98), ("s", 320), ("t", 90, 200, -30), ("t", -90, 200, -30), ("s", 320, -40),
                           ("t", 90, 200), ("s", 200), *finger(700), ("s", None), ("t", 90, 230)], colors=("Plastic_Black",), rim="Neon_Cyan", posts="Neon_Pink")
     x0, y0, x1, y1 = low[0] - 260, low[1] - 260, high[0] + 260, high[1] + 260
     c.room(x0, y0, x1, y1, 420, "Museum_Blue", "Plastic_Black", ceiling="Plastic_Black", skirting="Neon_Pink")

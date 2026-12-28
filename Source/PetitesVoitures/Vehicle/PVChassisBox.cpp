@@ -19,11 +19,11 @@ void UPVChassisBox::UpdateBodySetup()
 		Box.SetTransform(FTransform(FRotator(Pitch, 0.f, 0.f), Center));
 		Box.SetContributeToMass(false);
 	};
-	// Fond plat entre les essieux, puis un biseau de 38° jusqu'au bout du capot.
+	// Fond plat jusqu'aux essieux, puis un biseau de 32°. Bas : au-dessus, deux voitures se touchent à la verticale, sinon l'une se coince sous l'autre.
 	const FVector E = GetUnscaledBoxExtent();
-	const float Flat = E.X * 0.65f, Nose = 1.35f, Thick = 1.f;
+	const float Flat = E.X * 0.8f, Nose = 2.5f - E.Z, Thick = 1.f;
 	Add(FVector::ZeroVector, FVector(Flat, E.Y, E.Z), 0.f);
-	Add(FVector(0.f, 0.f, (E.Z + Nose + Thick) * 0.5f), FVector(E.X, E.Y, (E.Z - Nose - Thick) * 0.5f), 0.f);
+	Add(FVector(0.f, 0.f, (E.Z + Nose) * 0.5f), FVector(E.X, E.Y, (E.Z - Nose) * 0.5f), 0.f);
 	const FVector Low(Flat, 0.f, -E.Z), High(E.X, 0.f, Nose);
 	const FVector Along = (High - Low).GetSafeNormal();
 	for (const float Side : { 1.f, -1.f })
