@@ -107,10 +107,10 @@ def build(c, moves, origin=(0, 0, 3), yaw=0.0, colors=("Plastic_Orange",), rim="
         walked = 0.0
         for a, b, up, tilt in zip(points, points[1:], ups, bank):
             walked += np.linalg.norm(b - a)
-            if walked > every and up[2] > 0.95 and a[2] - floor > 12:
+            if walked > every and up[2] > 0.95:
                 walked = 0.0
                 drop = abs(math.sin(math.radians(tilt))) * WIDTH / 2
-                c.add("Cylinder", (a[0], a[1], floor), (6, 6, a[2] - floor - 2 - drop), posts)
+                c.add("Cylinder", (a[0], a[1], floor), (6, 6, max(0.5, a[2] - floor - 2 - drop)), posts)
                 c.add("Cylinder", (a[0], a[1], floor), (26, 26, 1.5), posts)
     if np.linalg.norm(np.array(path[0]) - path[-1]) < 45:
         path.pop()
@@ -118,6 +118,10 @@ def build(c, moves, origin=(0, 0, 3), yaw=0.0, colors=("Plastic_Orange",), rim="
     lead = next(i for i, p in enumerate(path) if np.linalg.norm(np.array(p) - path[0]) > moves[0][1] * 0.45)
     path = path[lead:] + path[:lead]
     c.route(*path)
+    # Le ruban prend le relief sur ses piliers ; la pièce, meublée ensuite, reste plane.
+    c.relief(slope=0.14, high=170, wave=2400, seed=len(path), only_track=True)
+    for piece in c.data["pieces"]:
+        piece["track"] = True
     path = np.array(path)
     return path[:, :2].min(0), path[:, :2].max(0)
 

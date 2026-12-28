@@ -80,7 +80,7 @@ def town(x1=4250, y1=2950):
             kinds.append(kinds.pop(0))
             left -= 1
 
-    c.relief("Rubber", "Court_Green", high=75, seed=70)
+    c.relief(high=220, wave=2600, seed=70)
     # La ludothèque autour, à taille réelle.
     for i in range(4):
         c.shelf("Home_Library03", 500 + i * 160, y1 + margin - 20, yaw=-90, goods=["Craft_Duck_Toy", "Craft_Doll_01", "Craft_Plane_Toy_01", "Home_Toy19", *(f"Home_BookGroup0{k}" for k in range(2, 9))], seed=i, spare=0.2)

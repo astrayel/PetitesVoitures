@@ -108,11 +108,14 @@ class Circuit:
         self.data["pieces"].append(piece)
 
     @contextmanager
-    def whole(self):
-        """Tout ce qui s'ajoute ici forme un seul objet, que le relief déplacera d'un bloc."""
+    def whole(self, **marks):
+        """Tout ce qui s'ajoute ici forme un seul objet, que le relief déplacera d'un bloc ; marks : propres à chaque pièce."""
+        first = len(self.data["pieces"])
         outer, self.family = self.family, self.family or len(self.data["pieces"]) + 1
         yield
         self.family = outer
+        for piece in self.data["pieces"][first:]:
+            piece.update(marks)
 
     @staticmethod
     def together(build):
@@ -479,6 +482,7 @@ class Circuit:
             relief.build(self, **self.hills)
         for piece in self.data["pieces"]:
             piece.pop("group", None)
+            piece.pop("track", None)
         for surface, corners in self.surfaces.items():
             mesh.write(f"{name}__{surface}", corners)
         for old in mesh.OUTPUT.glob(f"{name}__*.glb"):

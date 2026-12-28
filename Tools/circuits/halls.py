@@ -65,7 +65,7 @@ def library(name, seed, route, cells=(4, 3), night=False, kind="books", floors=(
     c = Circuit(name, max_offset=260, ambience="amb_hall", sun=(-30, 60), sun_lux=0.05 if night else 9000, night=0.3 if night else 0, exposure=-0.6 if night else 0)
     size, height = (1500, 1300), 420
     rooms(c, cells, size, route, height, [wall], floors)
-    c.relief("Concrete" if kind == "files" else "Plank_Floor", "Block_Wall" if kind == "files" else "Oak", seed=seed)
+    c.relief(slope=0.13, high=210, wave=3200, seed=seed)
     pick = random.Random(seed)
     path = mesh.spline(route, 20.0)
     free = lambda x, y, r: np.linalg.norm(path[:, :2] - (x, y), axis=1).min() > r
@@ -117,7 +117,7 @@ def museum(name, seed, theme, route, cells=(4, 3), night=False):
     c = Circuit(name, max_offset=260, ambience="amb_hall", sun=(-30, 60), sun_lux=0.05 if night else 6000, night=0.25 if night else 0, exposure=-0.6 if night else 0)
     size, height = (1300, 1200), 520
     rooms(c, cells, size, route, height, ["Museum_Wall", "Museum_Blue", "Plaster_White", "Plaster_Sage"], ("Marble_Floor", "Parquet_Dark", "Granite_Floor"), door=230)
-    c.relief("Carpet_Red", "Sandstone", seed=seed + 10)
+    c.relief(slope=0.13, high=260, wave=3200, seed=seed + 10)
     pick = random.Random(seed)
     path = mesh.spline(route, 20.0)
     free = lambda x, y, r: np.linalg.norm(path[:, :2] - (x, y), axis=1).min() > r

@@ -221,7 +221,7 @@ class Dresser:
         course, n = self.straights(900, 3600, 1700), 0
         i = next(course, None)
         while i is not None:
-            with self.c.whole():
+            with self.c.whole(track=True):
                 done = self.cover(i, kinds[n % len(kinds)])
             n += done
             i = next_or_none(course, done)
