@@ -3,6 +3,7 @@
 Reprenable : seul ce qui manque est importé. Un maillage devient /Game/Props/<Nom>, un matériau /Game/Materials/<Nom>.
 """
 import hashlib
+import inspect
 import json
 import re
 import sys
@@ -235,10 +236,11 @@ def materials():
 
 
 def surfaces():
-    """Pistes, routes et reliefs de Tools/circuits/mesh.py : collision exacte, réimportés quand le fichier change."""
+    """Pistes, routes et reliefs de Tools/circuits/mesh.py : collision exacte, réimportés quand le fichier ou cette fonction changent."""
+    recipe = inspect.getsource(surfaces).encode()
     for file in sorted((SOURCES / "surfaces").glob("*.glb")):
         path = f"/Game/Surfaces/{file.stem}"
-        mark = hashlib.sha1(file.read_bytes()).hexdigest()
+        mark = hashlib.sha1(recipe + file.read_bytes()).hexdigest()
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(assets.load_asset(path), "PVSource") == mark:
                 continue
@@ -247,10 +249,14 @@ def surfaces():
         assets.rename_loaded_asset(next(part for part in parts if isinstance(part, unreal.StaticMesh)), path)
         mesh = assets.load_asset(path)
         mesh.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+        # Les roues touchent le maillage de repli : simplifié d'office à 5 % des triangles, il met des marches là où l'œil voit une pente.
+        nanite = mesh.get_editor_property("nanite_settings")
+        nanite.set_editor_properties({"fallback_target": unreal.NaniteFallbackTarget.PERCENT_TRIANGLES, "fallback_percent_triangles": 1.0, "fallback_relative_error": 0.0})
+        meshes.set_nanite_settings(mesh, nanite, True)
         assets.set_metadata_tag(mesh, "PVSource", mark)
         assets.save_loaded_asset(mesh)
         bounds = mesh.get_bounding_box()
-        unreal.log(f"PV surface {file.stem} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm")
+        unreal.log(f"PV surface {file.stem} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm, {mesh.get_num_triangles(0)} triangles")
 
 
 def cutout(label, foliage):
