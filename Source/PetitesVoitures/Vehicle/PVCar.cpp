@@ -3,6 +3,7 @@
 #include "Audio/PVAudio.h"
 #include "Camera/CameraComponent.h"
 #include "Circuit/PVCircuit.h"
+#include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EnhancedInputComponent.h"
@@ -34,7 +35,6 @@
 #include "UI/PVHud.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Vehicle/PVCarSim.h"
-#include "Vehicle/PVChassisBox.h"
 
 APVCar::APVCar()
 {
@@ -51,7 +51,7 @@ APVCar::APVCar()
 	Movement.LocationQuantizationLevel = EVectorQuantization::RoundTwoDecimals;
 	Movement.VelocityQuantizationLevel = EVectorQuantization::RoundTwoDecimals;
 
-	Body = CreateDefaultSubobject<UPVChassisBox>(TEXT("Body"));
+	Body = CreateDefaultSubobject<UBoxComponent>(TEXT("Body"));
 	Body->SetBoxExtent(Chassis.HalfExtent);
 	Body->SetCollisionProfileName(UCollisionProfile::Vehicle_ProfileName);
 	// Une voiture qui suit, comme un carton qui vole, ne doit pas plaquer la caméra sur le pilote.
