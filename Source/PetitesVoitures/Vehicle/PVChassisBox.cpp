@@ -11,6 +11,10 @@ void UPVChassisBox::UpdateBodySetup()
 	}
 	bUseArchetypeBodySetup = false;
 	Super::UpdateBodySetup();
+	if (!FPlatformMisc::GetEnvironmentVariable(TEXT("PVBOITE")).IsEmpty())
+	{
+		return;
+	}
 	TArray<FKBoxElem>& Boxes = ShapeBodySetup->AggGeom.BoxElems;
 	Boxes[0].SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	const auto Add = [&Boxes](const FVector& Center, const FVector& Half, float Pitch)
@@ -20,8 +24,9 @@ void UPVChassisBox::UpdateBodySetup()
 		Box.SetContributeToMass(false);
 	};
 	// Fond plat jusqu'aux essieux, puis un biseau de 32°. Bas : au-dessus, deux voitures se touchent à la verticale, sinon l'une se coince sous l'autre.
+	// Boîtes épaisses : le centre d'une boîte mince traverse la piste au choc, et la voiture y reste prise.
 	const FVector E = GetUnscaledBoxExtent();
-	const float Flat = E.X * 0.8f, Nose = 2.5f - E.Z, Thick = 1.f;
+	const float Flat = E.X * 0.8f, Nose = 2.5f - E.Z, Thick = 2.6f;
 	Add(FVector::ZeroVector, FVector(Flat, E.Y, E.Z), 0.f);
 	Add(FVector(0.f, 0.f, (E.Z + Nose) * 0.5f), FVector(E.X, E.Y, (E.Z - Nose) * 0.5f), 0.f);
 	const FVector Low(Flat, 0.f, -E.Z), High(E.X, 0.f, Nose);
