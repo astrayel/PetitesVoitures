@@ -57,9 +57,9 @@ def district(name, seed, ground="Grass", leaves=("Tree", "Tree_Jacaranda", "Tree
 
 
 def finish(c, name):
-    """Retire les voitures garées qui mordent sur la chaussée balisée, puis écrit le circuit."""
+    """Retire les voitures garées et les souches qui mordent sur la chaussée balisée, puis écrit le circuit."""
     path = mesh.spline([tuple(p.values()) for p in c.data["route"]], 40.0)[:, :2]
-    parked, blocking = {kind for kind, _ in CARS}, set()
+    parked, blocking = {"Stump", *(kind for kind, _ in CARS)}, set()
     for (x, y), hx, hy, yaw, *_, mesh_name, _ in c.boxes():
         if mesh_name in parked:
             along, across = np.array([math.cos(yaw), math.sin(yaw)]), np.array([-math.sin(yaw), math.cos(yaw)])

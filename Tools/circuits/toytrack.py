@@ -42,11 +42,12 @@ def layout(*moves):
             angle, radius, rise = args[0], args[1], args[2] if len(args) > 2 else 0
             side = np.cross(mesh.UP, ahead) * math.copysign(1, angle)
             start, steps = here.copy(), max(3, round(abs(angle) / 3))
-            tilt = min(32.0, 3200 / radius) * math.copysign(1, angle)
+            tilt = min(24.0, 2400 / radius) * math.copysign(1, angle)
             for i in range(1, steps + 1):
                 t = i / steps
                 a = math.radians(abs(angle)) * t
-                ease = min(1.0, 4 * t, 4 * (1 - t))
+                # Dévers étalé sur tout le virage : pris trop vite, le bord extérieur devient un mur.
+                ease = math.sin(math.pi * t)
                 put(start + ahead * radius * math.sin(a) + side * radius * (1 - math.cos(a)) + mesh.UP * (rise * t + abs(math.sin(math.radians(tilt * ease))) * WIDTH / 2), tilt=tilt * ease)
             here, heading = points[-1].copy(), heading + angle
         elif kind == "o":
