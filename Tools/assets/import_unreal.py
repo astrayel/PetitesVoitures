@@ -235,28 +235,39 @@ def materials():
         unreal.log(f"PV materiau {name}")
 
 
+def surface(file, path):
+    """Une surface à collision exacte : les roues touchent chaque triangle."""
+    parts = import_file(file, f"/Game/Surfaces/Parts/{file.stem}")
+    assets.rename_loaded_asset(next(part for part in parts if isinstance(part, unreal.StaticMesh)), path)
+    mesh = assets.load_asset(path)
+    mesh.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+    # Les roues touchent le maillage de repli : simplifié d'office à 5 % des triangles, il met des marches là où l'œil voit une pente.
+    nanite = mesh.get_editor_property("nanite_settings")
+    nanite.set_editor_properties({"fallback_target": unreal.NaniteFallbackTarget.PERCENT_TRIANGLES, "fallback_percent_triangles": 1.0, "fallback_relative_error": 0.0})
+    meshes.set_nanite_settings(mesh, nanite, True)
+    bounds = mesh.get_bounding_box()
+    unreal.log(f"PV surface {file.stem} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm, {mesh.get_num_triangles(0)} triangles")
+    return mesh
+
+
 def surfaces():
-    """Pistes, routes et reliefs de Tools/circuits/mesh.py : collision exacte, réimportés quand le fichier ou cette fonction changent."""
-    recipe = inspect.getsource(surfaces).encode()
-    for file in sorted((SOURCES / "surfaces").glob("*.glb")):
+    """Pistes, routes et reliefs de Tools/circuits/mesh.py : réimportés quand le fichier ou `surface` changent, retirés avec leur fichier."""
+    recipe = inspect.getsource(surface).encode()
+    files = sorted((SOURCES / "surfaces").glob("*.glb"))
+    for path in assets.list_assets("/Game/Surfaces", recursive=False):
+        if path.rsplit(".", 1)[-1] not in {file.stem for file in files}:
+            assets.delete_asset(path)
+            unreal.log(f"PV surface retirée {path}")
+    for file in files:
         path = f"/Game/Surfaces/{file.stem}"
         mark = hashlib.sha1(recipe + file.read_bytes()).hexdigest()
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(assets.load_asset(path), "PVSource") == mark:
                 continue
             assets.delete_asset(path)
-        parts = import_file(file, f"/Game/Surfaces/Parts/{file.stem}")
-        assets.rename_loaded_asset(next(part for part in parts if isinstance(part, unreal.StaticMesh)), path)
-        mesh = assets.load_asset(path)
-        mesh.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-        # Les roues touchent le maillage de repli : simplifié d'office à 5 % des triangles, il met des marches là où l'œil voit une pente.
-        nanite = mesh.get_editor_property("nanite_settings")
-        nanite.set_editor_properties({"fallback_target": unreal.NaniteFallbackTarget.PERCENT_TRIANGLES, "fallback_percent_triangles": 1.0, "fallback_relative_error": 0.0})
-        meshes.set_nanite_settings(mesh, nanite, True)
+        mesh = surface(file, path)
         assets.set_metadata_tag(mesh, "PVSource", mark)
         assets.save_loaded_asset(mesh)
-        bounds = mesh.get_bounding_box()
-        unreal.log(f"PV surface {file.stem} {[round(v) for v in (bounds.max - bounds.min).to_tuple()]} cm, {mesh.get_num_triangles(0)} triangles")
 
 
 def cutout(label, foliage):
@@ -356,7 +367,7 @@ def cars():
     parent = None
     for file in sorted((SOURCES / "ready_cars").glob("*.glb")):
         path = f"/Game/Cars/{file.stem}"
-        mark = hashlib.sha1(recipe + file.read_bytes()).hexdigest()
+        mark = hashlib.sha1(SURFACE_RECIPE + file.read_bytes()).hexdigest()
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(assets.load_asset(path), "PVSource") == mark:
                 continue
