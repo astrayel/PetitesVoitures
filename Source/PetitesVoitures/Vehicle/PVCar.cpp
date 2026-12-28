@@ -472,6 +472,13 @@ FPVControls APVCar::Smooth(float DeltaTime)
 	{
 		return Wanted;
 	}
+	// Sur le toit ou le flanc, la voiture se redresse d'elle-même, sans attendre la touche.
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (GroundedWheels > 0 || GetActorUpVector().Z > 0.3)
+	{
+		UprightAt = Now;
+	}
+	Wanted.bRight |= Now - UprightAt > 0.6;
 	if (AutoDevice == TEXT("clavier"))
 	{
 		// Un joueur relâche la touche dès que le braquage atteint à peu près ce qu'il veut.

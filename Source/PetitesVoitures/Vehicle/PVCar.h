@@ -123,6 +123,7 @@ private:
 	FString AutoDevice;
 	FVector StuckAt = FVector::ZeroVector;
 	double StuckSince = 0.;
+	double UprightAt = 0.;
 	double StuckTotal = -UE_BIG_NUMBER;
 	bool bLookBack = false;
 	int32 CameraView = 0;
