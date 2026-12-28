@@ -220,7 +220,7 @@ def settle(c, land, rigid):
         built = any(rigid[i]["mesh"] in ("Box", "Cylinder") and boxes[i][1][2] < ground + 5 and rigid[i].get("solid") is not False for i in members)
         spin, middle = np.eye(3), np.append(anchor[:2], ground)
         around = land.lift(corners)
-        if tall < 1.1 * wide and wide < 900 and not (built and tall > 350):
+        if tall < 1.1 * wide and not (built and (tall > 350 or wide > 900)):
             spin, rise = leaning(land.gradient(middle)), float(land.lift(middle))
         elif built:
             rise = float(max(around.max(), land.lift(middle)))
