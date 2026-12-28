@@ -1,0 +1,34 @@
+#include "Vehicle/PVChassisBox.h"
+
+#include "PhysicsEngine/BodySetup.h"
+
+void UPVChassisBox::UpdateBodySetup()
+{
+	// Appelé à chaque lecture ; les corps déjà créés pointent sur ces formes, la boîte ne change jamais de taille.
+	if (ShapeBodySetup && ShapeBodySetup->AggGeom.BoxElems.Num() > 1)
+	{
+		return;
+	}
+	bUseArchetypeBodySetup = false;
+	Super::UpdateBodySetup();
+	TArray<FKBoxElem>& Boxes = ShapeBodySetup->AggGeom.BoxElems;
+	Boxes[0].SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	const auto Add = [&Boxes](const FVector& Center, const FVector& Half, float Pitch)
+	{
+		FKBoxElem& Box = Boxes.Emplace_GetRef(Half.X * 2.f, Half.Y * 2.f, Half.Z * 2.f);
+		Box.SetTransform(FTransform(FRotator(Pitch, 0.f, 0.f), Center));
+		Box.SetContributeToMass(false);
+	};
+	// Fond plat entre les essieux, puis un biseau de 38° jusqu'au bout du capot.
+	const FVector E = GetUnscaledBoxExtent();
+	const float Flat = E.X * 0.65f, Nose = 1.35f, Thick = 1.f;
+	Add(FVector::ZeroVector, FVector(Flat, E.Y, E.Z), 0.f);
+	Add(FVector(0.f, 0.f, (E.Z + Nose + Thick) * 0.5f), FVector(E.X, E.Y, (E.Z - Nose - Thick) * 0.5f), 0.f);
+	const FVector Low(Flat, 0.f, -E.Z), High(E.X, 0.f, Nose);
+	const FVector Along = (High - Low).GetSafeNormal();
+	for (const float Side : { 1.f, -1.f })
+	{
+		const FVector Center = (Low + High) * 0.5f + FVector(-Along.Z, 0.f, Along.X) * Thick;
+		Add(FVector(Center.X * Side, 0.f, Center.Z), FVector((High - Low).Size() * 0.5f, E.Y, Thick), Side * FMath::RadiansToDegrees(FMath::Atan2(Along.Z, Along.X)));
+	}
+}

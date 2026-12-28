@@ -15,10 +15,12 @@ LOOSE = 160
 class Ground:
     """Sol et encombrement d'un circuit, tenus à jour au fil des poses."""
 
-    def __init__(self, c, path):
+    def __init__(self, c, path, light=True):
+        """light : compte aussi les objets mobiles."""
         self.path, self.solids = path, []
         for box in c.boxes():
-            self.take(*box[:6])
+            if light or not box[7]:
+                self.take(*box[:6])
         for piece in c.data["pieces"]:
             if piece["mesh"].startswith("kit__") and piece.get("solid") is not False:
                 (x, y, z), size = piece["at"].values(), piece["size"]

@@ -10,6 +10,7 @@ import numpy as np
 import dress
 import mesh
 import relief
+import ride
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools" / "assets"))
@@ -448,6 +449,11 @@ class Circuit:
         print(f"{name} : {self.data['name']}, {length / 100:.0f} m, {len(self.data['pieces'])} pièces, {len(self.surfaces)} surfaces, {len(self.data['lamps'])} lampes")
         for what, where in found.items():
             print(f"   gêne {what} vers {where}")
+        rough = [] if self.data["arena"] else ride.check(self)
+        for what in ("piste", "retour"):
+            places = [f"{m} m ({x}, {y})" for m, kind, x, y in rough if kind == what]
+            if places:
+                print(f"   cassures {what} : {len(places)}, " + ", ".join(places[:8]))
 
 
 # Formes unitaires (1 m) communes à tous les circuits, étirées par la taille de l'élément.

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TOOLS = ("build", "dress", "gallery", "kit", "mesh", "preview", "relief", "themes")
+TOOLS = ("build", "dress", "gallery", "kit", "mesh", "preview", "relief", "ride", "themes")
 
 
 def run(name):
